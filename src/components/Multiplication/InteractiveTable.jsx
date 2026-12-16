@@ -1,0 +1,224 @@
+import { useState, useMemo } from 'react';
+import { Card } from '../../components/UI/Card';
+import { Button } from '../../components/UI/Button';
+import './InteractiveTable.css';
+
+export const InteractiveTable = ({ 
+  highlightedCell, 
+  selectedRow, 
+  selectedCol, 
+  mode, 
+  setMode, 
+  highlightCell, 
+  clearHighlight, 
+  getCellClass 
+}) => {
+  const [viewSize, setViewSize] = useState(12);
+  const [showFull, setShowFull] = useState(false);
+  const [quizQuestion, setQuizQuestion] = useState(null);
+  const [quizAnswer, setQuizAnswer] = useState('');
+  const [quizFeedback, setQuizFeedback] = useState(null);
+
+  const maxSize = showFull ? 50 : viewSize;
+
+  const tableData = useMemo(() => {
+    const data = [];
+    for (let i = 1; i <= maxSize; i++) {
+      const row = [];
+      for (let j = 1; j <= maxSize; j++) {
+        row.push(i * j);
+      }
+      data.push(row);
+    }
+    return data;
+  }, [maxSize]);
+
+  const handleCellClick = (row, col, value) => {
+    if (mode === 'quiz' && quizQuestion) return;
+    highlightCell(row, col);
+    
+    if (mode === 'practice') {
+      setQuizQuestion({ row, col, answer: value });
+      setQuizAnswer('');
+      setQuizFeedback(null);
+    }
+  };
+
+  const handleQuizSubmit = () => {
+    if (!quizQuestion) return;
+    const userAnswer = parseInt(quizAnswer);
+    const isCorrect = userAnswer === quizQuestion.answer;
+    setQuizFeedback({ isCorrect, correctAnswer: quizQuestion.answer });
+    if (isCorrect) {
+      setTimeout(() => {
+        setQuizQuestion(null);
+        clearHighlight();
+      }, 1500);
+    }
+  };
+
+  const generateQuizQuestion = () => {
+    const row = Math.floor(Math.random() * maxSize) + 1;
+    const col = Math.floor(Math.random() * maxSize) + 1;
+    setQuizQuestion({ row, col, answer: row * col });
+    setQuizAnswer('');
+    setQuizFeedback(null);
+    highlightCell(row, col);
+  };
+
+  return (
+    <div className="interactive-table">
+      <div className="table-controls">
+        <div className="mode-tabs">
+          {[
+            { id: 'free', label: 'Eksplorasi', icon: '🔍' },
+            { id: 'practice', label: 'Latihan', icon: '✏️' },
+            { id: 'quiz', label: 'Kuis', icon: '🎯' }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              className={`mode-tab ${mode === tab.id ? 'active' : ''}`}
+              onClick={() => setMode(tab.id)}
+            >
+              <span>{tab.icon}</span>
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="size-controls">
+          <label>
+            Ukuran: 
+            <select value={viewSize} onChange={(e) => setViewSize(Number(e.target.value))}>
+              <option value={10}>10×10</option>
+              <option value={12}>12×12</option>
+              <option value={15}>15×15</option>
+              <option value={20}>20×20</option>
+            </select>
+          </label>
+          <label className="checkbox-label">
+            <input 
+              type="checkbox" 
+              checked={showFull} 
+              onChange={(e) => setShowFull(e.target.checked)} 
+            />
+            Tampilkan 50×50
+          </label>
+        </div>
+      </div>
+
+      {mode === 'quiz' && !quizQuestion && (
+        <Card variant="default" padding="md" className="quiz-start">
+          <p>Siap untuk kuis? Klik tombol di bawah untuk memulai.</p>
+          <Button variant="primary" onClick={generateQuizQuestion} size="lg">
+            Mulai Kuis Acak
+          </Button>
+        </Card>
+      )}
+
+      {quizQuestion && (
+        <Card variant="default" padding="md" className="quiz-active">
+          <div className="quiz-question">
+            <span className="quiz-text">
+              {quizQuestion.row} × {quizQuestion.col} = ?
+            </span>
+            <input
+              type="number"
+              value={quizAnswer}
+              onChange={(e) => setQuizAnswer(e.target.value)}
+              placeholder="Jawaban"
+              className="quiz-input"
+              autoFocus
+              onKeyDown={(e) => e.key === 'Enter' && handleQuizSubmit()}
+            />
+            <Button variant="primary" onClick={handleQuizSubmit} disabled={!quizAnswer}>
+              Jawab
+            </Button>
+          </div>
+          {quizFeedback && (
+            <div className={`quiz-feedback ${quizFeedback.isCorrect ? 'correct' : 'wrong'}`}>
+              {quizFeedback.isCorrect ? '✅ Benar!' : `❌ Salah! Jawaban: ${quizFeedback.correctAnswer}`}
+            </div>
+          )}
+        </Card>
+      )}
+
+      <div className="table-container">
+        <table className="multiplication-table">
+          <thead>
+            <tr>
+              <th className="corner-header">×</th>
+              {Array.from({ length: maxSize }, (_, i) => i + 1).map((num) => (
+                <th 
+                  key={num} 
+                  className={selectedCol === num ? 'highlighted-col' : ''}
+                  onClick={() => highlightCell(0, num)}
+                >
+                  {num}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tableData.map((row, rowIdx) => (
+              <tr key={rowIdx + 1}>
+                <th 
+                  className={selectedRow === rowIdx + 1 ? 'highlighted-row' : ''}
+                  onClick={() => highlightCell(rowIdx + 1, 0)}
+                >
+                  {rowIdx + 1}
+                </th>
+                {row.map((value, colIdx) => (
+                  <td
+                    key={colIdx}
+                    className={getCellClass(rowIdx + 1, colIdx + 1)}
+                    onClick={() => handleCellClick(rowIdx + 1, colIdx + 1, value)}
+                  >
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {highlightedCell && (
+        <Card variant="default" padding="md" className="cell-info">
+          <div className="cell-info-content">
+            <div className="cell-equation">
+              {highlightedCell.row} × {highlightedCell.col} = <strong>{highlightedCell.value}</strong>
+            </div>
+            <div className="cell-factors">
+              Faktor: {getFactors(highlightedCell.value).join(', ')}
+            </div>
+            {highlightedCell.value <= 144 && (
+              <div className="cell-multiples">
+                Kelipatan: {getMultiples(highlightedCell.value).slice(0, 10).join(', ')}...
+              </div>
+            )}
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+const getFactors = (num) => {
+  const factors = [];
+  for (let i = 1; i <= Math.sqrt(num); i++) {
+    if (num % i === 0) {
+      factors.push(i);
+      if (i !== num / i) factors.push(num / i);
+    }
+  }
+  return factors.sort((a, b) => a - b);
+};
+
+const getMultiples = (num) => {
+  const multiples = [];
+  for (let i = 1; i <= 20; i++) {
+    multiples.push(num * i);
+  }
+  return multiples;
+};

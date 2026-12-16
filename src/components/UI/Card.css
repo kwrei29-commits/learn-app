@@ -1,0 +1,137 @@
+.card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.card-default {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-elevated {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+.card-outlined {
+  box-shadow: none;
+  border-width: 2px;
+}
+
+.card-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+.card-gradient .card-header,
+.card-gradient .card-body,
+.card-gradient .card-footer {
+  color: inherit;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.card-hover.card-gradient:hover {
+  box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+}
+
+.card-clickable {
+  cursor: pointer;
+}
+
+.card-clickable:active {
+  transform: scale(0.98);
+}
+
+.card-padding-none { padding: 0; }
+.card-padding-sm { padding: 12px; }
+.card-padding-md { padding: 20px; }
+.card-padding-lg { padding: 28px; }
+.card-padding-xl { padding: 36px; }
+
+.card-header {
+  padding: 0 0 16px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+
+.card-gradient .card-header {
+  border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+.card-body {
+  flex: 1;
+}
+
+.card-footer {
+  padding: 16px 0 0;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.card-gradient .card-footer {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+.stat-card {
+  min-width: 160px;
+}
+
+.stat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-card-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-gradient .stat-card-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.stat-card-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.card-gradient .stat-card-value {
+  color: white;
+}
+
+.stat-card-icon {
+  font-size: 24px;
+}
+
+.stat-card-trend {
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-card-trend.positive {
+  color: #22c55e;
+}
+
+.stat-card-trend.negative {
+  color: #ef4444;
+}
