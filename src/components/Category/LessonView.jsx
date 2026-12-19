@@ -42,12 +42,16 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const [result, setResult] = useState(null);
+  const [activeQuiz, setActiveQuiz] = useState(meta.quiz || []);
 
-  const quiz = meta.quiz || [];
+  const quiz = activeQuiz;
+  const allQuiz = meta.quiz || [];
   const materials = meta.materials || [];
   const savedBest = progress?.modules?.[moduleId]?.quiz?.bestScore || 0;
+  const wrongQuestions = quiz.filter((_, i) => answers[i] && !answers[i].correct);
 
-  const resetQuiz = () => {
+  const resetQuiz = (nextQuiz = allQuiz) => {
+    setActiveQuiz(nextQuiz);
     setQIndex(0);
     setSelected(null);
     setAnswers([]);
@@ -122,7 +126,10 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
               ))}
             </div>
             <div className="result-actions">
-              <button className="btn-primary" onClick={resetQuiz}><Icon name="refresh" size={16} /> Ulangi Kuis</button>
+              {wrongQuestions.length > 0 && (
+                <button className="btn-primary" onClick={() => resetQuiz(wrongQuestions)}><Icon name="refresh" size={16} /> Ulangi Soal Salah ({wrongQuestions.length})</button>
+              )}
+              <button className={wrongQuestions.length > 0 ? 'btn-outline' : 'btn-primary'} onClick={() => resetQuiz(allQuiz)}><Icon name="refresh" size={16} /> Ulangi Kuis</button>
               <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
             </div>
           </div>

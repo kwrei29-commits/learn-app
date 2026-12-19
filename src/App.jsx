@@ -179,10 +179,10 @@ function App() {
         const moduleId = rest.slice(cat.id.length + 1);
         return (
           <LessonView
+            key={`${cat.id}-${moduleId}`}
             categoryId={cat.id}
             moduleId={moduleId}
             onBack={() => setActiveView(cat.id)}
-            onNavigate={setActiveView}
           />
         );
       }

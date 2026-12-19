@@ -112,6 +112,7 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
   const [finished, setFinished] = useState(false);
   const [result, setResult] = useState(null);
   const [started, setStarted] = useState(false);
+  const [wrongAnswers, setWrongAnswers] = useState([]);
 
   const TOTAL = 10;
 
@@ -127,21 +128,25 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
     return qs;
   }, [moduleId]);
 
-  const start = (lvl) => {
+  const start = (lvl, presetQuestions = null) => {
     setLevel(lvl);
-    setQuestions(generateSet(lvl));
+    setQuestions(presetQuestions || generateSet(lvl));
     setQIndex(0);
     setSelected(null);
     setScore(0);
     setFinished(false);
     setResult(null);
+    setWrongAnswers([]);
     setStarted(true);
   };
 
   const handleSelect = (opt) => {
     if (selected !== null) return;
     setSelected(opt);
-    if (opt === String(questions[qIndex].answer)) setScore(s => s + 1);
+    const current = questions[qIndex];
+    const correct = opt === String(current.answer);
+    if (correct) setScore(s => s + 1);
+    else setWrongAnswers((prev) => [...prev, current]);
   };
 
   const handleNext = () => {
@@ -149,7 +154,7 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
       setQIndex(qIndex + 1);
       setSelected(null);
     } else {
-      const finalScore = score + (selected === String(questions[qIndex].answer) ? 0 : 0);
+      const finalScore = score;
       const res = recordLessonComplete(categoryId, moduleId, finalScore, questions.length);
       setResult(res);
       setFinished(true);
@@ -197,13 +202,16 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
             <Icon name={result.passed ? 'trophy' : 'flame'} size={44} />
           </span>
           <h2>{result.passed ? 'Lulus!' : 'Coba Lagi'}</h2>
-          <p className="result-sub">Skor: <strong>{score}/{TOTAL}</strong> ({result.percentage}%)</p>
+          <p className="result-sub">Skor: <strong>{score}/{questions.length}</strong> ({result.percentage}%)</p>
           <div className="result-bar">
             <div className="result-bar-fill" style={{ width: `${result.percentage}%` }} />
           </div>
           <div className="result-xp" role="status" aria-live="polite">+{result.xp} XP</div>
           <div className="result-actions">
-            <button className="btn-primary" onClick={() => start(level)}><Icon name="refresh" size={16} /> Ulangi</button>
+            {wrongAnswers.length > 0 && (
+              <button className="btn-primary" onClick={() => start(level, wrongAnswers)}><Icon name="refresh" size={16} /> Ulangi Soal Salah ({wrongAnswers.length})</button>
+            )}
+            <button className={wrongAnswers.length > 0 ? 'btn-outline' : 'btn-primary'} onClick={() => start(level)}><Icon name="refresh" size={16} /> Ulangi</button>
             <button className="btn-outline" onClick={() => setStarted(false)}>Ganti Level</button>
             <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
           </div>

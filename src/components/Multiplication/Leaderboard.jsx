@@ -10,13 +10,9 @@ export const Leaderboard = () => {
   const [error] = useState(null);
   const [username, setUsername] = useState(() => localStorage.getItem('learnhub-username') || '');
   const [filterMode, setFilterMode] = useState('all');
-  const [showNameModal, setShowNameModal] = useState(false);
+  const [showNameModal, setShowNameModal] = useState(() => !localStorage.getItem('learnhub-username'));
 
   useEffect(() => {
-    if (!username) {
-      setShowNameModal(true);
-    }
-    
     const unsubscribe = subscribeToLeaderboard((data) => {
       setScores(data);
       setLoading(false);

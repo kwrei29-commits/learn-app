@@ -157,6 +157,25 @@ export const Dashboard = ({ onNavigate }) => {
     achievementsReady: achievementSummary.ready.length,
   }), [progressToUse, achievementSummary]);
 
+  const todayKey = new Date().toDateString();
+  const activeToday = progressToUse.lastDailyDate
+    ? new Date(progressToUse.lastDailyDate).toDateString() === todayKey
+    : false;
+
+  const categorySummary = LEARNING_CATEGORIES.map((cat) => {
+    const total = cat.modules.length;
+    let done = 0;
+    let started = 0;
+    for (const modId of cat.modules) {
+      const m = progressToUse.modules?.[modId];
+      const best = m?.quiz?.bestScore || 0;
+      const attempts = m?.quiz?.attempts || 0;
+      if (best >= 70) done += 1;
+      else if (attempts > 0 || (m && Object.keys(m).length > 0)) started += 1;
+    }
+    return { id: cat.id, name: cat.name, total, done, started, percent: total ? Math.round((done / total) * 100) : 0 };
+  });
+
   if (loading) {
     return (
       <div className="dashboard">
@@ -224,6 +243,28 @@ export const Dashboard = ({ onNavigate }) => {
         </div>
       </header>
 
+      {/* Streak reminder */}
+      <section className={`streak-banner ${activeToday ? 'is-active' : 'is-cold'}`} aria-label="Pengingat streak">
+        <div className="streak-banner-left">
+          <span className="streak-banner-icon" aria-hidden="true">
+            <Icon name={activeToday ? 'flame' : 'clock'} size={20} />
+          </span>
+          <div>
+            <p className="streak-banner-title">
+              {activeToday ? `Streak ${stats.dailyStreak} hari aman` : stats.dailyStreak > 0 ? `Streak ${stats.dailyStreak} hari — jangan putus!` : 'Mulai streak belajarmu hari ini'}
+            </p>
+            <p className="streak-banner-sub">
+              {activeToday
+                ? 'Kamu sudah belajar hari ini. Mantap!'
+                : 'Selesaikan 1 aktivitas hari ini untuk menjaga streak.'}
+            </p>
+          </div>
+        </div>
+        <button className="streak-banner-btn" onClick={() => onNavigate(resumeTarget ? `lesson-${resumeTarget.categoryId}-${resumeTarget.moduleId}` : 'matematika')}>
+          {activeToday ? 'Lanjutkan' : 'Mulai sekarang'}
+        </button>
+      </section>
+
       {/* Category Section */}
       <section className="category-section" aria-label="Kategori pembelajaran">
         <div className="section-header">
@@ -239,6 +280,29 @@ export const Dashboard = ({ onNavigate }) => {
               onClick={() => handleCategoryClick(cat.id)}
               progress={progressToUse.modules[cat.modules[0]] || {}}
             />
+          ))}
+        </div>
+      </section>
+
+      {/* Progress summary */}
+      <section className="progress-summary-section" aria-label="Ringkasan progress">
+        <div className="section-header">
+          <h2><Icon name="chart" size={20} /> Ringkasan Progress</h2>
+          <p className="section-subtitle">Progres modul per kategori</p>
+        </div>
+        <div className="progress-summary-grid">
+          {categorySummary.map((cat) => (
+            <button key={cat.id} className="progress-summary-card" onClick={() => handleCategoryClick(cat.id)}>
+              <div className="progress-summary-top">
+                <span className="progress-summary-name">{cat.name}</span>
+                <span className="progress-summary-pct">{cat.percent}%</span>
+              </div>
+              <div className="progress-summary-bar"><div className="progress-summary-fill" style={{ width: `${cat.percent}%` }} /></div>
+              <div className="progress-summary-meta">
+                <span>{cat.done}/{cat.total} modul selesai</span>
+                {cat.started > 0 && <span className="progress-summary-started">{cat.started} sedang berjalan</span>}
+              </div>
+            </button>
           ))}
         </div>
       </section>
