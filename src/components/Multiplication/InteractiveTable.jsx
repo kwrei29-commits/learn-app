@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Card } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
+import { Icon } from '../../components/UI/Icon';
 import './InteractiveTable.css';
 
 export const InteractiveTable = ({ 
@@ -71,16 +72,16 @@ export const InteractiveTable = ({
       <div className="table-controls">
         <div className="mode-tabs">
           {[
-            { id: 'free', label: 'Eksplorasi', icon: '🔍' },
-            { id: 'practice', label: 'Latihan', icon: '✏️' },
-            { id: 'quiz', label: 'Kuis', icon: '🎯' }
+            { id: 'free', label: 'Eksplorasi', icon: 'compass' },
+            { id: 'practice', label: 'Latihan', icon: 'pencil' },
+            { id: 'quiz', label: 'Kuis', icon: 'target' }
           ].map((tab) => (
             <button
               key={tab.id}
               className={`mode-tab ${mode === tab.id ? 'active' : ''}`}
               onClick={() => setMode(tab.id)}
             >
-              <span>{tab.icon}</span>
+              <Icon name={tab.icon} size={16} />
               <span>{tab.label}</span>
             </button>
           ))}
@@ -96,14 +97,18 @@ export const InteractiveTable = ({
               <option value={20}>20×20</option>
             </select>
           </label>
-          <label className="checkbox-label">
-            <input 
-              type="checkbox" 
-              checked={showFull} 
-              onChange={(e) => setShowFull(e.target.checked)} 
-            />
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showFull}
+            className={`checkbox-toggle ${showFull ? 'on' : ''}`}
+            onClick={() => setShowFull((v) => !v)}
+          >
+            <span className="toggle-track" aria-hidden="true">
+              <span className="toggle-thumb" />
+            </span>
             Tampilkan 50×50
-          </label>
+          </button>
         </div>
       </div>
 
@@ -137,7 +142,11 @@ export const InteractiveTable = ({
           </div>
           {quizFeedback && (
             <div className={`quiz-feedback ${quizFeedback.isCorrect ? 'correct' : 'wrong'}`}>
-              {quizFeedback.isCorrect ? '✅ Benar!' : `❌ Salah! Jawaban: ${quizFeedback.correctAnswer}`}
+              {quizFeedback.isCorrect ? (
+                <><Icon name="checkCircle" size={16} /> Benar!</>
+              ) : (
+                <><Icon name="close" size={16} /> Salah! Jawaban: {quizFeedback.correctAnswer}</>
+              )}
             </div>
           )}
         </Card>

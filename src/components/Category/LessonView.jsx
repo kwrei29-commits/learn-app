@@ -1,0 +1,216 @@
+import { useState } from 'react';
+import { useUserProgress } from '../../hooks/useUserProgress';
+import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
+import { MultiplicationDashboard } from '../Multiplication/MultiplicationDashboard';
+import { MathPractice } from './MathPractice';
+import { Icon, moduleIcon } from '../UI/Icon';
+import './LessonView.css';
+
+export const LessonView = ({ categoryId, moduleId, onBack }) => {
+  const content = CATEGORY_CONTENT[categoryId];
+  const isMath = categoryId === 'matematika';
+  const moduleMeta = isMath ? MATH_MODULES[moduleId] : content?.modules?.[moduleId];
+
+  if (!moduleMeta) {
+    return (
+      <div className="lesson-view">
+        <div className="lesson-empty">
+          <span className="lesson-empty-icon" aria-hidden="true"><Icon name="inbox" size={40} /></span>
+          <h2>Modul tidak ditemukan</h2>
+          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+        </div>
+      </div>
+    );
+  }
+
+  // Special modules reuse existing full-featured views
+  if (moduleMeta.special === 'multiplication') {
+    return <MultiplicationDashboard onBack={onBack} />;
+  }
+  if (moduleMeta.generator) {
+    return <MathPractice moduleId={moduleId} meta={moduleMeta} categoryId={categoryId} onBack={onBack} />;
+  }
+
+  return <MaterialQuizView categoryId={categoryId} moduleId={moduleId} meta={moduleMeta} onBack={onBack} />;
+};
+
+const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
+  const { progress, recordLessonComplete } = useUserProgress();
+  const [tab, setTab] = useState('materi');
+  const [qIndex, setQIndex] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [finished, setFinished] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const quiz = meta.quiz || [];
+  const materials = meta.materials || [];
+  const savedBest = progress?.modules?.[moduleId]?.quiz?.bestScore || 0;
+
+  const resetQuiz = () => {
+    setQIndex(0);
+    setSelected(null);
+    setAnswers([]);
+    setFinished(false);
+    setResult(null);
+    setTab('kuis');
+  };
+
+  const handleSelect = (idx) => {
+    if (selected !== null) return;
+    setSelected(idx);
+    const isCorrect = idx === quiz[qIndex].answer;
+    setAnswers(prev => [...prev, { selected: idx, correct: isCorrect }]);
+  };
+
+  const handleNext = () => {
+    if (qIndex + 1 < quiz.length) {
+      setQIndex(qIndex + 1);
+      setSelected(null);
+    } else {
+      const score = answers.filter(a => a.correct).length;
+      const res = recordLessonComplete(categoryId, moduleId, score, quiz.length);
+      setResult(res);
+      setFinished(true);
+    }
+  };
+
+  if (tab === 'kuis') {
+    return (
+      <div className="lesson-view">
+        <div className="lesson-header">
+          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {meta.name}</button>
+          <div className="lesson-title-row">
+            <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
+            <div>
+              <h1>Kuis {meta.name}</h1>
+              <p>Skor terbaik: {savedBest}%</p>
+            </div>
+          </div>
+          <div className="lesson-tabs">
+            <button className="lesson-tab" onClick={() => setTab('materi')}><Icon name="book" size={16} /> Materi</button>
+            <button className="lesson-tab active"><Icon name="pencil" size={16} /> Kuis</button>
+          </div>
+        </div>
+
+        {finished && result ? (
+          <div className="quiz-result">
+            <span className={`result-emoji ${result.passed ? 'pass' : 'fail'}`} aria-hidden="true">
+              <Icon name={result.passed ? 'trophy' : 'flame'} size={44} />
+            </span>
+            <h2>{result.passed ? 'Hebat, Lulus!' : 'Belum Lulus'}</h2>
+            <p className="result-sub">
+              Skor kamu: <strong>{answers.filter(a => a.correct).length}/{quiz.length}</strong> ({result.percentage}%)
+            </p>
+            <div className="result-bar">
+              <div className="result-bar-fill" style={{ width: `${result.percentage}%` }} />
+            </div>
+            <div className="result-xp" role="status" aria-live="polite">+{result.xp} XP</div>
+            <div className="result-review">
+              {quiz.map((q, i) => (
+                <div key={i} className={`review-item ${answers[i]?.correct ? 'correct' : 'wrong'}`}>
+                  <div className="review-q">{i + 1}. {q.q}</div>
+                  <div className="review-a">
+                    {answers[i]?.correct ? (
+                      <><Icon name="checkCircle" size={14} /> Benar</>
+                    ) : (
+                      <><Icon name="close" size={14} /> Jawaban benar: {q.options[q.answer]}</>
+                    )}
+                  </div>
+                  <div className="review-explain">{q.explain}</div>
+                </div>
+              ))}
+            </div>
+            <div className="result-actions">
+              <button className="btn-primary" onClick={resetQuiz}><Icon name="refresh" size={16} /> Ulangi Kuis</button>
+              <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+            </div>
+          </div>
+        ) : quiz.length === 0 ? (
+          <div className="lesson-empty">
+            <p>Belum ada kuis untuk modul ini.</p>
+            <button className="lesson-back" onClick={() => setTab('materi')}><Icon name="book" size={16} /> Baca Materi</button>
+          </div>
+        ) : (
+          <div className="quiz-box">
+            <div className="quiz-progress-row">
+              <span>Soal {qIndex + 1} dari {quiz.length}</span>
+              <div className="quiz-progress-bar">
+                <div className="quiz-progress-fill" style={{ width: `${((qIndex) / quiz.length) * 100}%` }} />
+              </div>
+            </div>
+            <h2 className="quiz-question">{quiz[qIndex].q}</h2>
+            <div className="quiz-options">
+              {quiz[qIndex].options.map((opt, idx) => {
+                let cls = 'quiz-option';
+                if (selected !== null) {
+                  if (idx === quiz[qIndex].answer) cls += ' correct';
+                  else if (idx === selected) cls += ' wrong';
+                  else cls += ' dim';
+                }
+                return (
+                  <button key={idx} className={cls} onClick={() => handleSelect(idx)} disabled={selected !== null}>
+                    <span className="opt-letter">{String.fromCharCode(65 + idx)}</span>
+                    <span className="opt-text">{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {selected !== null && (
+              <div className={`quiz-feedback ${selected === quiz[qIndex].answer ? 'correct' : 'wrong'}`}>
+                <strong>
+                  {selected === quiz[qIndex].answer
+                    ? <><Icon name="checkCircle" size={16} /> Benar!</>
+                    : <><Icon name="close" size={16} /> Belum tepat</>}
+                </strong>
+                <span>{quiz[qIndex].explain}</span>
+              </div>
+            )}
+            {selected !== null && (
+              <button className="btn-primary quiz-next" onClick={handleNext}>
+                {qIndex + 1 < quiz.length ? 'Soal Berikutnya' : 'Lihat Hasil'} <Icon name="arrowRight" size={16} />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="lesson-view">
+      <div className="lesson-header">
+        <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {meta.name}</button>
+        <div className="lesson-title-row">
+          <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
+          <div>
+            <h1>{meta.name}</h1>
+            <p>{meta.desc}</p>
+          </div>
+        </div>
+        <div className="lesson-tabs">
+          <button className="lesson-tab active"><Icon name="book" size={16} /> Materi</button>
+          <button className="lesson-tab" onClick={() => setTab('kuis')}><Icon name="pencil" size={16} /> Kuis ({quiz.length} soal)</button>
+        </div>
+      </div>
+
+      <div className="material-list">
+        {materials.map((mat, i) => (
+          <article key={i} className="material-card">
+            <h2>{mat.title}</h2>
+            <pre className="material-content">{mat.content}</pre>
+            {mat.tip && (
+              <div className="material-tip"><Icon name="bulb" size={16} className="material-tip-icon" /> <span>{mat.tip}</span></div>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <div className="lesson-cta">
+        <button className="btn-primary" onClick={() => setTab('kuis')}>
+          Mulai Kuis ({quiz.length} soal) <Icon name="arrowRight" size={16} />
+        </button>
+      </div>
+    </div>
+  );
+};

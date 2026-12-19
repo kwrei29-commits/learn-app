@@ -1,0 +1,286 @@
+/* ============ CATEGORY PAGE ============ */
+
+.category-page {
+  --category-accent: var(--color-primary);
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+.category-page[data-category="matematika"] { --category-accent: var(--category-matematika); }
+.category-page[data-category="bahasa-inggris"] { --category-accent: var(--category-bahasa); }
+.category-page[data-category="informatika"] { --category-accent: var(--category-informatika); }
+.category-page[data-category="ipa"] { --category-accent: var(--category-ipa); }
+.category-page[data-category="sains"] { --category-accent: var(--category-sains); }
+
+/* Subject hero */
+.category-hero {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 22px 24px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-xs);
+}
+
+.category-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-bottom: 18px;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  min-height: 44px;
+}
+
+.category-back:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+}
+
+.category-hero-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.category-hero-icon {
+  width: 68px;
+  height: 68px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--category-accent) 14%, var(--bg-card));
+  color: var(--category-accent);
+  flex-shrink: 0;
+}
+
+.category-hero-text {
+  min-width: 0;
+}
+
+.category-hero-text h1 {
+  margin: 0 0 4px;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: var(--text-primary);
+}
+
+.category-hero-text p {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.9375rem;
+}
+
+.category-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.hero-stat {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.hero-stat-value {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stat-label {
+  display: block;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.category-hero-progress {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.category-hero-progress-fill {
+  height: 100%;
+  background: var(--category-accent);
+  border-radius: var(--radius-full);
+  transition: width var(--transition-slow) ease;
+}
+
+/* Modules */
+.category-modules h2 {
+  font-size: 1.25rem;
+  margin: 0 0 14px;
+  color: var(--text-primary);
+}
+
+.category-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+/* Bahasa Inggris has 5 modules: fill one even row on desktop. */
+.category-page[data-category="bahasa-inggris"] .category-module-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.category-module-card {
+  text-align: left;
+  background: color-mix(in srgb, var(--category-accent) 4%, var(--bg-card));
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 150px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.category-module-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-medium);
+  background: color-mix(in srgb, var(--category-accent) 8%, var(--bg-card));
+  box-shadow: var(--shadow-sm);
+}
+
+.cmc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cmc-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--category-accent) 12%, var(--bg-card));
+  color: var(--category-accent);
+  flex-shrink: 0;
+}
+
+.cmc-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-success);
+  background: var(--color-success-light);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.category-module-card h3 {
+  font-size: 0.9625rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.category-module-card p {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  margin: 0;
+  flex: 1;
+  line-height: 1.45;
+}
+
+.cmc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border-light);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+.cmc-score {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+
+.cmc-arrow {
+  color: var(--color-primary);
+  transition: transform var(--transition-fast);
+}
+
+.category-module-card:hover .cmc-arrow {
+  transform: translateX(3px);
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1023px) {
+  .category-page[data-category="bahasa-inggris"] .category-module-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .category-page { padding: 0 16px 40px; }
+  .category-hero { padding: 18px; }
+  .category-hero-icon { width: 56px; height: 56px; border-radius: 14px; }
+  .category-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .category-page[data-category="bahasa-inggris"] .category-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .category-module-card { padding: 14px; min-height: 140px; }
+}
+
+@media (max-width: 479px) {
+  .category-page { padding: 0 12px 36px; }
+  .category-hero { padding: 16px; margin-bottom: 20px; }
+  .category-hero-content { gap: 12px; }
+  .category-hero-icon { width: 50px; height: 50px; border-radius: 12px; }
+  .category-hero-text h1 { font-size: 1.25rem; }
+  .category-hero-text p { font-size: 0.8125rem; }
+  .hero-stat { padding: 10px 6px; }
+  .hero-stat-value { font-size: 1.2rem; }
+  .category-module-grid,
+  .category-page[data-category="bahasa-inggris"] .category-module-grid { grid-template-columns: 1fr; gap: 10px; }
+  .category-module-card { min-height: auto; }
+  .category-modules h2 { font-size: 1.125rem; }
+}
+
+@media (max-width: 374px) {
+  .category-page { padding: 0 10px 32px; }
+  .category-hero { padding: 14px; }
+  .category-module-card { padding: 12px; }
+}
+
+.category-page,
+.category-page * {
+  max-width: 100%;
+  box-sizing: border-box;
+}

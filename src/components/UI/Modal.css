@@ -1,14 +1,15 @@
+/* ============ MODAL STYLES ============ */
+
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--hero-bg) 72%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 24px;
   z-index: 1000;
-  animation: fadeIn 0.2s ease;
+  animation: fadeIn var(--transition-fast) ease;
 }
 
 @keyframes fadeIn {
@@ -17,25 +18,26 @@
 }
 
 .modal-container {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+  background: var(--bg-card);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border-light);
   max-height: 90vh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.3s ease;
+  animation: scaleIn var(--transition-fast) ease;
   width: 100%;
 }
 
-@keyframes slideUp {
-  from { 
-    opacity: 0; 
-    transform: translateY(20px) scale(0.95); 
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
   }
-  to { 
-    opacity: 1; 
-    transform: translateY(0) scale(1); 
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -50,38 +52,40 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-secondary);
 }
 
 .modal-title {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .modal-close {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: #64748b;
-  font-size: 18px;
+  color: var(--text-tertiary);
+  font-size: 1.25rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  flex-shrink: 0;
 }
 
 .modal-close:hover {
-  background: #f1f5f9;
-  color: #1e293b;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
 }
 
 .modal-close:focus-visible {
-  outline: 3px solid rgba(59, 130, 246, 0.4);
+  outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
 
@@ -91,14 +95,15 @@
   flex: 1;
 }
 
+/* Confirm Modal */
 .confirm-modal {
   text-align: center;
   padding: 8px 0;
 }
 
 .confirm-message {
-  font-size: 16px;
-  color: #475569;
+  font-size: 1rem;
+  color: var(--text-secondary);
   margin: 0 0 24px;
   line-height: 1.6;
 }
@@ -107,8 +112,225 @@
   display: flex;
   gap: 12px;
   justify-content: center;
+  flex-wrap: wrap;
 }
 
 .confirm-actions .btn {
   min-width: 100px;
+}
+
+/* ============ RESPONSIVE ============ */
+
+/* Desktop (1024px+) - Base */
+
+/* Tablet Landscape (1024px) */
+@media (max-width: 1023px) {
+  .modal-overlay { padding: 20px; }
+  .modal-container { border-radius: var(--radius-xl); }
+  .modal-header { padding: 18px 22px; }
+  .modal-body { padding: 22px; }
+  .modal-title { font-size: 1.125rem; }
+  .modal-close { width: 44px; height: 44px; font-size: 1.125rem; }
+}
+
+/* Tablet Portrait (768px - 1023px) */
+@media (max-width: 767px) {
+  .modal-overlay {
+    padding: 16px;
+    align-items: flex-end;
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
+
+  .modal-container {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    max-height: 85vh;
+    animation: slideUpModal var(--transition-normal) ease;
+  }
+
+  @keyframes slideUpModal {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .modal-sm { max-width: 100%; }
+  .modal-md { max-width: 100%; }
+  .modal-lg { max-width: 100%; }
+  .modal-xl { max-width: 100%; }
+
+  .modal-header { padding: 16px 20px; }
+  .modal-body { padding: 20px; }
+  .modal-title { font-size: 1rem; }
+  .modal-close { width: 44px; height: 44px; font-size: 1.125rem; }
+
+  .confirm-message { font-size: 0.9375rem; margin-bottom: 20px; }
+  .confirm-actions { gap: 10px; }
+  .confirm-actions .btn { min-width: 0; flex: 1; min-height: 48px; }
+}
+
+/* Large Mobile (480px - 767px) */
+@media (max-width: 639px) {
+  .modal-overlay { padding: 14px; padding-bottom: env(safe-area-inset-bottom, 14px); }
+  .modal-header { padding: 14px 18px; }
+  .modal-body { padding: 18px; }
+  .modal-title { font-size: 0.9375rem; }
+  .modal-close { width: 44px; height: 44px; font-size: 1rem; }
+
+  .confirm-message { font-size: 0.875rem; margin-bottom: 18px; }
+  .confirm-actions .btn { padding: 12px 16px; font-size: 0.875rem; }
+}
+
+/* Mobile (375px - 479px) */
+@media (max-width: 479px) {
+  .modal-overlay { padding: 12px; padding-bottom: env(safe-area-inset-bottom, 12px); }
+  .modal-header { padding: 12px 16px; }
+  .modal-body { padding: 16px; }
+  .modal-title { font-size: 0.875rem; }
+  .modal-close { width: 40px; height: 40px; font-size: 1rem; }
+
+  .confirm-message { font-size: 0.8125rem; margin-bottom: 16px; line-height: 1.5; }
+  .confirm-actions { gap: 8px; flex-direction: column; }
+  .confirm-actions .btn { width: 100%; padding: 12px 16px; font-size: 0.875rem; min-height: 48px; }
+}
+
+/* Small Mobile (320px - 374px) */
+@media (max-width: 374px) {
+  .modal-overlay { padding: 10px; padding-bottom: env(safe-area-inset-bottom, 10px); }
+  .modal-container { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .modal-header { padding: 10px 14px; }
+  .modal-body { padding: 14px; }
+  .modal-title { font-size: 0.8125rem; }
+  .modal-close { width: 36px; height: 36px; font-size: 0.9375rem; }
+
+  .confirm-message { font-size: 0.75rem; margin-bottom: 14px; }
+  .confirm-actions { gap: 6px; }
+  .confirm-actions .btn { padding: 10px 14px; font-size: 0.8125rem; min-height: 44px; }
+}
+
+/* Touch target improvements */
+@media (pointer: coarse) {
+  .modal-close {
+    width: 48px;
+    height: 48px;
+  }
+
+  .confirm-actions .btn {
+    min-height: 52px;
+  }
+
+  .modal-body {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Landscape mobile - use center positioning instead of bottom sheet */
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal-overlay {
+    align-items: center;
+    padding: 16px;
+  }
+
+  .modal-container {
+    border-radius: var(--radius-xl);
+    max-height: 90vh;
+    animation: scaleIn var(--transition-fast) ease;
+  }
+
+  .modal-sm { max-width: 90vw; }
+  .modal-md { max-width: 90vw; }
+  .modal-lg { max-width: 95vw; }
+
+  .modal-header { padding: 14px 18px; }
+  .modal-body { padding: 18px; max-height: 60vh; }
+  .modal-title { font-size: 1rem; }
+
+  .confirm-message { font-size: 0.875rem; margin-bottom: 16px; }
+  .confirm-actions { flex-direction: row; gap: 10px; }
+  .confirm-actions .btn { flex: 1; width: auto; min-height: 44px; }
+}
+
+/* High DPI */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .modal-container,
+  .modal-title,
+  .confirm-message {
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay,
+  .modal-container,
+  .modal-close {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .modal-container {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Safe area for notched devices */
+@supports (padding: max(0px)) {
+  .modal-overlay {
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
+
+  @media (max-width: 767px) {
+    .modal-overlay {
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 479px) {
+    .modal-overlay {
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 374px) {
+    .modal-overlay {
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    .modal-overlay {
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+  }
+}
+/* ============ TOUCH TARGET GUARANTEES ============ */
+.modal-close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+@media (max-width: 1023px) {
+  .modal-close { width: 44px; height: 44px; }
+}
+@media (max-width: 479px) {
+  .modal-close { width: 44px; height: 44px; }
+}
+@media (max-width: 374px) {
+  .modal-close { width: 44px; height: 44px; }
+  .modal-header { padding: 8px 12px; }
+  .modal-body { padding: 12px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal-close { width: 44px; height: 44px; }
 }

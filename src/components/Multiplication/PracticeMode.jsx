@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
 import { Modal } from '../../components/UI/Modal';
+import { Icon } from '../../components/UI/Icon';
 import './PracticeMode.css';
 
 export const PracticeMode = ({ 
@@ -45,10 +46,10 @@ export const PracticeMode = ({
           <div className="streak-display">
             <span className="streak-label">Streak: </span>
             <span className={`streak-value ${correctStreak > 0 ? 'active' : ''}`}>
-              🔥 {correctStreak}
+              <Icon name="flame" size={16} /> {correctStreak}
             </span>
-            {correctStreak >= 5 && <span className="streak-fire">🔥</span>}
-            {correctStreak >= 10 && <span className="streak-rocket">🚀</span>}
+            {correctStreak >= 5 && <span className="streak-fire" aria-hidden="true"><Icon name="flame" size={18} /></span>}
+            {correctStreak >= 10 && <span className="streak-rocket" aria-hidden="true"><Icon name="rocket" size={18} /></span>}
           </div>
           <div className="accuracy-display">
             Akurasi: <strong>{accuracy}%</strong>
@@ -77,15 +78,15 @@ export const PracticeMode = ({
           <div className={`feedback ${feedback.isCorrect ? 'correct' : 'wrong'}`}>
             {feedback.isCorrect ? (
               <>
-                <span className="feedback-icon">✅</span>
+                <span className="feedback-icon" aria-hidden="true"><Icon name="checkCircle" size={20} /></span>
                 <span className="feedback-text">Benar! +1 poin</span>
                 {feedback.selectedAnswer === question.answer && (Date.now() - feedback.time) < 3000 && (
-                  <span className="feedback-bonus">⚡ Cepat! +5 bonus</span>
+                  <span className="feedback-bonus"><Icon name="bolt" size={14} /> Cepat! +5 bonus</span>
                 )}
               </>
             ) : (
               <>
-                <span className="feedback-icon">❌</span>
+                <span className="feedback-icon" aria-hidden="true"><Icon name="close" size={20} /></span>
                 <span className="feedback-text">Salah! Jawaban: {feedback.correctAnswer}</span>
               </>
             )}
@@ -95,17 +96,17 @@ export const PracticeMode = ({
         <div className="action-buttons">
           {answered && feedback?.isCorrect && (
             <Button variant="success" size="lg" onClick={newQuestion} fullWidth>
-              Soal Selanjutnya →
+              Soal Selanjutnya <Icon name="arrowRight" size={16} />
             </Button>
           )}
           {answered && !feedback?.isCorrect && (
             <Button variant="primary" size="lg" onClick={newQuestion} fullWidth>
-              Coba Lagi →
+              Coba Lagi <Icon name="arrowRight" size={16} />
             </Button>
           )}
           {!answered && (
             <Button variant="ghost" size="lg" onClick={() => setShowHint(true)} fullWidth>
-              💡 Lihat Petunjuk
+              <Icon name="bulb" size={16} /> Lihat Petunjuk
             </Button>
           )}
         </div>

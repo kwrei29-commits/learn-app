@@ -1,0 +1,273 @@
+import { useState, useCallback } from 'react';
+import { useUserProgress } from '../../hooks/useUserProgress';
+import { Icon, moduleIcon } from '../UI/Icon';
+import './LessonView.css';
+
+const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+
+const makeNumericQuestion = (type, level = 1) => {
+  const max = [10, 20, 50, 100][Math.min(level, 3)];
+  let a, b, answer, question;
+
+  switch (type) {
+    case 'division': {
+      b = rand(2, Math.max(2, Math.min(12, max)));
+      const q = rand(1, Math.max(1, Math.floor(max / b)));
+      a = b * q;
+      answer = q;
+      question = `${a} ÷ ${b} = ?`;
+      break;
+    }
+    case 'addition': {
+      a = rand(1, max);
+      b = rand(1, max);
+      answer = a + b;
+      question = `${a} + ${b} = ?`;
+      break;
+    }
+    case 'subtraction': {
+      a = rand(Math.floor(max / 2), max);
+      b = rand(1, a);
+      answer = a - b;
+      question = `${a} − ${b} = ?`;
+      break;
+    }
+    case 'algebra': {
+      const x = rand(1, Math.min(20, max));
+      const c = rand(1, Math.min(20, max));
+      const op = Math.random() > 0.5 ? 'plus' : 'times';
+      if (op === 'plus') {
+        answer = x;
+        question = `x + ${c} = ${x + c}, maka x = ?`;
+      } else {
+        answer = x;
+        question = `${c}x = ${c * x}, maka x = ?`;
+      }
+      break;
+    }
+    default:
+      a = rand(1, 10); b = rand(1, 10); answer = a + b; question = `${a} + ${b} = ?`;
+  }
+
+  return { question, answer, type: 'numeric' };
+};
+
+const makeFractionQuestion = (_level = 1) => {
+  const den = [4, 5, 6, 8, 10][rand(0, 4)];
+  const n1 = rand(1, den - 1);
+  const n2 = rand(1, den - 1);
+  const op = Math.random() > 0.5 ? 'add' : 'sub';
+  let num;
+  if (op === 'add') num = n1 + n2;
+  else {
+    if (n1 <= n2) return makeFractionQuestion(_level);
+    num = n1 - n2;
+  }
+  const g = gcd(num, den);
+  const sn = num / g;
+  const sd = den / g;
+  const answerStr = sd === 1 ? `${sn}` : `${sn}/${sd}`;
+  return {
+    question: `${n1}/${den} ${op === 'add' ? '+' : '−'} ${n2}/${den} = ?`,
+    answer: answerStr,
+    type: 'fraction',
+    raw: num / den
+  };
+};
+
+const buildOptions = (question) => {
+  const opts = new Set([String(question.answer)]);
+  if (question.type === 'numeric') {
+    let guard = 0;
+    while (opts.size < 4 && guard < 50) {
+      guard++;
+      const delta = rand(-Math.max(3, Math.round(question.answer * 0.3)), Math.max(3, Math.round(question.answer * 0.3))) || 1;
+      const v = question.answer + delta;
+      if (v >= 0) opts.add(String(v));
+    }
+    while (opts.size < 4) opts.add(String(question.answer + opts.size + 1));
+  } else {
+    // fraction: add wrong variants by perturbing numerator
+    const [n, d] = String(question.answer).split('/').map(Number);
+    const den = d || 1;
+    let guard = 0;
+    while (opts.size < 4 && guard < 50) {
+      guard++;
+      const nn = (n || 1) + rand(-2, 2);
+      if (nn > 0) opts.add(den === 1 ? `${nn}` : `${nn}/${den}`);
+    }
+    while (opts.size < 4) opts.add(`${(n || 1) + opts.size}/${den}`);
+  }
+  return Array.from(opts).sort(() => Math.random() - 0.5);
+};
+
+export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
+  const { recordLessonComplete } = useUserProgress();
+  const [level, setLevel] = useState(1);
+  const [questions, setQuestions] = useState([]);
+  const [qIndex, setQIndex] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [result, setResult] = useState(null);
+  const [started, setStarted] = useState(false);
+
+  const TOTAL = 10;
+
+  const generateSet = useCallback((lvl) => {
+    const qs = [];
+    for (let i = 0; i < TOTAL; i++) {
+      const q = moduleId === 'fractions'
+        ? makeFractionQuestion(lvl)
+        : makeNumericQuestion(moduleId, lvl);
+      q.options = buildOptions(q);
+      qs.push(q);
+    }
+    return qs;
+  }, [moduleId]);
+
+  const start = (lvl) => {
+    setLevel(lvl);
+    setQuestions(generateSet(lvl));
+    setQIndex(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+    setResult(null);
+    setStarted(true);
+  };
+
+  const handleSelect = (opt) => {
+    if (selected !== null) return;
+    setSelected(opt);
+    if (opt === String(questions[qIndex].answer)) setScore(s => s + 1);
+  };
+
+  const handleNext = () => {
+    if (qIndex + 1 < questions.length) {
+      setQIndex(qIndex + 1);
+      setSelected(null);
+    } else {
+      const finalScore = score + (selected === String(questions[qIndex].answer) ? 0 : 0);
+      const res = recordLessonComplete(categoryId, moduleId, finalScore, questions.length);
+      setResult(res);
+      setFinished(true);
+    }
+  };
+
+  if (!started) {
+    return (
+      <div className="lesson-view">
+        <div className="lesson-header">
+          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+          <div className="lesson-title-row">
+            <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
+            <div>
+              <h1>{meta.name}</h1>
+              <p>{meta.desc}</p>
+            </div>
+          </div>
+        </div>
+        <div className="level-picker">
+          <h2>Pilih Tingkat Kesulitan</h2>
+          <div className="level-picker-grid">
+            {[1, 2, 3, 4].map(l => (
+              <button key={l} className="level-pick-card" onClick={() => start(l)}>
+                <span className="lpc-num">Level {l}</span>
+                <span className="lpc-desc">
+                  {['Pemula', 'Mudah', 'Sedang', 'Sulit'][l - 1]}
+                </span>
+                <span className="lpc-range">
+                  {moduleId === 'fractions' ? 'Pecahan' : `Angka s.d. ${[10, 20, 50, 100][l - 1]}`}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (finished && result) {
+    return (
+      <div className="lesson-view">
+        <div className="quiz-result">
+          <span className={`result-emoji ${result.passed ? 'pass' : 'fail'}`} aria-hidden="true">
+            <Icon name={result.passed ? 'trophy' : 'flame'} size={44} />
+          </span>
+          <h2>{result.passed ? 'Lulus!' : 'Coba Lagi'}</h2>
+          <p className="result-sub">Skor: <strong>{score}/{TOTAL}</strong> ({result.percentage}%)</p>
+          <div className="result-bar">
+            <div className="result-bar-fill" style={{ width: `${result.percentage}%` }} />
+          </div>
+          <div className="result-xp" role="status" aria-live="polite">+{result.xp} XP</div>
+          <div className="result-actions">
+            <button className="btn-primary" onClick={() => start(level)}><Icon name="refresh" size={16} /> Ulangi</button>
+            <button className="btn-outline" onClick={() => setStarted(false)}>Ganti Level</button>
+            <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const q = questions[qIndex];
+
+  return (
+    <div className="lesson-view">
+      <div className="lesson-header">
+        <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+        <div className="lesson-title-row">
+          <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
+          <div>
+            <h1>{meta.name}</h1>
+            <p>Level {level} • Skor: {score}</p>
+          </div>
+        </div>
+      </div>
+      <div className="quiz-box">
+        <div className="quiz-progress-row">
+          <span>Soal {qIndex + 1} dari {TOTAL}</span>
+          <div className="quiz-progress-bar">
+            <div className="quiz-progress-fill" style={{ width: `${(qIndex / TOTAL) * 100}%` }} />
+          </div>
+        </div>
+        <h2 className="quiz-question math-question">{q.question}</h2>
+        <div className="quiz-options">
+          {q.options.map((opt, idx) => {
+            let cls = 'quiz-option';
+            if (selected !== null) {
+              if (opt === String(q.answer)) cls += ' correct';
+              else if (opt === selected) cls += ' wrong';
+              else cls += ' dim';
+            }
+            return (
+              <button key={idx} className={cls} onClick={() => handleSelect(opt)} disabled={selected !== null}>
+                <span className="opt-letter">{String.fromCharCode(65 + idx)}</span>
+                <span className="opt-text">{opt}</span>
+              </button>
+            );
+          })}
+        </div>
+        {selected !== null && (
+          <div className={`quiz-feedback ${selected === String(q.answer) ? 'correct' : 'wrong'}`}>
+            <strong>
+              {selected === String(q.answer)
+                ? <><Icon name="checkCircle" size={16} /> Benar!</>
+                : <><Icon name="close" size={16} /> Belum tepat</>}
+            </strong>
+            <span>Jawaban benar: {q.answer}</span>
+          </div>
+        )}
+        {selected !== null && (
+          <button className="btn-primary quiz-next" onClick={handleNext}>
+            {qIndex + 1 < TOTAL ? 'Soal Berikutnya' : 'Lihat Hasil'} <Icon name="arrowRight" size={16} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MathPractice;

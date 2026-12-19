@@ -17,6 +17,7 @@ export const Button = ({
     `btn-${variant}`,
     `btn-${size}`,
     fullWidth ? 'btn-full' : '',
+    loading ? 'loading' : '',
     disabled || loading ? 'btn-disabled' : '',
     className
   ].filter(Boolean).join(' ');

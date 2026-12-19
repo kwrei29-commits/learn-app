@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { Icon } from './Icon';
 import './Modal.css';
 
 export const Modal = ({ 
@@ -75,7 +76,7 @@ export const Modal = ({
                 onClick={onClose}
                 aria-label="Tutup modal"
               >
-                ✕
+                <Icon name="close" size={18} />
               </button>
             )}
           </div>

@@ -1,83 +1,144 @@
-import { useState } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Card, StatCard } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
-import { Modal, ConfirmModal } from '../../components/UI/Modal';
+import { Modal } from '../../components/UI/Modal';
 import { useMultiplicationPractice, useMultiplicationGame, useInteractiveTable } from '../../hooks/useMultiplication';
 import { PracticeMode } from './PracticeMode';
 import { InteractiveTable } from './InteractiveTable';
 import { GameMode } from './GameMode';
+import { useUserProgress } from '../../hooks/useUserProgress';
+import { Icon } from '../UI/Icon';
 import './MultiplicationDashboard.css';
 
-export const MultiplicationDashboard = () => {
-  const [activeMode, setActiveMode] = useState('practice'); // 'practice', 'table', 'game'
+// The leaderboard is the only consumer of the Firebase SDK; keep it out of the
+// initial module bundle until the tab is actually opened.
+const Leaderboard = lazy(() => import('./Leaderboard').then((mod) => ({ default: mod.Leaderboard })));
+
+export const MultiplicationDashboard = ({ onBack }) => {
+  const [activeMode, setActiveMode] = useState('practice');
   const [showLevelSelect, setShowLevelSelect] = useState(false);
-  const [selectedLevel, setSelectedLevel] = useState(0);
+  
+  const { progress: _progress, recordAnswer, recordGameComplete } = useUserProgress();
   
   const practice = useMultiplicationPractice(50);
-  const game = useMultiplicationGame(selectedLevel);
+  const game = useMultiplicationGame(0);
   const table = useInteractiveTable(50);
 
+  // Record practice answers
+  useEffect(() => {
+    if (practice.feedback && !practice.feedback.recorded) {
+      const isCorrect = practice.feedback.isCorrect;
+      recordAnswer(isCorrect, 'multiplication', 'practice');
+      // Mark as recorded
+      practice.feedback.recorded = true;
+    }
+  }, [practice.feedback, recordAnswer]);
+
+  // Record game answers
+  useEffect(() => {
+    if (game.feedback && !game.feedback.recorded) {
+      const isCorrect = game.feedback.isCorrect;
+      recordAnswer(isCorrect, 'multiplication', 'game');
+      game.feedback.recorded = true;
+    }
+  }, [game.feedback, recordAnswer]);
+
+  // Record game completion (only once per session, and only when a level is actually completed)
+  useEffect(() => {
+    if ((game.isLevelComplete || game.isGameOver) && !game.scoreSubmitted) {
+      if (game.isLevelComplete) {
+        const perfect = game.lives === (game.level?.lives || 3);
+        recordGameComplete('multiplication', game.level?.level || 1, game.score, perfect, game.lives, game.elapsedTime);
+      }
+      game.setScoreSubmitted(true);
+    }
+  }, [game.isLevelComplete, game.isGameOver, game.score, game.lives, game.elapsedTime, game.level, game.scoreSubmitted, game.setScoreSubmitted, recordGameComplete]);
+
   const modes = [
-    { id: 'practice', label: 'Latihan Soal', icon: '📝', desc: 'Soal acak dengan skor & streak' },
-    { id: 'table', label: 'Tabel Interaktif', icon: '📊', desc: 'Eksplorasi tabel perkalian 1-50' },
-    { id: 'game', label: 'Mode Game', icon: '🎮', desc: 'Level berjenjang dengan nyawa' }
+    { id: 'practice', label: 'Latihan Soal', icon: 'pencil', desc: 'Soal acak dengan skor & streak' },
+    { id: 'table', label: 'Tabel Interaktif', icon: 'grid', desc: 'Eksplorasi tabel perkalian 1-50' },
+    { id: 'game', label: 'Mode Game', icon: 'gamepad', desc: 'Level berjenjang dengan nyawa & timer' },
+    { id: 'leaderboard', label: 'Leaderboard', icon: 'trophy', desc: 'Lihat skor pemain lain global' }
   ];
 
   return (
     <div className="multiplication-dashboard">
-      <div className="dashboard-header">
-        <h1>✖️ Belajar Perkalian</h1>
-        <p className="subtitle">Kuasai perkalian 1-50 dengan cara yang menyenangkan</p>
+      {/* Header */}
+      <div className="module-header">
+        {onBack && (
+          <Button variant="ghost" size="sm" onClick={onBack} className="back-btn">
+            <Icon name="chevronLeft" size={16} /> Kembali
+          </Button>
+        )}
+        <div className="header-content">
+          <div className="header-icon" aria-hidden="true"><Icon name="x" size={30} /></div>
+          <div>
+            <h1>Perkalian</h1>
+            <p className="subtitle">Kuasai perkalian 1-50 dengan cara yang menyenangkan</p>
+          </div>
+        </div>
       </div>
 
-      <div className="mode-selector">
+      {/* Mode Selector */}
+      <div className="mode-selector" role="tablist">
         {modes.map((mode) => (
           <Card
             key={mode.id}
-            variant={activeMode === mode.id ? 'gradient' : 'default'}
+            variant="default"
             hover
             onClick={() => {
               if (mode.id === 'game') setShowLevelSelect(true);
               else setActiveMode(mode.id);
             }}
             className={`mode-card ${activeMode === mode.id ? 'active' : ''}`}
+            role="tab"
+            aria-selected={activeMode === mode.id}
           >
-            <div className="mode-icon">{mode.icon}</div>
+            <div className="mode-icon" aria-hidden="true"><Icon name={mode.icon} size={22} /></div>
             <div className="mode-info">
               <h3>{mode.label}</h3>
               <p>{mode.desc}</p>
             </div>
-            {activeMode === mode.id && <div className="mode-check">✓</div>}
+            {activeMode === mode.id && (
+              <div className="mode-check" aria-hidden="true"><Icon name="check" size={13} strokeWidth={2.6} /></div>
+            )}
           </Card>
         ))}
       </div>
 
-      <div className="stats-bar">
-        <StatCard label="Total Soal" value={practice.totalQuestions} icon="📋" variant="default" />
-        <StatCard label="Benar" value={practice.score} icon="✅" variant="default" />
-        <StatCard label="Akurasi" value={`${practice.accuracy}%`} icon="🎯" variant="default" />
-        <StatCard label="Streak Terbaik" value={practice.bestStreak} icon="🔥" variant="default" />
-      </div>
+      {/* Stats Bar */}
+      {activeMode !== 'leaderboard' && (
+        <div className="stats-bar">
+          <StatCard label="Total Soal" value={practice.totalQuestions} icon="clipboard" />
+          <StatCard label="Benar" value={practice.score} icon="checkCircle" variant="default" color="success" />
+          <StatCard label="Akurasi" value={`${practice.accuracy}%`} icon="target" color="warning" />
+          <StatCard label="Streak Terbaik" value={practice.bestStreak} icon="flame" color="danger" />
+        </div>
+      )}
 
-      <div className="mode-content">
+      {/* Mode Content */}
+      <div className="mode-content" role="tabpanel">
         {activeMode === 'practice' && <PracticeMode {...practice} />}
         {activeMode === 'table' && <InteractiveTable {...table} />}
         {activeMode === 'game' && <GameMode {...game} />}
+        {activeMode === 'leaderboard' && (
+          <Suspense fallback={<div className="loading">Memuat leaderboard...</div>}>
+            <Leaderboard />
+          </Suspense>
+        )}
       </div>
 
+      {/* Level Select Modal */}
       <Modal 
         isOpen={showLevelSelect} 
         onClose={() => setShowLevelSelect(false)}
         title="Pilih Level Game"
         size="md"
       >
-        <div className="level-select-grid">
-          {game.level ? null : null}
-        </div>
         <GameLevelSelector 
-          currentLevel={selectedLevel}
+          currentLevel={game.levelIndex}
           onSelect={(level) => {
-            setSelectedLevel(level);
+            game.startGame(level);
             setActiveMode('game');
             setShowLevelSelect(false);
           }}
@@ -104,7 +165,7 @@ const GameLevelSelector = ({ currentLevel, onSelect, onCancel }) => {
         {levels.map((lvl) => (
           <button
             key={lvl.level}
-            className={`level-card ${currentLevel === lvl.level - 1 ? 'current' : ''}`}
+            className={`level-card ${currentLevel === lvl.level - 1 ? 'current' : ''} ${lvl.level - 1 > currentLevel + 1 ? 'locked' : ''}`}
             onClick={() => onSelect(lvl.level - 1)}
             disabled={lvl.level - 1 > currentLevel + 1}
             style={{ '--level-color': lvl.color }}
@@ -112,13 +173,17 @@ const GameLevelSelector = ({ currentLevel, onSelect, onCancel }) => {
             <div className="level-badge">Level {lvl.level}</div>
             <div className="level-name">{lvl.name}</div>
             <div className="level-stats">
-              <span>📊 {lvl.range}</span>
-              <span>❓ {lvl.questions} soal</span>
-              <span>⏱️ {lvl.time}/soal</span>
-              <span>❤️ {lvl.lives} nyawa</span>
+              <span><Icon name="grid" size={13} /> {lvl.range}</span>
+              <span><Icon name="help" size={13} /> {lvl.questions} soal</span>
+              <span><Icon name="timer" size={13} /> {lvl.time}/soal</span>
+              <span><Icon name="heart" size={13} /> {lvl.lives} nyawa</span>
             </div>
-            {lvl.level - 1 > currentLevel + 1 && <div className="level-locked">🔒 Kunci</div>}
-            {currentLevel === lvl.level - 1 && <div className="level-current">▶ Sedang Dimainkan</div>}
+            {lvl.level - 1 > currentLevel + 1 && (
+              <div className="level-locked"><Icon name="lock" size={13} /> Terkunci</div>
+            )}
+            {currentLevel === lvl.level - 1 && (
+              <div className="level-current"><Icon name="play" size={12} /> Sedang Dimainkan</div>
+            )}
           </button>
         ))}
       </div>
@@ -126,3 +191,5 @@ const GameLevelSelector = ({ currentLevel, onSelect, onCancel }) => {
     </div>
   );
 };
+
+export default MultiplicationDashboard;

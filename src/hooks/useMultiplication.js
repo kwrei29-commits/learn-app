@@ -37,7 +37,8 @@ export const useMultiplicationPractice = (maxNumber = 50) => {
       isCorrect,
       correctAnswer: question.answer,
       selectedAnswer,
-      time: Date.now()
+      time: Date.now(),
+      submitted: false
     };
     setFeedback(feedbackData);
 
@@ -86,8 +87,9 @@ export const useMultiplicationPractice = (maxNumber = 50) => {
   };
 };
 
-export const useMultiplicationGame = (levelIndex = 0) => {
-  const level = GAME_LEVELS[levelIndex];
+export const useMultiplicationGame = (initialLevelIndex = 0) => {
+  const [levelIndex, setLevelIndex] = useState(initialLevelIndex);
+  const level = GAME_LEVELS[levelIndex] || GAME_LEVELS[0];
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [questions, setQuestions] = useState([]);
   const [lives, setLives] = useState(level?.lives || 3);
@@ -97,6 +99,7 @@ export const useMultiplicationGame = (levelIndex = 0) => {
   const [feedback, setFeedback] = useState(null);
   const [startTime, setStartTime] = useState(null);
   const [questionStartTime, setQuestionStartTime] = useState(null);
+  const [scoreSubmitted, setScoreSubmitted] = useState(false);
 
   const generateLevelQuestions = useCallback((levelData) => {
     const qs = [];
@@ -115,9 +118,11 @@ export const useMultiplicationGame = (levelIndex = 0) => {
     return qs;
   }, []);
 
-  const startGame = useCallback((levelIdx = 0) => {
-    const levelData = GAME_LEVELS[levelIdx];
+  const startGame = useCallback((levelIdx = levelIndex) => {
+    const safeIdx = Math.max(0, Math.min(GAME_LEVELS.length - 1, levelIdx));
+    const levelData = GAME_LEVELS[safeIdx];
     const qs = generateLevelQuestions(levelData);
+    setLevelIndex(safeIdx);
     setQuestions(qs);
     setCurrentQuestionIndex(0);
     setLives(levelData.lives);
@@ -125,9 +130,10 @@ export const useMultiplicationGame = (levelIndex = 0) => {
     setIsGameOver(false);
     setIsLevelComplete(false);
     setFeedback(null);
+    setScoreSubmitted(false);
     setStartTime(Date.now());
     setQuestionStartTime(Date.now());
-  }, [generateLevelQuestions]);
+  }, [generateLevelQuestions, levelIndex]);
 
   const answerQuestion = useCallback((selectedAnswer) => {
     if (isGameOver || isLevelComplete) return;
@@ -148,14 +154,16 @@ export const useMultiplicationGame = (levelIndex = 0) => {
     } else {
       newLives -= 1;
       setFeedback({ isCorrect: false, timeTaken, correctAnswer: currentQ.answer, selectedAnswer });
-      
-      if (newLives <= 0) {
-        setTimeout(() => setIsGameOver(true), 1500);
-      }
     }
 
     setLives(newLives);
     setScore(newScore);
+
+    // Out of lives: game over, don't advance to the next question
+    if (newLives <= 0) {
+      setTimeout(() => setIsGameOver(true), 1300);
+      return isCorrect;
+    }
 
     const nextIndex = currentQuestionIndex + 1;
     if (nextIndex >= questions.length) {
@@ -172,9 +180,8 @@ export const useMultiplicationGame = (levelIndex = 0) => {
   }, [questions, currentQuestionIndex, lives, score, isGameOver, isLevelComplete, questionStartTime]);
 
   const nextLevel = useCallback(() => {
-    const nextLevelIndex = levelIndex + 1;
-    if (nextLevelIndex < GAME_LEVELS.length) {
-      startGame(nextLevelIndex);
+    if (levelIndex + 1 < GAME_LEVELS.length) {
+      startGame(levelIndex + 1);
     }
   }, [levelIndex, startGame]);
 
@@ -184,6 +191,7 @@ export const useMultiplicationGame = (levelIndex = 0) => {
 
   return {
     level,
+    levelIndex,
     currentQuestion: questions[currentQuestionIndex],
     currentQuestionIndex,
     totalQuestions: questions.length,
@@ -197,7 +205,9 @@ export const useMultiplicationGame = (levelIndex = 0) => {
     answerQuestion,
     nextLevel,
     resetGame,
-    startGame
+    startGame,
+    scoreSubmitted,
+    setScoreSubmitted
   };
 };
 

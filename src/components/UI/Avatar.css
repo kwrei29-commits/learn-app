@@ -1,0 +1,45 @@
+/* ============ SHARED AVATAR ============ */
+
+.avatar-shell.avatar-shell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  flex-shrink: 0;
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.avatar-shell.avatar-shell .avatar-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Bias toward the upper center so anime faces stay visible in the circle. */
+  object-position: center 22%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Light hover ring on desktop pointers only */
+@media (hover: hover) and (pointer: fine) {
+  .avatar-shell.avatar-shell:hover {
+    box-shadow:
+      0 0 0 3px var(--bg-card),
+      0 0 0 5px var(--color-primary-glow),
+      var(--shadow-md);
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-shell.avatar-shell,
+  .avatar-shell.avatar-shell:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}

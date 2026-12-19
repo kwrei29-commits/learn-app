@@ -1,0 +1,697 @@
+import { useState, useMemo, useEffect } from 'react';
+import { Card } from '../UI/Card';
+import { Button } from '../UI/Button';
+import { Icon, achievementIcon } from '../UI/Icon';
+import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
+import { useAuth } from '../../context/AuthContext';
+import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement } from '../../data/gamification';
+import './AchievementsGallery.css';
+
+const STATUS_META = {
+  in_progress: { label: 'Sedang Berjalan', icon: 'timer' },
+  ready: { label: 'Siap Diklaim', icon: 'gift' },
+  claimed: { label: 'Sudah Diklaim', icon: 'checkCircle' },
+};
+
+const STATUS_ORDER = { ready: 0, in_progress: 1, claimed: 2 };
+const CATEGORIES = ['all', 'milestone', 'accuracy', 'streak', 'level', 'game', 'table', 'daily', 'special'];
+const RARITIES = ['all', 'common', 'rare', 'epic', 'legendary', 'mythic'];
+
+const buildAchievements = (progress) => {
+  if (!progress) return [];
+  const claims = Array.isArray(progress.claimedAchievements) ? progress.claimedAchievements : [];
+  const claimMap = new Map(claims.map((claim) => [claim.id, claim]));
+
+  return ACHIEVEMENTS.map((achievement) => {
+    const claim = claimMap.get(achievement.id);
+    const evaluation = claim
+      ? { progressPercent: 100, eligible: true }
+      : evaluateAchievement(progress, achievement);
+    return {
+      ...achievement,
+      progressPercent: claim ? 100 : evaluation.progressPercent,
+      eligible: Boolean(claim) || evaluation.eligible,
+      claimed: Boolean(claim),
+      claimedAt: claim?.claimedAt ?? null,
+      status: claim ? 'claimed' : (evaluation.eligible ? 'ready' : 'in_progress'),
+    };
+  });
+};
+
+export const AchievementsGallery = ({ onClose }) => {
+  const { progress, loading, claimAchievement } = useUserProgress();
+  const { user, openAuth } = useAuth();
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [filterRarity, setFilterRarity] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState('grid');
+  const [selectedId, setSelectedId] = useState(null);
+  const [claimingId, setClaimingId] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  const achievements = useMemo(() => buildAchievements(progress), [progress]);
+
+  const stats = useMemo(() => {
+    const byRarity = {};
+    RARITIES.filter((rarity) => rarity !== 'all').forEach((rarity) => {
+      byRarity[rarity] = { total: 0, claimed: 0 };
+    });
+
+    let claimed = 0;
+    let ready = 0;
+    achievements.forEach((achievement) => {
+      if (byRarity[achievement.rarity]) byRarity[achievement.rarity].total += 1;
+      if (achievement.claimed) {
+        claimed += 1;
+        if (byRarity[achievement.rarity]) byRarity[achievement.rarity].claimed += 1;
+      }
+      if (achievement.status === 'ready') ready += 1;
+    });
+
+    return { total: ACHIEVEMENTS.length, claimed, ready, byRarity };
+  }, [achievements]);
+
+  const filteredAchievements = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return achievements
+      .filter((achievement) => {
+        if (filterCategory !== 'all' && achievement.category !== filterCategory) return false;
+        if (filterRarity !== 'all' && achievement.rarity !== filterRarity) return false;
+        if (filterStatus !== 'all' && achievement.status !== filterStatus) return false;
+        if (query) {
+          const haystack = `${achievement.name} ${achievement.description}`.toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const order = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
+        if (order !== 0) return order;
+        return b.progressPercent - a.progressPercent;
+      });
+  }, [achievements, filterCategory, filterRarity, filterStatus, searchQuery]);
+
+  const selectedAchievement = useMemo(
+    () => achievements.find((achievement) => achievement.id === selectedId) || null,
+    [achievements, selectedId]
+  );
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const handleClaim = async (achievement) => {
+    if (!achievement || claimingId) return;
+
+    if (!user) {
+      openAuth('login', { returnTo: 'achievements' });
+      return;
+    }
+
+    if (achievement.status === 'claimed') {
+      setToast({ type: 'info', title: 'Sudah diklaim', message: 'Reward pencapaian ini sudah masuk ke akunmu.' });
+      return;
+    }
+
+    if (achievement.status !== 'ready') {
+      setToast({
+        type: 'info',
+        title: 'Belum 100%',
+        message: `Progres kamu baru ${achievement.progressPercent}%. Selesaikan dulu semua syaratnya.`,
+      });
+      return;
+    }
+
+    setClaimingId(achievement.id);
+    try {
+      const result = await claimAchievement(achievement.id);
+
+      if (result?.ok) {
+        if (result.alreadyClaimed) {
+          setToast({
+            type: 'info',
+            title: 'Sudah diklaim',
+            message: 'Reward ini sudah pernah diklaim di akunmu. Tidak ada XP tambahan.',
+          });
+        } else {
+          const levelText = result.levelAfter > result.levelBefore
+            ? ` Naik ke Level ${result.levelAfter}!`
+            : '';
+          setToast({
+            type: 'success',
+            title: `${achievement.name} diklaim!`,
+            message: `+${formatNumber(result.rewardXP)} XP masuk ke akunmu.${levelText}`,
+          });
+        }
+        return;
+      }
+
+      if (result?.error === 'auth_required') {
+        setToast({
+          type: 'info',
+          title: 'Sesi berakhir',
+          message: 'Silakan masuk kembali untuk mengklaim reward.',
+        });
+        openAuth('login', { returnTo: 'achievements' });
+        return;
+      }
+
+      if (result?.error === 'already_claimed') {
+        setToast({
+          type: 'info',
+          title: 'Sudah diklaim',
+          message: 'Reward ini sudah pernah diklaim di akunmu. Tidak ada XP tambahan.',
+        });
+        return;
+      }
+
+      if (result?.error === 'not_eligible') {
+        setToast({
+          type: 'error',
+          title: 'Belum memenuhi syarat',
+          message: 'Server menilai progres pencapaian ini belum 100%. Coba selesaikan lebih banyak latihan.',
+        });
+        return;
+      }
+
+      setToast({
+        type: 'error',
+        title: 'Gagal mengklaim',
+        message: result?.message || 'Terjadi kesalahan saat menghubungi server. Coba lagi.',
+      });
+    } finally {
+      setClaimingId(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="achievements-loading">
+        <div className="loading-spinner"></div>
+        <p>Memuat pencapaian...</p>
+      </div>
+    );
+  }
+
+  if (!progress) {
+    return (
+      <div className="achievements-loading">
+        <p>Memuat data...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="achievements-gallery">
+      {/* Header */}
+      <div className="gallery-header">
+        <div className="header-content">
+          <div className="header-icon" aria-hidden="true"><Icon name="trophy" size={26} /></div>
+          <div>
+            <h1>Galeri Pencapaian</h1>
+            <p className="header-subtitle">Koleksi semua pencapaian Anda</p>
+          </div>
+        </div>
+
+        <div className="progress-summary">
+          <div className="summary-stat">
+            <span className="summary-value">{stats.claimed}</span>
+            <span className="summary-label">/ {stats.total} Diklaim</span>
+          </div>
+          <div className="summary-bar">
+            <div
+              className="summary-fill"
+              style={{ width: `${(stats.claimed / stats.total) * 100}%` }}
+            ></div>
+          </div>
+          <div className="summary-percent">
+            {Math.round((stats.claimed / stats.total) * 100)}%
+          </div>
+        </div>
+      </div>
+
+      {stats.ready > 0 && (
+        <div className="claim-banner ready" role="status" data-testid="ready-banner">
+          <span className="claim-banner-icon" aria-hidden="true"><Icon name="gift" size={22} /></span>
+          <div className="claim-banner-text">
+            <strong>{stats.ready} pencapaian siap diklaim!</strong>
+            <span>Progres sudah 100%. Klaim reward XP-nya sebelum lanjut belajar.</span>
+          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setFilterStatus('ready')}
+          >
+            Lihat yang siap
+          </Button>
+        </div>
+      )}
+
+      {/* Rarity Summary */}
+      <div className="rarity-summary">
+        {RARITIES.filter((rarity) => rarity !== 'all').map((rarity) => {
+          const data = stats.byRarity[rarity];
+          const rarityInfo = ACHIEVEMENT_RARITIES[rarity];
+          return (
+            <div
+              key={rarity}
+              className="rarity-pill"
+              data-rarity={rarity}
+            >
+              <span className="rarity-dot"></span>
+              <span className="rarity-name">{rarityInfo.label}</span>
+              <span className="rarity-count">
+                {data.claimed}/{data.total}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Filters */}
+      <div className="gallery-filters">
+        <div className="filter-group">
+          <label htmlFor="category-filter">Kategori</label>
+          <select
+            id="category-filter"
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value)}
+            className="filter-select"
+          >
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat === 'all' ? 'Semua Kategori' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="filter-group">
+          <label htmlFor="rarity-filter">Kelangkaan</label>
+          <select
+            id="rarity-filter"
+            value={filterRarity}
+            onChange={(e) => setFilterRarity(e.target.value)}
+            className="filter-select"
+          >
+            {RARITIES.map((rar) => (
+              <option key={rar} value={rar}>
+                {rar === 'all' ? 'Semua Kelangkaan' : ACHIEVEMENT_RARITIES[rar]?.label || rar}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="filter-group">
+          <label htmlFor="status-filter">Status</label>
+          <select
+            id="status-filter"
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="filter-select"
+          >
+            <option value="all">Semua Status</option>
+            <option value="ready">Siap Diklaim ({stats.ready})</option>
+            <option value="in_progress">Sedang Berjalan</option>
+            <option value="claimed">Sudah Diklaim ({stats.claimed})</option>
+          </select>
+        </div>
+
+        <div className="filter-group search-group">
+          <label htmlFor="search-filter">Cari</label>
+          <div className="search-input-wrapper">
+            <span className="search-icon" aria-hidden="true"><Icon name="search" size={16} /></span>
+            <input
+              id="search-filter"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari pencapaian..."
+              className="search-input"
+            />
+            {searchQuery && (
+              <button
+                className="search-clear"
+                onClick={() => setSearchQuery('')}
+                aria-label="Hapus pencarian"
+              >
+                <Icon name="close" size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="view-toggle">
+          <Button
+            variant={viewMode === 'grid' ? 'primary' : 'ghost'}
+            size="sm"
+            onClick={() => setViewMode('grid')}
+            aria-label="Tampilan Grid"
+            aria-pressed={viewMode === 'grid'}
+          >
+            <Icon name="grid" size={16} />
+          </Button>
+          <Button
+            variant={viewMode === 'list' ? 'primary' : 'ghost'}
+            size="sm"
+            onClick={() => setViewMode('list')}
+            aria-label="Tampilan List"
+            aria-pressed={viewMode === 'list'}
+          >
+            <Icon name="menu" size={16} />
+          </Button>
+        </div>
+      </div>
+
+      {/* Achievements Grid/List */}
+      <div className={`achievements-container ${viewMode}`}>
+        {filteredAchievements.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon" aria-hidden="true"><Icon name="trophy" size={24} /></div>
+            <p>Tidak ada pencapaian yang cocok dengan filter</p>
+            <Button variant="ghost" onClick={() => { setFilterCategory('all'); setFilterRarity('all'); setFilterStatus('all'); setSearchQuery(''); }}>
+              Reset Filter
+            </Button>
+          </div>
+        ) : (
+          filteredAchievements.map((achievement, idx) => (
+            <AchievementCard
+              key={achievement.id}
+              achievement={achievement}
+              index={idx}
+              viewMode={viewMode}
+              isGuest={!user}
+              claiming={claimingId === achievement.id}
+              onClick={() => setSelectedId(achievement.id)}
+              onClaim={(event) => {
+                event.stopPropagation();
+                handleClaim(achievement);
+              }}
+            />
+          ))
+        )}
+      </div>
+
+      {onClose && (
+        <Button variant="secondary" fullWidth className="close-btn" onClick={onClose}>
+          Tutup
+        </Button>
+      )}
+
+      {/* Achievement Detail Modal */}
+      {selectedAchievement && (
+        <AchievementDetailModal
+          achievement={selectedAchievement}
+          isGuest={!user}
+          claiming={claimingId === selectedAchievement.id}
+          onClaim={() => handleClaim(selectedAchievement)}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
+
+      {/* Claim feedback toast */}
+      {toast && (
+        <div className={`claim-toast ${toast.type}`} role="status" aria-live="polite">
+          <div className="claim-toast-body">
+            <strong>{toast.title}</strong>
+            <span>{toast.message}</span>
+          </div>
+          <button className="claim-toast-close" onClick={() => setToast(null)} aria-label="Tutup notifikasi">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ClaimButton = ({ achievement, isGuest, claiming, onClaim, fullWidth = false }) => {
+  const isReady = achievement.status === 'ready';
+  const isClaimed = achievement.status === 'claimed';
+  const disabled = !isReady || claiming;
+
+  let iconName = 'lock';
+  let label = 'Belum 100%';
+  if (isClaimed) {
+    iconName = 'checkCircle';
+    label = 'Sudah Diklaim';
+  } else if (isReady) {
+    iconName = isGuest ? 'login' : 'gift';
+    label = isGuest ? 'Masuk untuk Klaim' : (claiming ? 'Mengklaim...' : 'Klaim Reward');
+  } else if (achievement.progressPercent > 0) {
+    label = `${achievement.progressPercent}% — Belum Bisa Klaim`;
+  }
+
+  return (
+    <Button
+      variant={isReady ? 'primary' : 'secondary'}
+      size="sm"
+      fullWidth={fullWidth}
+      disabled={disabled}
+      loading={claiming}
+      onClick={onClaim}
+      className={`claim-btn ${achievement.status}`}
+      data-testid={`claim-btn-${achievement.id}`}
+      data-achievement-id={achievement.id}
+      data-status={achievement.status}
+      aria-label={`Klaim ${achievement.name}`}
+      title={isReady ? 'Klaim reward pencapaian' : isClaimed ? 'Reward sudah diklaim' : 'Capai 100% untuk mengklaim'}
+    >
+      <Icon name={iconName} size={15} /> {label}
+    </Button>
+  );
+};
+
+const StatusBadge = ({ status }) => {
+  const meta = STATUS_META[status];
+  return (
+    <span className={`status-badge ${status}`} data-status={status}>
+      <Icon name={meta.icon} size={13} />
+      <span>{meta.label}</span>
+    </span>
+  );
+};
+
+const AchievementCard = ({ index, viewMode, isGuest, claiming, onClick, onClaim, achievement }) => {
+  const rarity = ACHIEVEMENT_RARITIES[achievement.rarity];
+  const isClaimed = achievement.status === 'claimed';
+  const isReady = achievement.status === 'ready';
+  const iconName = achievementIcon(achievement.id);
+
+  return (
+    <Card
+      className={`achievement-card ${viewMode} ${achievement.status} ${isClaimed ? 'unlocked' : 'locked'}`}
+      style={{ animationDelay: `${Math.min(index, 20) * 40}ms` }}
+      onClick={onClick}
+      data-achievement-id={achievement.id}
+      data-status={achievement.status}
+      data-rarity={achievement.rarity}
+    >
+      {viewMode === 'grid' ? (
+        <>
+          <div className="card-header">
+            <div className="achievement-icon-wrapper">
+              <span className={`achievement-icon ${isClaimed || isReady ? '' : 'locked'}`}>
+                <Icon name={iconName} size={26} />
+              </span>
+              {achievement.status === 'in_progress' && (
+                <div className="lock-overlay" aria-hidden="true"><Icon name="lock" size={13} /></div>
+              )}
+              {isReady && <div className="ready-spark" aria-hidden="true"><Icon name="sparkle" size={13} /></div>}
+            </div>
+          </div>
+
+          <div className="card-body">
+            <div className="card-badge-row">
+              <div className="rarity-badge">
+                {rarity.label}
+              </div>
+              <StatusBadge status={achievement.status} />
+            </div>
+
+            <h3 className="achievement-name">{achievement.name}</h3>
+            <p className="achievement-description">{achievement.description}</p>
+
+            <div className="progress-mini">
+              <div className="progress-mini-bar">
+                <div
+                  className="progress-mini-fill"
+                  style={{ width: `${achievement.progressPercent}%` }}
+                ></div>
+              </div>
+              <span className="progress-mini-text">{achievement.progressPercent}%</span>
+            </div>
+
+            <div className="card-footer">
+              <div className="xp-reward">
+                <Icon name="star" size={15} />
+                <span>{formatNumber(achievement.xpReward)} XP</span>
+              </div>
+            </div>
+
+            <ClaimButton
+              achievement={achievement}
+              isGuest={isGuest}
+              claiming={claiming}
+              onClaim={onClaim}
+              fullWidth
+            />
+          </div>
+        </>
+      ) : (
+        <div className="card-list">
+          <div className="list-icon-wrapper">
+            <span className={`achievement-icon ${isClaimed || isReady ? '' : 'locked'}`}>
+              <Icon name={iconName} size={24} />
+            </span>
+            {achievement.status === 'in_progress' && <div className="lock-overlay" aria-hidden="true"><Icon name="lock" size={12} /></div>}
+            {isReady && <div className="ready-spark" aria-hidden="true"><Icon name="sparkle" size={12} /></div>}
+          </div>
+
+          <div className="list-content">
+            <div className="list-header">
+              <h3 className="achievement-name">{achievement.name}</h3>
+              <div className="rarity-badge">
+                {rarity.label}
+              </div>
+              <StatusBadge status={achievement.status} />
+            </div>
+
+            <p className="achievement-description">{achievement.description}</p>
+
+            <div className="progress-mini">
+              <div className="progress-mini-bar">
+                <div
+                  className="progress-mini-fill"
+                  style={{ width: `${achievement.progressPercent}%` }}
+                ></div>
+              </div>
+              <span className="progress-mini-text">{achievement.progressPercent}%</span>
+            </div>
+          </div>
+
+          <div className="list-footer">
+            <div className="xp-reward">
+              <Icon name="star" size={15} />
+              <span>{formatNumber(achievement.xpReward)} XP</span>
+            </div>
+            <ClaimButton
+              achievement={achievement}
+              isGuest={isGuest}
+              claiming={claiming}
+              onClaim={onClaim}
+            />
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+};
+
+const AchievementDetailModal = ({ achievement, isGuest, claiming, onClaim, onClose }) => {
+  const rarity = ACHIEVEMENT_RARITIES[achievement.rarity];
+  const isClaimed = achievement.status === 'claimed';
+  const isReady = achievement.status === 'ready';
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content"
+        data-rarity={achievement.rarity}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="achievement-title"
+      >
+        <button className="modal-close" onClick={onClose} aria-label="Tutup"><Icon name="close" size={18} /></button>
+
+        <div className="modal-header">
+          <div className="modal-icon" aria-hidden="true">
+            <Icon name={achievementIcon(achievement.id)} size={30} />
+          </div>
+          <h2 id="achievement-title">{achievement.name}</h2>
+          <div className="modal-rarity">
+            {rarity.label}
+          </div>
+        </div>
+
+        <div className="modal-body">
+          <p className="modal-description">{achievement.description}</p>
+
+          <div className="modal-stats">
+            <div className="modal-stat">
+              <span className="stat-label">XP Reward</span>
+              <span className="stat-value modal-xp"><Icon name="star" size={15} /> {formatNumber(achievement.xpReward)}</span>
+            </div>
+            <div className="modal-stat">
+              <span className="stat-label">Kategori</span>
+              <span className="stat-value">{achievement.category.charAt(0).toUpperCase() + achievement.category.slice(1)}</span>
+            </div>
+            <div className="modal-stat">
+              <span className="stat-label">Kelangkaan</span>
+              <span className="stat-value rarity-value">{rarity.label}</span>
+            </div>
+            <div className="modal-stat">
+              <span className="stat-label">Status</span>
+              <span className="stat-value">
+                <StatusBadge status={achievement.status} />
+              </span>
+            </div>
+          </div>
+
+          <div className="modal-progress">
+            <div className="progress-label">
+              <span>Kemajuan</span>
+              <span>{achievement.progressPercent}%</span>
+            </div>
+            <div className="progress-bar">
+              <div
+                className="progress-fill"
+                style={{ width: `${achievement.progressPercent}%` }}
+              ></div>
+            </div>
+            <p className="progress-hint">
+              {isClaimed
+                ? 'Reward pencapaian ini sudah diklaim dan tersimpan di akunmu.'
+                : isReady
+                  ? 'Semua syarat terpenuhi! Klaim reward XP-mu sekarang.'
+                  : 'Terus belajar untuk mencapai 100% dan membuka klaim reward.'}
+            </p>
+          </div>
+
+          {isClaimed && (
+            <div className="modal-unlocked">
+              <div className="unlocked-celebration" aria-hidden="true"><Icon name="sparkle" size={26} /></div>
+              <h3>Reward sudah diklaim!</h3>
+              <p>
+                Kamu sudah menerima <strong>{formatNumber(achievement.xpReward)} XP</strong> dari pencapaian ini.
+                {achievement.claimedAt ? ` Diklaim pada ${new Date(achievement.claimedAt).toLocaleDateString('id-ID')}.` : ''}
+              </p>
+            </div>
+          )}
+
+          <div className="modal-claim-action">
+            <ClaimButton
+              achievement={achievement}
+              isGuest={isGuest}
+              claiming={claiming}
+              onClaim={onClaim}
+              fullWidth
+            />
+            {!isGuest && !isClaimed && !isReady && (
+              <p className="claim-hint">Klaim baru aktif saat progres mencapai 100%.</p>
+            )}
+            {isGuest && isReady && (
+              <p className="claim-hint">Masuk atau daftar untuk menyimpan reward di akunmu.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AchievementsGallery;

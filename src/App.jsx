@@ -1,12 +1,58 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Header } from './components/Layout/Header';
-import { MultiplicationDashboard } from './components/Multiplication/MultiplicationDashboard';
-import { SongsDashboard } from './components/EnglishSongs/SongsDashboard';
+import { Dashboard } from './components/Dashboard/Dashboard';
+import { useAuth } from './context/AuthContext';
+import { LEARNING_CATEGORIES } from './data/learningCategories';
+import { usePushNotifications } from './hooks/usePushNotifications';
 import './styles/index.css';
 
+// Secondary views are split into their own chunks so the first paint only
+// ships the dashboard. Each named export is mapped to the lazy default.
+const loadNamed = (loader, name) => lazy(() => loader().then((mod) => ({ default: mod[name] })));
+const CategoryPage = loadNamed(() => import('./components/Category/CategoryPage'), 'CategoryPage');
+const LessonView = loadNamed(() => import('./components/Category/LessonView'), 'LessonView');
+const DailyChallenges = loadNamed(() => import('./components/Dashboard/DailyChallenges'), 'DailyChallenges');
+const AchievementsGallery = loadNamed(() => import('./components/Dashboard/AchievementsGallery'), 'AchievementsGallery');
+const Profile = loadNamed(() => import('./components/Profile/Profile'), 'Profile');
+const StatisticsPage = loadNamed(() => import('./components/Statistics/StatisticsPage'), 'StatisticsPage');
+const AuthPage = loadNamed(() => import('./components/Auth/AuthPage'), 'AuthPage');
+const SRSPage = loadNamed(() => import('./components/SRS/SRSPage'), 'SRSPage');
+
+const RouteFallback = () => (
+  <div className="auth-gate-loading" role="status" aria-live="polite">
+    <div className="loading-spinner"></div>
+    <p>Memuat...</p>
+  </div>
+);
+
+const PENDING_VIEW_KEY = 'learnhub-pending-view';
+const AUTH_VIEWS = new Set(['login', 'register']);
+const PROTECTED_VIEWS = new Set(['achievements', 'srs', 'statistics']);
+
+const readPendingView = () => {
+  try {
+    const value = sessionStorage.getItem(PENDING_VIEW_KEY);
+    return value && value.trim() ? value : null;
+  } catch {
+    return null;
+  }
+};
+
 function App() {
-  const [activeTab, setActiveTab] = useState('multiplication');
+  const { user, authLoading, authModal, openAuth, closeAuth } = useAuth();
+  const [activeView, setActiveView] = useState('dashboard');
+  const [pendingView, setPendingView] = useState(readPendingView);
   const [isDark, setIsDark] = useState(false);
+
+  // Push notifications untuk daily challenge.
+  // The hook auto-initializes when `user` logs in; here we only toggle the schedule.
+  const { setDailyNotificationEnabled } = usePushNotifications({
+    enabled: !!user,
+    onDailyChallengeReady: () => {
+      // Optional: trigger UI update
+      console.log('[App] Daily challenge notification shown');
+    }
+  });
 
   useEffect(() => {
     const saved = localStorage.getItem('learnhub-theme');
@@ -19,35 +65,147 @@ function App() {
     localStorage.setItem('learnhub-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
 
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'multiplication':
-        return <MultiplicationDashboard />;
-      case 'english-songs':
-        return <SongsDashboard />;
-      default:
-        return <MultiplicationDashboard />;
+  // Toggle daily notification schedule when auth state changes
+  useEffect(() => {
+    setDailyNotificationEnabled(Boolean(user));
+  }, [user, setDailyNotificationEnabled]);
+
+  const rememberPending = useCallback((view) => {
+    setPendingView(view);
+    try {
+      if (view) sessionStorage.setItem(PENDING_VIEW_KEY, view);
+      else sessionStorage.removeItem(PENDING_VIEW_KEY);
+    } catch { /* private mode / storage blocked */ }
+  }, []);
+
+  // Central navigation. Protected pages (Achievement) send guests to the
+  // Login / Create Account page while remembering where they wanted to go.
+  const navigate = useCallback((view) => {
+    if (!view || typeof view !== 'string') return;
+    if (authModal.open) closeAuth();
+    if (PROTECTED_VIEWS.has(view) && !user) {
+      rememberPending(view);
+      openAuth('login', { returnTo: view });
+      return;
     }
+    setActiveView(view);
+  }, [authModal.open, closeAuth, openAuth, rememberPending, user]);
+
+  // Keep the intended page when a guest is redirected to Login, and restore it
+  // automatically once authenticated (including after a page refresh).
+  useEffect(() => {
+    if (authLoading) return;
+    if (user) {
+      if (pendingView && !authModal.open) {
+        const destination = AUTH_VIEWS.has(pendingView) ? 'dashboard' : pendingView;
+        rememberPending(null);
+        setActiveView(destination);
+      }
+      return;
+    }
+    if (authModal.open) return;
+    const target = pendingView || (PROTECTED_VIEWS.has(activeView) ? activeView : null);
+    if (target) {
+      if (target !== pendingView) rememberPending(target);
+      openAuth('login', { returnTo: target });
+    }
+  }, [authLoading, user, pendingView, activeView, authModal.open, openAuth, rememberPending]);
+
+  const handleAuthSuccess = useCallback((destination) => {
+    const target = destination && !AUTH_VIEWS.has(destination) ? destination : 'dashboard';
+    rememberPending(null);
+    setActiveView(target);
+    closeAuth();
+  }, [closeAuth, rememberPending]);
+
+  const handleAuthCancel = useCallback(() => {
+    rememberPending(null);
+    closeAuth();
+    setActiveView('dashboard');
+  }, [closeAuth, rememberPending]);
+
+  const renderContent = () => {
+    if (authModal.open) {
+      return <AuthPage onSuccess={handleAuthSuccess} onCancel={handleAuthCancel} />;
+    }
+
+    // Dashboard
+    if (activeView === 'dashboard') {
+      return <Dashboard onNavigate={navigate} />;
+    }
+
+    // Standalone pages
+    if (activeView === 'daily-challenges') {
+      return <DailyChallenges onClose={() => setActiveView('dashboard')} />;
+    }
+    if (activeView === 'srs') {
+      return <SRSPage onClose={() => setActiveView('dashboard')} />;
+    }
+    if (activeView === 'achievements') {
+      if (!user) {
+        return (
+          <div className="auth-gate-loading" role="status" aria-live="polite">
+            <div className="loading-spinner"></div>
+            <p>Mengarahkan ke halaman login...</p>
+          </div>
+        );
+      }
+      return <AchievementsGallery onClose={() => setActiveView('dashboard')} />;
+    }
+    if (activeView === 'profile') {
+      return <Profile onNavigate={setActiveView} />;
+    }
+    if (activeView === 'statistics') {
+      return <StatisticsPage onNavigate={setActiveView} />;
+    }
+
+    // Category page
+    const category = LEARNING_CATEGORIES.find(c => c.id === activeView);
+    if (category) {
+      return (
+        <CategoryPage
+          categoryId={category.id}
+          onBack={() => setActiveView('dashboard')}
+          onNavigate={setActiveView}
+        />
+      );
+    }
+
+    // Lesson route: lesson-<categoryId>-<moduleId>
+    if (activeView.startsWith('lesson-')) {
+      const rest = activeView.slice('lesson-'.length);
+      const cat = LEARNING_CATEGORIES.find(c => rest.startsWith(`${c.id}-`));
+      if (cat) {
+        const moduleId = rest.slice(cat.id.length + 1);
+        return (
+          <LessonView
+            categoryId={cat.id}
+            moduleId={moduleId}
+            onBack={() => setActiveView(cat.id)}
+            onNavigate={setActiveView}
+          />
+        );
+      }
+    }
+
+    // Fallback
+    return <Dashboard onNavigate={navigate} />;
   };
 
   return (
     <div className="app">
-      <Header activeTab={activeTab} onTabChange={setActiveTab} />
-      <main className="main-content">
-        <div className="container">
+      <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
+      <Header
+        isDark={isDark}
+        onToggleTheme={() => setIsDark(!isDark)}
+        activeView={activeView}
+        onNavigate={navigate}
+      />
+      <main id="main-content" className="main-content" tabIndex={-1}>
+        <Suspense fallback={<RouteFallback />}>
           {renderContent()}
-        </div>
+        </Suspense>
       </main>
-      <footer className="app-footer">
-        <p>LearnHub - Belajar dengan Senang 🧠✨</p>
-        <div className="footer-links">
-          <span>Perkalian 1-50</span>
-          <span>•</span>
-          <span>English Songs</span>
-          <span>•</span>
-          <span>Karaoke & Vocab</span>
-        </div>
-      </footer>
     </div>
   );
 }

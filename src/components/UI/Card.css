@@ -1,17 +1,19 @@
+/* ============ CARD STYLES ============ */
+
 .card {
-  background: white;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-light);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
   overflow: hidden;
 }
 
 .card-default {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .card-elevated {
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-lg);
 }
 
 .card-outlined {
@@ -19,10 +21,12 @@
   border-width: 2px;
 }
 
+/* Solid accent surface: keeps legacy `gradient` prop as a flat, readable fill. */
 .card-gradient {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
+  background: var(--color-primary);
+  color: var(--text-inverse);
+  border-color: transparent;
+  box-shadow: var(--shadow-md);
 }
 
 .card-gradient .card-header,
@@ -32,12 +36,17 @@
 }
 
 .card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-medium);
 }
 
 .card-hover.card-gradient:hover {
-  box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+  box-shadow: var(--shadow-lg);
+}
+
+.card-hover.card-elevated:hover {
+  box-shadow: var(--shadow-xl);
 }
 
 .card-clickable {
@@ -45,23 +54,25 @@
 }
 
 .card-clickable:active {
-  transform: scale(0.98);
+  transform: translateY(0);
 }
 
+/* Padding variants */
 .card-padding-none { padding: 0; }
 .card-padding-sm { padding: 12px; }
 .card-padding-md { padding: 20px; }
 .card-padding-lg { padding: 28px; }
 .card-padding-xl { padding: 36px; }
 
+/* Card Sections */
 .card-header {
   padding: 0 0 16px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-light);
   margin-bottom: 16px;
 }
 
 .card-gradient .card-header {
-  border-bottom-color: rgba(255, 255, 255, 0.2);
+  border-bottom-color: color-mix(in srgb, currentColor 24%, transparent);
 }
 
 .card-body {
@@ -70,7 +81,7 @@
 
 .card-footer {
   padding: 16px 0 0;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border-light);
   margin-top: 16px;
   display: flex;
   gap: 12px;
@@ -78,9 +89,10 @@
 }
 
 .card-gradient .card-footer {
-  border-top-color: rgba(255, 255, 255, 0.2);
+  border-top-color: color-mix(in srgb, currentColor 24%, transparent);
 }
 
+/* Stat Card */
 .stat-card {
   min-width: 160px;
 }
@@ -92,46 +104,234 @@
 }
 
 .stat-card-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: #64748b;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .card-gradient .stat-card-label {
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, currentColor 82%, transparent);
 }
 
 .stat-card-value {
-  font-size: 28px;
-  font-weight: 700;
-  color: #1e293b;
   display: flex;
   align-items: baseline;
   gap: 8px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
 }
 
 .card-gradient .stat-card-value {
-  color: white;
+  color: var(--text-inverse);
 }
 
 .stat-card-icon {
-  font-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
 }
 
 .stat-card-trend {
-  font-size: 12px;
-  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .stat-card-trend.positive {
-  color: #22c55e;
+  color: var(--color-success);
 }
 
 .stat-card-trend.negative {
-  color: #ef4444;
+  color: var(--color-danger);
+}
+
+/* Flat GradientCard variants */
+.gradient-card {
+  color: var(--text-inverse);
+  border-color: transparent;
+  box-shadow: var(--shadow-md);
+}
+
+.gradient-card .stat-card-value,
+.gradient-card .stat-card-label,
+.gradient-card .card-header,
+.gradient-card .card-body,
+.gradient-card .card-footer {
+  color: inherit;
+}
+
+.gradient-card.gradient-primary {
+  background: var(--color-primary);
+}
+
+.gradient-card.gradient-secondary {
+  background: var(--color-secondary);
+}
+
+.gradient-card.gradient-success {
+  background: var(--color-success);
+}
+
+.gradient-card.gradient-warning {
+  background: var(--color-warning);
+}
+
+.gradient-card.gradient-danger {
+  background: var(--color-danger);
+}
+
+/* Legacy glass surfaces become plain paper cards (no blur stack). */
+.glass-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.glass-card.glass-strong {
+  background: var(--bg-card);
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-md);
+}
+
+/* A completed daily challenge passes both `gradient` and `glass`; keep it
+   on the paper surface so the challenge's own ink text stays readable. */
+.card-gradient.glass-card {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-gradient.glass-card .card-header,
+.card-gradient.glass-card .card-footer {
+  border-color: var(--border-light);
+}
+
+.card-gradient.glass-card .stat-card-label {
+  color: var(--text-tertiary);
+}
+
+.card-gradient.glass-card .stat-card-value {
+  color: var(--text-primary);
+}
+
+/* Interactive States */
+.card:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ============ RESPONSIVE ============ */
+
+@media (max-width: 1023px) {
+  .card-padding-md { padding: 18px; }
+  .card-padding-lg { padding: 24px; }
+  .card-padding-xl { padding: 30px; }
+
+  .stat-card-value { font-size: 1.625rem; }
+  .stat-card { min-width: 150px; }
+
+  .card-header { margin-bottom: 14px; padding-bottom: 14px; }
+  .card-footer { margin-top: 14px; padding-top: 14px; gap: 10px; }
+}
+
+@media (max-width: 767px) {
+  .card-padding-md { padding: 16px; }
+  .card-padding-lg { padding: 20px; }
+  .card-padding-xl { padding: 24px; }
+
+  .stat-card-value { font-size: 1.5rem; }
+  .stat-card { min-width: 140px; }
+
+  .card-header { margin-bottom: 12px; padding-bottom: 12px; }
+  .card-footer { margin-top: 12px; padding-top: 12px; gap: 8px; flex-wrap: wrap; }
+
+  .card-footer .btn { flex: 1; }
+}
+
+@media (max-width: 639px) {
+  .card-padding-md { padding: 14px; }
+  .card-padding-lg { padding: 18px; }
+  .card-padding-xl { padding: 22px; }
+
+  .stat-card-value { font-size: 1.375rem; }
+  .stat-card { min-width: 130px; }
+
+  .card-header { margin-bottom: 10px; padding-bottom: 10px; }
+  .card-footer { margin-top: 10px; padding-top: 10px; gap: 8px; }
+}
+
+@media (max-width: 479px) {
+  .card-padding-sm { padding: 10px; }
+  .card-padding-md { padding: 12px; }
+  .card-padding-lg { padding: 16px; }
+  .card-padding-xl { padding: 20px; }
+
+  .stat-card-value { font-size: 1.25rem; }
+  .stat-card-label { font-size: 0.75rem; }
+  .stat-card { min-width: 120px; }
+  .stat-card-trend { font-size: 0.6875rem; }
+
+  .card-header { margin-bottom: 8px; padding-bottom: 8px; }
+  .card-footer { margin-top: 8px; padding-top: 8px; gap: 6px; flex-direction: column; }
+  .card-footer .btn { width: 100%; }
+}
+
+@media (max-width: 374px) {
+  .card-padding-sm { padding: 8px; }
+  .card-padding-md { padding: 10px; }
+  .card-padding-lg { padding: 14px; }
+  .card-padding-xl { padding: 18px; }
+
+  .stat-card-value { font-size: 1.125rem; }
+  .stat-card-label { font-size: 0.6875rem; letter-spacing: 0.3px; }
+  .stat-card { min-width: 100px; }
+  .stat-card-trend { font-size: 0.625rem; }
+
+  .card-header { margin-bottom: 6px; padding-bottom: 6px; }
+  .card-footer { margin-top: 6px; padding-top: 6px; gap: 6px; flex-direction: column; }
+  .card-footer .btn { width: 100%; padding: 10px 16px; }
+}
+
+/* Touch target improvements */
+@media (pointer: coarse) {
+  .stat-card { min-height: 52px; padding: 14px 12px; }
+  .card-footer .btn { min-height: 48px; }
+  .card-clickable { min-height: 44px; }
+}
+
+/* Landscape mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .card-padding-md { padding: 16px; }
+  .card-padding-lg { padding: 18px; }
+  .card-padding-xl { padding: 20px; }
+
+  .stat-card-value { font-size: 1.375rem; }
+  .stat-card { min-width: 130px; }
+}
+
+/* High DPI */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .card,
+  .stat-card-value {
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card-hover:hover,
+  .card-clickable:active {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }
