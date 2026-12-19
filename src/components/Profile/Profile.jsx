@@ -5,6 +5,7 @@ import { Icon } from '../UI/Icon';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import './Profile.css';
 
 const MAX_AVATAR_BYTES = 4 * 1024 * 1024;
@@ -30,7 +31,7 @@ const ProfileStatCard = ({ label, value, icon, color }) => (
 );
 
 export const Profile = ({ onNavigate }) => {
-  const { progress, loading, uploadAvatar, updateProfile: updateLocalProfile, xpToNext, stats } = useUserProgress();
+  const { progress, loading, uploadAvatar, updateProfile: updateLocalProfile, updateSettings, xpToNext, stats } = useUserProgress();
   const { user, openAuth, logout, updateUser } = useAuth();
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef(null);
@@ -47,6 +48,7 @@ export const Profile = ({ onNavigate }) => {
   const [profileError, setProfileError] = useState('');
   const [profileSuccess, setProfileSuccess] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
+  const [goalDraft, setGoalDraft] = useState(null);
 
   const userId = user?.id || null;
   const accountName = user ? (user.fullName || user.username || '') : '';
@@ -240,6 +242,23 @@ export const Profile = ({ onNavigate }) => {
   }
 
   const displayName = user ? (user.fullName || user.username || 'Pelajar') : (progress.username || 'Pelajar Baru');
+  const MODULE_NAMES = { multiplication:'Perkalian', division:'Pembagian', addition:'Penjumlahan', subtraction:'Pengurangan', fractions:'Pecahan', algebra:'Aljabar', vocabulary:'Vocabulary', grammar:'Grammar', tenses:'Tenses', reading:'Reading', listening:'Listening', 'computer-basics':'Dasar Komputer', networking:'Jaringan', programming:'Pemrograman', 'web-basics':'HTML & CSS', algorithms:'Algoritma', database:'Database', biology:'Biologi', physics:'Fisika', chemistry:'Kimia', 'solar-system':'Tata Surya', ecosystem:'Ekosistem', 'human-body':'Tubuh Manusia', 'energy-force':'Energi & Gaya', experiments:'Eksperimen', discoveries:'Penemuan', technology:'Teknologi', astronomy:'Astronomi', environment:'Lingkungan', 'science-facts':'Fakta Sains' };
+  const categoryBreakdown = (LEARNING_CATEGORIES || []).map((cat) => {
+    let done = 0; let attempted = 0;
+    for (const modId of cat.modules) {
+      const m = progress?.modules?.[modId];
+      const best = m?.quiz?.bestScore || 0;
+      const attempts = m?.quiz?.attempts || 0;
+      if (best >= 70) done += 1;
+      if (attempts > 0) attempted += 1;
+    }
+    return { id: cat.id, name: cat.name, total: cat.modules.length, done, attempted };
+  });
+  const topModuleId = Object.entries(progress?.modules || {}).reduce((best, [id, m]) => {
+    const a = m?.quiz?.attempts || 0;
+    if (a > (best.attempts || 0)) return { id, attempts: a, bestScore: m?.quiz?.bestScore || 0 };
+    return best;
+  }, { id: null, attempts: 0, bestScore: 0 });
   const claimedCount = Array.isArray(progress.claimedAchievements) ? progress.claimedAchievements.length : 0;
 
   return (
@@ -569,6 +588,70 @@ export const Profile = ({ onNavigate }) => {
             <span className="xp-separator">/</span>
             <span className="xp-required">{formatNumber(xpToNext.required || 100)} XP</span>
             <span className="xp-to-go">({formatNumber(xpToNext.current || 0)} XP lagi)</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="profile-stats-section" aria-label="Target harian">
+        <div className="profile-stats-header">
+          <h2><Icon name="target" size={20} /> Target Harian</h2>
+          <p className="profile-stats-subtitle">Atur target XP per hari untuk menjaga konsistensi</p>
+        </div>
+        <div className="profile-goal-card">
+          <label className="profile-goal-label" htmlFor="daily-goal">Target XP / hari</label>
+          <div className="profile-goal-row">
+            <input
+              id="daily-goal"
+              className="profile-goal-input"
+              type="number"
+              min="10"
+              max="1000"
+              step="10"
+              value={goalDraft ?? String(progress?.dailyGoal || 50)}
+              onChange={(e) => setGoalDraft(e.target.value)}
+            />
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                const v = Math.max(10, Math.min(1000, Number((goalDraft ?? progress?.dailyGoal) || 50) || 50));
+                updateLocalProfile({ dailyGoal: v });
+                setGoalDraft(String(v));
+              }}
+            >
+              Simpan
+            </Button>
+          </div>
+          <p className="profile-goal-hint">Hari ini: {formatNumber(progress?.dailyXPEarned || 0)} / {formatNumber(progress?.dailyGoal || 50)} XP</p>
+        </div>
+      </section>
+
+      <section className="profile-stats-section" aria-label="Ringkasan detail">
+        <div className="profile-stats-header">
+          <h2><Icon name="chart" size={20} /> Ringkasan Detail</h2>
+          <p className="profile-stats-subtitle">Progress per kategori dan modul yang paling sering dipelajari</p>
+        </div>
+        <div className="profile-detail-grid">
+          <div className="profile-detail-card">
+            <h3>Modul paling sering dipelajari</h3>
+            {topModuleId.id ? (
+              <p className="profile-detail-main">{MODULE_NAMES[topModuleId.id] || topModuleId.id}</p>
+            ) : (
+              <p className="profile-detail-main muted">Belum ada</p>
+            )}
+            <p className="profile-detail-sub">{topModuleId.id ? `${topModuleId.attempts} percobaan kuis · skor terbaik ${topModuleId.bestScore}%` : 'Mulai kuis untuk melihat statistik.'}</p>
+          </div>
+          <div className="profile-detail-card">
+            <h3>Progress per kategori</h3>
+            <div className="profile-cat-list">
+              {categoryBreakdown.map((cat) => (
+                <div key={cat.id} className="profile-cat-row">
+                  <span className="profile-cat-name">{cat.name}</span>
+                  <span className="profile-cat-meta">{cat.done}/{cat.total} selesai</span>
+                  <div className="profile-cat-bar"><div className="profile-cat-fill" style={{ width: `${cat.total ? (cat.done / cat.total) * 100 : 0}%` }} /></div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

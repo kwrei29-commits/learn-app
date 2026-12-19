@@ -934,3 +934,20 @@
   .xp-level-value, .xp-next-value { font-size: 1.25rem; }
   .profile-xp-detail { gap: 6px; font-size: 0.75rem; }
 }
+.profile-goal-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xl); padding: 16px 18px; box-shadow: var(--shadow-xs); }
+.profile-goal-label { display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom:8px; }
+.profile-goal-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.profile-goal-input { width:140px; padding:10px 12px; border:1px solid var(--border-medium); border-radius:var(--radius-md); background:var(--bg-secondary); color:var(--text-primary); font:inherit; }
+.profile-goal-hint { margin:10px 0 0; font-size:0.78rem; color:var(--text-secondary); }
+.profile-detail-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+.profile-detail-card { background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-xl); padding:16px 18px; box-shadow:var(--shadow-xs); }
+.profile-detail-card h3 { margin:0 0 10px; font-size:0.9rem; color:var(--text-primary); }
+.profile-detail-main { margin:0; font-size:1.2rem; font-weight:800; color:var(--color-primary); }
+.profile-detail-main.muted { color:var(--text-muted); font-size:1rem; font-weight:600; }
+.profile-detail-sub { margin:6px 0 0; font-size:0.78rem; color:var(--text-secondary); }
+.profile-cat-list { display:flex; flex-direction:column; gap:10px; }
+.profile-cat-row { display:grid; grid-template-columns: 1fr auto; gap:4px 10px; align-items:center; }
+.profile-cat-name { font-size:0.78rem; color:var(--text-primary); font-weight:600; }
+.profile-cat-meta { font-size:0.72rem; color:var(--text-tertiary); }
+.profile-cat-bar { grid-column:1 / -1; height:6px; background:var(--bg-tertiary); border-radius:var(--radius-full); overflow:hidden; }
+.profile-cat-fill { height:100%; background:linear-gradient(90deg, var(--color-primary), #8b7cf6); border-radius:var(--radius-full); }

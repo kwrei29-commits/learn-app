@@ -43,6 +43,8 @@ function App() {
   const [activeView, setActiveView] = useState('dashboard');
   const [pendingView, setPendingView] = useState(readPendingView);
   const [isDark, setIsDark] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showInstall, setShowInstall] = useState(false);
 
   // Push notifications untuk daily challenge.
   // The hook auto-initializes when `user` logs in; here we only toggle the schedule.
@@ -93,6 +95,12 @@ function App() {
 
   // Keep the intended page when a guest is redirected to Login, and restore it
   // automatically once authenticated (including after a page refresh).
+  useEffect(() => {
+    const handler = (e) => { e.preventDefault(); setInstallPrompt(e); setShowInstall(true); };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
   useEffect(() => {
     if (authLoading) return;
     if (user) {
@@ -195,6 +203,15 @@ function App() {
   return (
     <div className="app">
       <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
+      {showInstall && (
+        <div className="install-banner" role="status" aria-live="polite">
+          <span>Install LearnHub untuk akses lebih cepat & offline.</span>
+          <div className="install-banner-actions">
+            <button className="install-btn" onClick={async () => { if (!installPrompt) return; installPrompt.prompt(); try { await installPrompt.userChoice; } catch {} setInstallPrompt(null); setShowInstall(false); }}>Install</button>
+            <button className="install-dismiss" onClick={() => setShowInstall(false)}>Nanti</button>
+          </div>
+        </div>
+      )}
       <Header
         isDark={isDark}
         onToggleTheme={() => setIsDark(!isDark)}

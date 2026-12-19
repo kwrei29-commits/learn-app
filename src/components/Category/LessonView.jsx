@@ -1,4 +1,20 @@
 import { useState } from 'react';
+
+const WRONG_BANK_KEY = 'learnhub-wrong-bank';
+const loadWrongBank = (moduleId) => {
+  try {
+    const bank = JSON.parse(localStorage.getItem(WRONG_BANK_KEY) || '{}');
+    return Array.isArray(bank[moduleId]?.questions) ? bank[moduleId].questions : [];
+  } catch { return []; }
+};
+const saveWrongBank = (moduleId, questions) => {
+  try {
+    const bank = JSON.parse(localStorage.getItem(WRONG_BANK_KEY) || '{}');
+    if (questions.length) bank[moduleId] = { questions, updatedAt: Date.now() };
+    else delete bank[moduleId];
+    localStorage.setItem(WRONG_BANK_KEY, JSON.stringify(bank));
+  } catch { /* ignore */ }
+};
 import { useUserProgress } from '../../hooks/useUserProgress';
 import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
 import { MultiplicationDashboard } from '../Multiplication/MultiplicationDashboard';
@@ -43,6 +59,7 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
   const [finished, setFinished] = useState(false);
   const [result, setResult] = useState(null);
   const [activeQuiz, setActiveQuiz] = useState(meta.quiz || []);
+  const [savedWrong, setSavedWrong] = useState(() => loadWrongBank(moduleId));
 
   const quiz = activeQuiz;
   const allQuiz = meta.quiz || [];
@@ -73,6 +90,9 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
       setSelected(null);
     } else {
       const score = answers.filter(a => a.correct).length;
+      const wrong = quiz.filter((_, i) => answers[i] && !answers[i].correct);
+      saveWrongBank(moduleId, wrong);
+      setSavedWrong(wrong);
       const res = recordLessonComplete(categoryId, moduleId, score, quiz.length);
       setResult(res);
       setFinished(true);
@@ -129,7 +149,10 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
               {wrongQuestions.length > 0 && (
                 <button className="btn-primary" onClick={() => resetQuiz(wrongQuestions)}><Icon name="refresh" size={16} /> Ulangi Soal Salah ({wrongQuestions.length})</button>
               )}
-              <button className={wrongQuestions.length > 0 ? 'btn-outline' : 'btn-primary'} onClick={() => resetQuiz(allQuiz)}><Icon name="refresh" size={16} /> Ulangi Kuis</button>
+              {wrongQuestions.length === 0 && savedWrong.length > 0 && (
+                <button className="btn-primary" onClick={() => resetQuiz(savedWrong)}><Icon name="refresh" size={16} /> Latihan Soal Salah Tersimpan ({savedWrong.length})</button>
+              )}
+              <button className={(wrongQuestions.length > 0 || (wrongQuestions.length === 0 && savedWrong.length > 0)) ? 'btn-outline' : 'btn-primary'} onClick={() => resetQuiz(allQuiz)}><Icon name="refresh" size={16} /> Ulangi Kuis</button>
               <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
             </div>
           </div>

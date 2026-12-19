@@ -1,4 +1,20 @@
 import { useState, useCallback } from 'react';
+
+const WRONG_BANK_KEY = 'learnhub-wrong-bank';
+const loadWrongBank = (moduleId) => {
+  try {
+    const bank = JSON.parse(localStorage.getItem(WRONG_BANK_KEY) || '{}');
+    return Array.isArray(bank[moduleId]?.questions) ? bank[moduleId].questions : [];
+  } catch { return []; }
+};
+const saveWrongBank = (moduleId, questions) => {
+  try {
+    const bank = JSON.parse(localStorage.getItem(WRONG_BANK_KEY) || '{}');
+    if (questions.length) bank[moduleId] = { questions, updatedAt: Date.now() };
+    else delete bank[moduleId];
+    localStorage.setItem(WRONG_BANK_KEY, JSON.stringify(bank));
+  } catch { /* ignore */ }
+};
 import { useUserProgress } from '../../hooks/useUserProgress';
 import { Icon, moduleIcon } from '../UI/Icon';
 import './LessonView.css';
@@ -113,6 +129,7 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
   const [result, setResult] = useState(null);
   const [started, setStarted] = useState(false);
   const [wrongAnswers, setWrongAnswers] = useState([]);
+  const [savedWrong, setSavedWrong] = useState(() => loadWrongBank(moduleId));
 
   const TOTAL = 10;
 
@@ -155,6 +172,8 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
       setSelected(null);
     } else {
       const finalScore = score;
+      saveWrongBank(moduleId, wrongAnswers);
+      setSavedWrong(wrongAnswers);
       const res = recordLessonComplete(categoryId, moduleId, finalScore, questions.length);
       setResult(res);
       setFinished(true);
@@ -211,7 +230,10 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
             {wrongAnswers.length > 0 && (
               <button className="btn-primary" onClick={() => start(level, wrongAnswers)}><Icon name="refresh" size={16} /> Ulangi Soal Salah ({wrongAnswers.length})</button>
             )}
-            <button className={wrongAnswers.length > 0 ? 'btn-outline' : 'btn-primary'} onClick={() => start(level)}><Icon name="refresh" size={16} /> Ulangi</button>
+            {wrongAnswers.length === 0 && savedWrong.length > 0 && (
+              <button className="btn-primary" onClick={() => start(level, savedWrong)}><Icon name="refresh" size={16} /> Latihan Soal Salah Tersimpan ({savedWrong.length})</button>
+            )}
+            <button className={(wrongAnswers.length > 0 || (wrongAnswers.length === 0 && savedWrong.length > 0)) ? 'btn-outline' : 'btn-primary'} onClick={() => start(level)}><Icon name="refresh" size={16} /> Ulangi</button>
             <button className="btn-outline" onClick={() => setStarted(false)}>Ganti Level</button>
             <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
           </div>

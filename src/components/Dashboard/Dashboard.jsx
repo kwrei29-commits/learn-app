@@ -45,6 +45,22 @@ const getDefaultProgress = () => ({
   settings: { soundEnabled: true, hapticEnabled: true, animationsEnabled: true, theme: 'system', dailyReminder: false, reminderTime: '19:00' }
 });
 
+const MODULE_NAMES = {
+  multiplication: 'Perkalian', division: 'Pembagian', addition: 'Penjumlahan',
+  subtraction: 'Pengurangan', fractions: 'Pecahan', algebra: 'Aljabar',
+  vocabulary: 'Vocabulary', grammar: 'Grammar', tenses: 'Tenses',
+  reading: 'Reading', listening: 'Listening',
+  'computer-basics': 'Dasar Komputer', networking: 'Jaringan',
+  programming: 'Pemrograman', 'web-basics': 'HTML & CSS',
+  algorithms: 'Algoritma', database: 'Database',
+  biology: 'Biologi', physics: 'Fisika', chemistry: 'Kimia',
+  'solar-system': 'Tata Surya', ecosystem: 'Ekosistem',
+  'human-body': 'Tubuh Manusia', 'energy-force': 'Energi & Gaya',
+  experiments: 'Eksperimen', discoveries: 'Penemuan',
+  technology: 'Teknologi', astronomy: 'Astronomi',
+  environment: 'Lingkungan', 'science-facts': 'Fakta Sains'
+};
+
 export const Dashboard = ({ onNavigate }) => {
   const { 
     progress, 
@@ -89,6 +105,7 @@ export const Dashboard = ({ onNavigate }) => {
   // Compute derived values (must be before any early returns for hooks rules)
   const category = getCategoryById(activeCategory);
   const recentActivity = progressToUse.recentActivity.slice(0, 10);
+  const [query, setQuery] = useState('');
 
   // Achievements are derived live from progress (same rules as the server) and
   // never from the legacy auto-unlocked `achievements` array.
@@ -192,6 +209,18 @@ export const Dashboard = ({ onNavigate }) => {
     onNavigate(catId);
   };
 
+  const q = query.trim().toLowerCase();
+  const searchResults = q
+    ? LEARNING_CATEGORIES.flatMap((cat) =>
+        cat.modules
+          .filter((modId) => {
+            const name = (MODULE_NAMES[modId] || modId).toLowerCase();
+            return name.includes(q) || cat.name.toLowerCase().includes(q);
+          })
+          .map((modId) => ({ catId: cat.id, catName: cat.name, modId, name: MODULE_NAMES[modId] || modId }))
+      ).slice(0, 8)
+    : [];
+
   return (
     <div className="dashboard">
       {/* Profile Header */}
@@ -243,6 +272,31 @@ export const Dashboard = ({ onNavigate }) => {
         </div>
       </header>
 
+      <section className="search-section" aria-label="Cari modul">
+        <div className="search-bar">
+          <Icon name="search" size={18} />
+          <input
+            className="search-input"
+            type="search"
+            placeholder="Cari modul atau topik..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Cari modul atau topik"
+          />
+        </div>
+        {q && (
+          <div className="search-results">
+            {searchResults.length > 0 ? searchResults.map((r) => (
+              <button key={`${r.catId}-${r.modId}`} className="search-result-item" onClick={() => onNavigate(`lesson-${r.catId}-${r.modId}`)}>
+                <span className="search-result-icon"><Icon name={moduleIcon(r.modId)} size={16} /></span>
+                <span className="search-result-name">{r.name}</span>
+                <span className="search-result-cat">{r.catName}</span>
+              </button>
+            )) : <p className="search-empty">Tidak ada modul yang cocok.</p>}
+          </div>
+        )}
+      </section>
+
       {/* Streak reminder */}
       <section className={`streak-banner ${activeToday ? 'is-active' : 'is-cold'}`} aria-label="Pengingat streak">
         <div className="streak-banner-left">
@@ -255,9 +309,13 @@ export const Dashboard = ({ onNavigate }) => {
             </p>
             <p className="streak-banner-sub">
               {activeToday
-                ? 'Kamu sudah belajar hari ini. Mantap!'
+                ? `Kamu sudah belajar hari ini. Mantap!`
                 : 'Selesaikan 1 aktivitas hari ini untuk menjaga streak.'}
+              {' '}Target harian: <strong>{progressToUse.dailyXPEarned || 0}/{progressToUse.dailyGoal || 50} XP</strong>
             </p>
+            <div className="streak-goal-bar" aria-hidden="true">
+              <div className="streak-goal-fill" style={{ width: `${Math.min(100, ((progressToUse.dailyXPEarned || 0) / (progressToUse.dailyGoal || 50)) * 100)}%` }} />
+            </div>
           </div>
         </div>
         <button className="streak-banner-btn" onClick={() => onNavigate(resumeTarget ? `lesson-${resumeTarget.categoryId}-${resumeTarget.moduleId}` : 'matematika')}>
