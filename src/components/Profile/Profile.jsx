@@ -592,6 +592,44 @@ export const Profile = ({ onNavigate }) => {
         </div>
       </section>
 
+      <section className="profile-stats-section" aria-label="Backup progress">
+        <div className="profile-stats-header">
+          <h2><Icon name="clipboard" size={20} /> Backup Progress</h2>
+          <p className="profile-stats-subtitle">Ekspor/impor progress lokal (JSON) sebagai cadangan</p>
+        </div>
+        <div className="profile-goal-card">
+          <div className="profile-goal-row">
+            <Button variant="secondary" size="sm" onClick={() => {
+              const data = localStorage.getItem('learnhub-user-progress') || '{}';
+              const blob = new Blob([data], { type: 'application/json' });
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'learnhub-progress.json';
+              a.click();
+              URL.revokeObjectURL(a.href);
+            }}>Ekspor JSON</Button>
+            <label className="btn-like">
+              Impor JSON
+              <input type="file" accept="application/json" style={{ display: 'none' }} onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                  const text = await file.text();
+                  const parsed = JSON.parse(text);
+                  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Format tidak valid');
+                  localStorage.setItem('learnhub-user-progress', JSON.stringify(parsed));
+                  window.location.reload();
+                } catch (err) {
+                  alert('Gagal impor: ' + (err?.message || 'file tidak valid'));
+                }
+              }} />
+            </label>
+          </div>
+          <p className="profile-goal-hint">Gunakan ini untuk cadangan/pindah perangkat (mode lokal/guest).</p>
+        </div>
+      </section>
+
       <section className="profile-stats-section" aria-label="Target harian">
         <div className="profile-stats-header">
           <h2><Icon name="target" size={20} /> Target Harian</h2>

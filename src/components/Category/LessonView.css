@@ -587,3 +587,7 @@
   max-width: 100%;
   box-sizing: border-box;
 }
+.lesson-view.focus-mode .lesson-title-row p,
+.lesson-view.focus-mode .lesson-back { display: none; }
+.lesson-view.focus-mode .lesson-header { margin-bottom: 10px; }
+.lesson-view.focus-mode .quiz-box { max-width: 760px; margin: 0 auto; }

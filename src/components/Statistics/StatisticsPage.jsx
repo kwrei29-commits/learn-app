@@ -1,5 +1,6 @@
-import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
+import { useState, useMemo } from 'react';
 import { Icon } from '../UI/Icon';
+import { useUserProgress, formatNumber, formatTime } from '../../hooks/useUserProgress';
 import './StatisticsPage.css';
 
 const StatCard = ({ label, value, icon, color }) => (
@@ -14,8 +15,18 @@ const StatCard = ({ label, value, icon, color }) => (
   </article>
 );
 
+const activityLabel = (a) => {
+  const names = { multiplication:'Perkalian', division:'Pembagian', addition:'Penjumlahan', subtraction:'Pengurangan', fractions:'Pecahan', algebra:'Aljabar', vocabulary:'Vocabulary', grammar:'Grammar', tenses:'Tenses', reading:'Reading', listening:'Listening', 'computer-basics':'Dasar Komputer', networking:'Jaringan', programming:'Pemrograman', 'web-basics':'HTML & CSS', algorithms:'Algoritma', database:'Database', biology:'Biologi', physics:'Fisika', chemistry:'Kimia', 'solar-system':'Tata Surya', ecosystem:'Ekosistem', 'human-body':'Tubuh Manusia', 'energy-force':'Energi & Gaya', experiments:'Eksperimen', discoveries:'Penemuan', technology:'Teknologi', astronomy:'Astronomi', environment:'Lingkungan', 'science-facts':'Fakta Sains' };
+  const mod = names[a.moduleId || a.module] || a.moduleId || a.module || 'modul';
+  if (a.type === 'lesson') return `Kuis ${mod} (${a.score}/${a.total})`;
+  if (a.type === 'game_complete') return `Game ${mod} level ${a.level}`;
+  if (a.type === 'answer') return `Latihan ${mod} (${a.correct ? 'benar' : 'salah'})`;
+  return `Aktivitas ${mod}`;
+};
+
 export const StatisticsPage = ({ onNavigate }) => {
   const { progress, loading, stats, xpToNext } = useUserProgress();
+  const [filter, setFilter] = useState('all');
 
   if (loading) {
     return (
@@ -132,6 +143,35 @@ export const StatisticsPage = ({ onNavigate }) => {
             icon="medal"
             color="secondary"
           />
+        </div>
+      </section>
+
+      <section className="statistics-stats-section" aria-label="Riwayat belajar">
+        <div className="statistics-stats-header">
+          <h2><Icon name="clock" size={20} /> Riwayat Belajar</h2>
+          <p className="statistics-stats-subtitle">Aktivitas terbaru (bisa difilter)</p>
+        </div>
+        <div className="history-filters">
+          {['all','lesson','game_complete','answer'].map((f) => (
+            <button key={f} className={`history-filter ${filter===f ? 'active' : ''}`} onClick={() => setFilter(f)}>
+              {f==='all'?'Semua':f==='lesson'?'Kuis':f==='game_complete'?'Game':'Latihan'}
+            </button>
+          ))}
+        </div>
+        <div className="history-list">
+          {(progress.recentActivity || []).filter((a) => filter==='all' || a.type===filter).slice(0,30).map((a, idx) => (
+            <div key={idx} className="history-item">
+              <span className={`history-dot ${a.correct === false ? 'bad' : 'good'}`} aria-hidden="true" />
+              <div className="history-main">
+                <span className="history-text">{activityLabel(a)}</span>
+                <span className="history-time">{a.timestamp ? `${formatTime(Math.max(0, Math.floor((Date.now()-a.timestamp)/1000)))} lalu` : ''}</span>
+              </div>
+              <span className="history-xp">{a.xp ? `+${a.xp} XP` : ''}</span>
+            </div>
+          ))}
+          {((progress.recentActivity || []).filter((a) => filter==='all' || a.type===filter).length === 0) && (
+            <p className="search-empty">Belum ada riwayat untuk filter ini.</p>
+          )}
         </div>
       </section>
     </div>

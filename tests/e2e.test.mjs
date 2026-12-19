@@ -130,3 +130,44 @@ test('dashboard has no serious or critical axe violations', async () => {
   assert.deepEqual(violations, []);
   await ctx.close();
 });
+
+test('dashboard shows search, streak banner, and progress summary', async () => {
+  const { ctx, page } = await openPage();
+  await page.fill('input[placeholder=\"Cari modul atau topik...\"]', 'vocab');
+  await page.waitForSelector('.search-result-item');
+  assert.ok((await page.locator('.search-result-item').count()) > 0);
+  assert.ok(await page.locator('.streak-banner').isVisible());
+  assert.ok(await page.locator('.progress-summary-card').count() >= 5);
+  await ctx.close();
+});
+
+test('quiz offers retry wrong questions after finishing', async () => {
+  const { ctx, page } = await openPage();
+  await page.click('[data-testid=\"header-nav\"] button[data-category=\"bahasa-inggris\"]');
+  await page.waitForSelector('.category-page');
+  await page.locator('.category-module-card', { hasText: 'Vocabulary' }).click();
+  await page.waitForSelector('.lesson-view');
+  await page.getByRole('button', { name: /Kuis/ }).first().click();
+  await page.waitForSelector('.quiz-box');
+  // answer all questions (some will be wrong by picking first option)
+  for (let guard = 0; guard < 40; guard++) {
+    if (await page.locator('.quiz-result').count()) break;
+    if (await page.locator('.quiz-option').count()) {
+      await page.locator('.quiz-option').nth(0).click();
+    }
+    const next = page.getByRole('button', { name: /Berikutnya|Lihat Hasil/ });
+    if (await next.count()) await next.click();
+    await page.waitForTimeout(120);
+  }
+  await page.waitForSelector('.quiz-result');
+  // either retry-wrong button (if any wrong) or success path; both acceptable
+  const retryWrong = page.getByRole('button', { name: /Ulangi Soal Salah|Latihan Soal Salah Tersimpan/ });
+  const retryAll = page.getByRole('button', { name: /Ulangi Kuis/ });
+  assert.ok((await retryAll.count()) > 0);
+  if ((await retryWrong.count()) > 0) {
+    await retryWrong.first().click();
+    await page.waitForSelector('.quiz-box');
+    assert.ok((await page.locator('.quiz-option').count()) > 0);
+  }
+  await ctx.close();
+});

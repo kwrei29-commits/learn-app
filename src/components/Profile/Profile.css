@@ -951,3 +951,5 @@
 .profile-cat-meta { font-size:0.72rem; color:var(--text-tertiary); }
 .profile-cat-bar { grid-column:1 / -1; height:6px; background:var(--bg-tertiary); border-radius:var(--radius-full); overflow:hidden; }
 .profile-cat-fill { height:100%; background:linear-gradient(90deg, var(--color-primary), #8b7cf6); border-radius:var(--radius-full); }
+.btn-like { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:var(--radius-md); border:1px solid var(--border-medium); background:var(--bg-card); color:var(--text-primary); font-size:0.85rem; font-weight:700; cursor:pointer; }
+.btn-like:hover { border-color: var(--color-primary); color: var(--color-primary); }

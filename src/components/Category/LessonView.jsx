@@ -60,6 +60,7 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
   const [result, setResult] = useState(null);
   const [activeQuiz, setActiveQuiz] = useState(meta.quiz || []);
   const [savedWrong, setSavedWrong] = useState(() => loadWrongBank(moduleId));
+  const [focusMode, setFocusMode] = useState(false);
 
   const quiz = activeQuiz;
   const allQuiz = meta.quiz || [];
@@ -101,7 +102,7 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
 
   if (tab === 'kuis') {
     return (
-      <div className="lesson-view">
+      <div className={`lesson-view ${focusMode ? 'focus-mode' : ''}`}>
         <div className="lesson-header">
           <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {meta.name}</button>
           <div className="lesson-title-row">
@@ -114,6 +115,7 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
           <div className="lesson-tabs">
             <button className="lesson-tab" onClick={() => setTab('materi')}><Icon name="book" size={16} /> Materi</button>
             <button className="lesson-tab active"><Icon name="pencil" size={16} /> Kuis</button>
+            <button className={`lesson-tab ${focusMode ? 'active' : ''}`} onClick={() => setFocusMode((v) => !v)}><Icon name="target" size={16} /> Fokus</button>
           </div>
         </div>
 

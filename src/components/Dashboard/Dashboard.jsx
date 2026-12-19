@@ -298,19 +298,23 @@ export const Dashboard = ({ onNavigate }) => {
       </section>
 
       {/* Streak reminder */}
-      <section className={`streak-banner ${activeToday ? 'is-active' : 'is-cold'}`} aria-label="Pengingat streak">
+      <section className={`streak-banner ${(activeToday || (progressToUse.dailyXPEarned || 0) >= (progressToUse.dailyGoal || 50)) ? 'is-active' : 'is-cold'}`} aria-label="Pengingat streak">
         <div className="streak-banner-left">
           <span className="streak-banner-icon" aria-hidden="true">
             <Icon name={activeToday ? 'flame' : 'clock'} size={20} />
           </span>
           <div>
             <p className="streak-banner-title">
-              {activeToday ? `Streak ${stats.dailyStreak} hari aman` : stats.dailyStreak > 0 ? `Streak ${stats.dailyStreak} hari — jangan putus!` : 'Mulai streak belajarmu hari ini'}
+              {(progressToUse.dailyXPEarned || 0) >= (progressToUse.dailyGoal || 50)
+                ? `Target harian tercapai! 🎯`
+                : activeToday ? `Streak ${stats.dailyStreak} hari aman` : stats.dailyStreak > 0 ? `Streak ${stats.dailyStreak} hari — jangan putus!` : 'Mulai streak belajarmu hari ini'}
             </p>
             <p className="streak-banner-sub">
-              {activeToday
-                ? `Kamu sudah belajar hari ini. Mantap!`
-                : 'Selesaikan 1 aktivitas hari ini untuk menjaga streak.'}
+              {(progressToUse.dailyXPEarned || 0) >= (progressToUse.dailyGoal || 50)
+                ? `Keren! Kamu sudah dapat ${progressToUse.dailyXPEarned || 0} XP hari ini.`
+                : activeToday
+                  ? `Kamu sudah belajar hari ini. Mantap!`
+                  : 'Selesaikan 1 aktivitas hari ini untuk menjaga streak.'}
               {' '}Target harian: <strong>{progressToUse.dailyXPEarned || 0}/{progressToUse.dailyGoal || 50} XP</strong>
             </p>
             <div className="streak-goal-bar" aria-hidden="true">
