@@ -339,8 +339,8 @@ export const Dashboard = ({ onNavigate }) => {
             title="Lanjutkan Belajar"
             desc={resumeTarget ? `Terakhir: ${resumeTarget.label}` : 'Mulai dari modul pertama'}
             stats={[
-              { value: resumeTarget ? 'Lanjut' : 'Mulai', label: 'Aksi' },
-              { value: stats.totalQuestions, label: 'Soal' }
+              { value: stats.totalQuestions, label: 'Soal dijawab' },
+              { value: stats.dailyStreak, label: 'Streak' }
             ]}
             onClick={() => onNavigate(resumeTarget ? `lesson-${resumeTarget.categoryId}-${resumeTarget.moduleId}` : 'matematika')}
           />
