@@ -920,12 +920,26 @@
   .quick-actions-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .dashboard { padding: 0 14px 28px; }
   .dashboard-header { padding: 20px 18px; border-radius: var(--radius-xl); }
-  .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .modules-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .modules-grid[data-category="bahasa-inggris"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dashboard-header .header-content { gap: 14px; }
+  .xp-progress { max-width: none; }
+  .xp-labels { gap: 12px; font-size: 0.72rem; }
+  .xp-detail { font-size: 0.72rem; }
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .modules-grid[data-category="bahasa-inggris"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .progress-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .achievements-carousel {
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: visible;
+    padding: 0;
+    gap: 10px;
+  }
+  .achievement-card,
+  .achievement-card.compact { flex: initial; width: 100%; min-width: 0; }
 }
 
 @media (max-width: 639px) {
@@ -937,6 +951,7 @@
   .quick-actions-grid { gap: 10px; }
   .quick-action-card { padding: 16px; }
   .section-header h2 { font-size: 1.15rem; }
+  .progress-summary-grid { grid-template-columns: 1fr; }
   /* Mobile: stack achievement cards instead of a clipped horizontal scroll. */
   .achievements-carousel {
     display: grid;
@@ -951,12 +966,18 @@
 
 @media (max-width: 479px) {
   .dashboard { padding: 0 12px 24px; }
-  .dashboard-header { padding: 18px 14px; margin-bottom: 22px; }
+  .dashboard-header { padding: 18px 14px; margin-bottom: 20px; }
+  .dashboard-header .header-content { gap: 12px; }
+  .user-profile { gap: 12px; }
   .avatar { width: 50px; height: 50px; }
   .username { font-size: 1.15rem; }
+  .xp-labels { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .xp-detail { white-space: normal; }
+  .dashboard-header .edit-profile-btn { width: 100%; justify-content: center; }
   .module-card { padding: 14px 12px; min-height: 112px; }
   .module-icon { width: 36px; height: 36px; border-radius: 10px; }
   .quick-stat-value { font-size: 1.15rem; }
+  .progress-summary-grid { grid-template-columns: 1fr; }
   .modal-actions { flex-direction: column; }
   .modal-actions > * { width: 100%; min-height: 48px; }
 }
