@@ -96,6 +96,17 @@ export const QuizChallenge = ({ onClose }) => {
   const [transitionKey, setTransitionKey] = useState(0);
   const timerRef = useRef(null);
   const attemptIdRef = useRef('');
+  const phaseRef = useRef(phase);
+  const questionsRef = useRef(questions);
+  const answersRef = useRef(answers);
+  const timeLeftRef = useRef(timeLeft);
+  const totalTimeRef = useRef(totalTime);
+
+  useEffect(() => { phaseRef.current = phase; }, [phase]);
+  useEffect(() => { questionsRef.current = questions; }, [questions]);
+  useEffect(() => { answersRef.current = answers; }, [answers]);
+  useEffect(() => { timeLeftRef.current = timeLeft; }, [timeLeft]);
+  useEffect(() => { totalTimeRef.current = totalTime; }, [totalTime]);
 
   const selectedCategory = availableCategories.find((c) => c.id === categoryId) || availableCategories[0];
   const pool = useMemo(() => buildQuestionPool(categoryId), [categoryId]);
@@ -159,26 +170,33 @@ export const QuizChallenge = ({ onClose }) => {
   const goPrev = () => { if (index > 0) { setIndex((i) => i - 1); setTransitionKey((k) => k + 1); } };
 
   const computeResult = () => {
+    const qs = questionsRef.current;
+    const ans = answersRef.current;
+    const tt = totalTimeRef.current;
+    const tl = timeLeftRef.current;
     let correct = 0;
-    const details = questions.map((q) => {
-      const chosen = answers[q.id];
+    const details = qs.map((q) => {
+      const chosen = ans[q.id];
       const isCorrect = chosen === q.answer;
       if (isCorrect) correct++;
       return { ...q, chosen, isCorrect };
     });
-    const total = questions.length;
+    const total = qs.length;
     const score = total ? Math.round((correct / total) * 100) : 0;
-    const spent = Math.max(0, Math.min(totalTime, totalTime - timeLeft));
+    const spent = Math.max(0, Math.min(tt, tt - tl));
     return { correct, total, wrong: total - correct, score, spent, details };
   };
 
   const handleSubmit = async (auto = false) => {
-    if (phase !== 'playing') return;
-    if (!auto && answeredCount < questions.length) {
+    if (phaseRef.current !== 'playing') return;
+    const qs = questionsRef.current;
+    const ans = answersRef.current;
+    if (!auto && Object.keys(ans).length < qs.length) {
       setShowConfirm(true);
       return;
     }
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    phaseRef.current = 'submitting';
     setShowConfirm(false);
     setSubmitting(true);
     const r = computeResult();
@@ -195,6 +213,7 @@ export const QuizChallenge = ({ onClose }) => {
     const claim = await claimQuizChallenge(resultData);
     setClaimResult(claim);
     setPhase('result');
+    phaseRef.current = 'result';
     setSubmitting(false);
     // animate score
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
