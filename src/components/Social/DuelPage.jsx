@@ -352,7 +352,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   return (
     <div className="duel-page">
       <div className="duel-header">
-        <button className="back-btn" onClick={onClose}><Icon name="arrowLeft" size={18} /> Kembali</button>
+        <button className="back-btn" onClick={() => (activeDuelId && !String(activeDuelId).startsWith('invite-') ? backToLobby() : onClose())}><Icon name="arrowLeft" size={18} /> {activeDuelId && !String(activeDuelId).startsWith('invite-') ? 'Kembali ke Lobby' : 'Kembali'}</button>
         <div className="duel-title-row">
           <div>
             <h1><Icon name="swords" size={24} /> Quiz Duel</h1>
