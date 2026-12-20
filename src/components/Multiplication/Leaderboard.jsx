@@ -10,7 +10,7 @@ export const Leaderboard = () => {
   const [error] = useState(null);
   const [username, setUsername] = useState(() => localStorage.getItem('learnhub-username') || '');
   const [filterMode, setFilterMode] = useState('all');
-  const [period, setPeriod] = useState('weekly');
+  const [period, setPeriod] = useState('all');
   const [showNameModal, setShowNameModal] = useState(() => !localStorage.getItem('learnhub-username'));
 
   useEffect(() => {
@@ -111,7 +111,7 @@ export const Leaderboard = () => {
             </thead>
             <tbody>
               {filteredScores.length === 0 ? (
-                <tr><td colSpan="6" className="empty">Belum ada skor. Main dulu!</td></tr>
+                <tr><td colSpan="6" className="empty">{period === 'weekly' ? 'Belum ada skor minggu ini. Coba lihat "Sepanjang Waktu".' : 'Belum ada skor. Main dulu!'}</td></tr>
               ) : (
                 filteredScores.map((score, index) => (
                   <tr key={score.id} className={`${index < 3 ? 'top-3' : ''} ${myName && (score.username || '').trim().toLowerCase() === myName ? 'is-me' : ''}`}>
