@@ -452,17 +452,6 @@ export const Dashboard = ({ onNavigate }) => {
             ]}
             onClick={() => onNavigate('achievements')}
           />
-          <QuickActionCard
-            icon="book"
-            tone="teal"
-            title="Ulasan Hafalan"
-            desc="Review pintar dengan spaced repetition"
-            stats={[
-              { value: stats.totalQuestions, label: 'Soal' },
-              { value: stats.bestStreak, label: 'Streak' }
-            ]}
-            onClick={() => onNavigate('srs')}
-          />
         </div>
       </section>
 

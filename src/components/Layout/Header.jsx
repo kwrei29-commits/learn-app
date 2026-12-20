@@ -298,10 +298,6 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                   <span className="dropdown-item-label">Pencapaian</span>
                   {!user && <span className="dropdown-item-hint">Butuh masuk</span>}
                 </button>
-                <button type="button" className={`dropdown-item ${activeView === 'srs' ? 'active' : ''}`} role="menuitem" onClick={() => go('srs')}>
-                  <Icon name="book" size={18} className="dropdown-item-icon" />
-                  <span className="dropdown-item-label">Ulasan Hafalan</span>
-                </button>
 
                 <div className="dropdown-divider" />
                 <button type="button" className="dropdown-item" role="menuitem" onClick={() => { setShowUserMenu(false); onToggleTheme(); }}>
@@ -403,10 +399,6 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                     <Icon name="trophy" size={19} className="mobile-action-icon" />
                     <span>Pencapaian</span>
                     {!user && <span className="mobile-action-hint">Butuh masuk</span>}
-                  </button>
-                  <button type="button" className={`mobile-menu-action ${activeView === 'srs' ? 'active' : ''}`} onClick={() => go('srs')}>
-                    <Icon name="book" size={19} className="mobile-action-icon" />
-                    <span>Ulasan Hafalan</span>
                   </button>
                 </div>
               </div>

@@ -16,7 +16,6 @@ const AchievementsGallery = loadNamed(() => import('./components/Dashboard/Achie
 const Profile = loadNamed(() => import('./components/Profile/Profile'), 'Profile');
 const StatisticsPage = loadNamed(() => import('./components/Statistics/StatisticsPage'), 'StatisticsPage');
 const AuthPage = loadNamed(() => import('./components/Auth/AuthPage'), 'AuthPage');
-const SRSPage = loadNamed(() => import('./components/SRS/SRSPage'), 'SRSPage');
 
 const RouteFallback = () => (
   <div className="auth-gate-loading" role="status" aria-live="polite">
@@ -145,9 +144,6 @@ function App() {
     // Standalone pages
     if (activeView === 'daily-challenges') {
       return <DailyChallenges onClose={() => setActiveView('dashboard')} />;
-    }
-    if (activeView === 'srs') {
-      return <SRSPage onClose={() => setActiveView('dashboard')} />;
     }
     if (activeView === 'achievements') {
       if (!user) {
