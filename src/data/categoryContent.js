@@ -10,47 +10,85 @@ export const CATEGORY_CONTENT = {
     modules: {
       vocabulary: {
         name: 'Vocabulary',
-        icon: '📖',
-        desc: 'Kosakata sehari-hari dengan terjemahan dan cara baca',
+        icon: '📚',
+        desc: 'Kosakata penting sehari-hari: sapaan, kata kerja, benda, sifat, dan frasa umum',
         materials: [
           {
-            title: 'Kata Kerja Umum (Common Verbs)',
-            content: `Kata kerja adalah inti kalimat bahasa Inggris. Berikut 12 kata kerja paling sering dipakai:
-• go (ɡoʊ) — pergi
-• eat (iːt) — makan
-• drink (drɪŋk) — minum
-• sleep (sliːp) — tidur
-• read (riːd) — membaca
-• write (raɪt) — menulis
-• speak (spiːk) — berbicara
-• listen (ˈlɪsən) — mendengarkan
-• run (rʌn) — berlari
-• walk (wɔːk) — berjalan
-• buy (baɪ) — membeli
-• sell (sɛl) — menjual`,
-            tip: 'Ucapkan setiap kata 3x dengan suara keras. Otot mulut perlu latihan!'
+            title: 'Sapaan & Frasa Dasar (Greetings & Basic Phrases)',
+            content: `Frasa ini dipakai setiap hari saat bertemu atau berbicara:
+- hello (he-LOH) = halo
+- good morning (gud MOR-ning) = selamat pagi
+- good afternoon (gud af-ter-NOON) = selamat siang/sore
+- good evening (gud IV-ning) = selamat malam (saat bertemu)
+- good night (gud NAIT) = selamat malam (saat berpisah/tidur)
+- thank you (THENK yu) = terima kasih
+- you're welcome (yor WEL-kum) = sama-sama
+- excuse me (eks-KYUZ mi) = permisi/maaf
+- I'm sorry (aim SOR-i) = maaf
+- please (pliz) = tolong/silakan`,
+            tip: 'Latih sapaan sesuai waktu: morning (pagi), afternoon (siang), evening (malam).'
           },
           {
-            title: 'Kata Benda di Sekolah (School Nouns)',
-            content: `• book (bʊk) — buku
-• pen (pɛn) — pulpen
-• pencil (ˈpɛnsəl) — pensil
-• teacher (ˈtiːtʃər) — guru
-• student (ˈstjuːdənt) — murid
-• classroom (ˈklɑːsruːm) — ruang kelas
-• homework (ˈhoʊmwɜːrk) — pekerjaan rumah
-• library (ˈlaɪbrəri) — perpustakaan
-• exam (ɪɡˈzæm) — ujian
-• notebook (ˈnoʊtbʊk) — buku catatan`,
-            tip: 'Buat kartu kecil (flashcard) untuk 5 kata per hari.'
+            title: 'Kata Kerja Umum (Common Verbs)',
+            content: `Kata kerja penting untuk aktivitas sehari-hari:
+- go (go) = pergi
+- eat (it) = makan
+- drink (drink) = minum
+- sleep (slip) = tidur
+- read (rid) = membaca
+- write (rait) = menulis
+- study (STA-di) = belajar
+- play (plei) = bermain
+- help (help) = membantu
+- make (meik) = membuat
+- buy (bai) = membeli
+- clean (klin) = membersihkan`,
+            tip: 'Buat kalimat sederhana: "I read a book", "I drink water".'
+          },
+          {
+            title: 'Kata Benda Sehari-hari (Everyday Nouns)',
+            content: `Benda yang sering kamu temui di rumah dan sekolah:
+- book (buk) = buku
+- bag (beg) = tas
+- table (TEI-bel) = meja
+- chair (cher) = kursi
+- phone (fon) = telepon/HP
+- water (WO-ter) = air
+- food (fud) = makanan
+- money (MA-ni) = uang
+- teacher (TI-cher) = guru
+- friend (frend) = teman
+- family (FEM-i-li) = keluarga
+- school (skul) = sekolah`,
+            tip: 'Kelompokkan kosakata per tempat: rumah, sekolah, atau tempat umum.'
+          },
+          {
+            title: 'Kata Sifat Dasar (Basic Adjectives)',
+            content: `Kata sifat dipakai untuk mendeskripsikan orang/benda:
+- big (big) = besar
+- small (smol) = kecil
+- happy (HE-pi) = senang
+- sad (sed) = sedih
+- hot (hot) = panas
+- cold (kold) = dingin
+- fast (fast) = cepat
+- slow (slo) = lambat
+- new (nyu) = baru
+- old (old) = lama/tua
+- easy (I-zi) = mudah
+- difficult (DI-fi-kult) = sulit`,
+            tip: 'Lawan kata membantu mengingat: big-small, hot-cold, fast-slow.'
           }
         ],
         quiz: [
           { q: 'Apa arti kata "read"?', options: ['Menulis', 'Membaca', 'Berlari', 'Minum'], answer: 1, explain: '"Read" berarti membaca.' },
-          { q: 'Bagaimana cara mengucapkan "teacher"?', options: ['/ˈtiːtʃər/', '/ˈtɛtʃer/', '/ˈtaɪtʃər/', '/ˈtuːtʃər/'], answer: 0, explain: 'Pengucapan yang benar: /ˈtiːtʃər/.' },
-          { q: 'Kata "library" berarti...', options: ['Laboratorium', 'Kantin', 'Perpustakaan', 'Kantor'], answer: 2, explain: 'Library = perpustakaan.' },
-          { q: 'Mana yang termasuk kata kerja?', options: ['Book', 'Pencil', 'Drink', 'Exam'], answer: 2, explain: 'Drink (minum) adalah kata kerja.' },
-          { q: '"Homework" artinya...', options: ['Ujian', 'Pekerjaan rumah', 'Buku catatan', 'Ruang kelas'], answer: 1, explain: 'Homework = pekerjaan rumah.' }
+          { q: 'Sapaan yang tepat untuk pagi hari adalah...', options: ['Good night', 'Good afternoon', 'Good morning', 'Good evening'], answer: 2, explain: 'Good morning digunakan pada pagi hari.' },
+          { q: 'Kata "friend" berarti...', options: ['Guru', 'Teman', 'Keluarga', 'Tetangga'], answer: 1, explain: 'Friend = teman.' },
+          { q: 'Mana yang termasuk kata kerja (verb)?', options: ['Chair', 'Happy', 'Study', 'Water'], answer: 2, explain: 'Study (belajar) adalah kata kerja.' },
+          { q: 'Lawan kata dari "hot" adalah...', options: ['Big', 'Cold', 'Fast', 'New'], answer: 1, explain: 'Hot (panas) lawannya cold (dingin).' },
+          { q: '"Thank you" artinya...', options: ['Permisi', 'Maaf', 'Terima kasih', 'Sama-sama'], answer: 2, explain: 'Thank you = terima kasih.' },
+          { q: 'Kata "difficult" berarti...', options: ['Mudah', 'Cepat', 'Sulit', 'Baru'], answer: 2, explain: 'Difficult = sulit, lawannya easy (mudah).' },
+          { q: 'Pilih arti yang benar untuk "buy".', options: ['Menjual', 'Membeli', 'Membuat', 'Membawa'], answer: 1, explain: 'Buy = membeli (sell = menjual).' }
         ]
       },
       grammar: {
