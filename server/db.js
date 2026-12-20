@@ -73,6 +73,75 @@ const SCHEMA_STATEMENTS = [
     PRIMARY KEY (user_id, attempt_id)
   )`,
   'CREATE INDEX IF NOT EXISTS idx_quiz_claims_user ON quiz_claims(user_id)',
+  `CREATE TABLE IF NOT EXISTS user_presence (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    last_seen_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS friend_requests (
+    id TEXT PRIMARY KEY,
+    from_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    to_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at INTEGER NOT NULL,
+    responded_at INTEGER,
+    UNIQUE(from_user_id, to_user_id)
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_friend_requests_to ON friend_requests(to_user_id, status)',
+  'CREATE INDEX IF NOT EXISTS idx_friend_requests_from ON friend_requests(from_user_id, status)',
+  `CREATE TABLE IF NOT EXISTS friendships (
+    user_a TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_b TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_a, user_b)
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_friendships_b ON friendships(user_b)',
+  `CREATE TABLE IF NOT EXISTS duels (
+    id TEXT PRIMARY KEY,
+    challenger_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    opponent_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    category_id TEXT NOT NULL,
+    difficulty TEXT NOT NULL,
+    status TEXT NOT NULL,
+    question_count INTEGER NOT NULL,
+    time_per_question INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    started_at INTEGER,
+    finished_at INTEGER,
+    winner_id TEXT,
+    current_index INTEGER NOT NULL DEFAULT 0
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_duels_challenger ON duels(challenger_id, created_at)',
+  'CREATE INDEX IF NOT EXISTS idx_duels_opponent ON duels(opponent_id, created_at)',
+  `CREATE TABLE IF NOT EXISTS duel_players (
+    duel_id TEXT NOT NULL REFERENCES duels(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    score INTEGER NOT NULL DEFAULT 0,
+    correct_count INTEGER NOT NULL DEFAULT 0,
+    finished_at INTEGER,
+    reward_claimed_at INTEGER,
+    reward_xp INTEGER NOT NULL DEFAULT 0,
+    reward_coins INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (duel_id, user_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS duel_questions (
+    duel_id TEXT NOT NULL REFERENCES duels(id) ON DELETE CASCADE,
+    question_index INTEGER NOT NULL,
+    question_id TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    options_json TEXT NOT NULL,
+    answer_index INTEGER NOT NULL,
+    explanation TEXT,
+    PRIMARY KEY (duel_id, question_index)
+  )`,
+  `CREATE TABLE IF NOT EXISTS duel_answers (
+    duel_id TEXT NOT NULL REFERENCES duels(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    question_index INTEGER NOT NULL,
+    selected_index INTEGER,
+    is_correct INTEGER NOT NULL DEFAULT 0,
+    answered_at INTEGER NOT NULL,
+    PRIMARY KEY (duel_id, user_id, question_index)
+  )`,
   `CREATE TABLE IF NOT EXISTS avatars (
     id TEXT PRIMARY KEY,
     user_id TEXT,

@@ -413,6 +413,26 @@ export const ACHIEVEMENTS = [
     condition: { type: 'level', value: 15 },
     xpReward: 750,
     rarity: 'epic'
+  },
+  {
+    id: 'duel_first_win',
+    name: 'Duel Rookie',
+    description: 'Menang 1 Quiz Duel',
+    icon: '⚔️',
+    category: 'special',
+    condition: { type: 'duel_wins', value: 1 },
+    xpReward: 150,
+    rarity: 'common'
+  },
+  {
+    id: 'duel_champion',
+    name: 'Duel Champion',
+    description: 'Menang 10 Quiz Duel',
+    icon: '🏆',
+    category: 'special',
+    condition: { type: 'duel_wins', value: 10 },
+    xpReward: 1000,
+    rarity: 'epic'
   }
 ];
 
@@ -544,6 +564,12 @@ export const evaluateAchievement = (progress, achievement) => {
       const done = catKey ? safeArray(modules?.[catKey]?.lessonsCompleted).length : 0;
       rawPercent = ratioPercent(done, target);
       eligible = target > 0 && done >= target;
+      break;
+    }
+    case 'duel_wins': {
+      const wins = safeNumber(p.duelWins);
+      rawPercent = ratioPercent(wins, target);
+      eligible = target > 0 && wins >= target;
       break;
     }
     case 'early_bird': {

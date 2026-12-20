@@ -1,0 +1,215 @@
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { Icon } from '../UI/Icon';
+import './Social.css';
+
+const Avatar = ({ user, size = 40 }) => (
+  <div className="social-avatar" style={{ width: size, height: size }}>
+    {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <span>{(user?.fullName || user?.username || '?').charAt(0).toUpperCase()}</span>}
+    <span className={`presence-dot ${user?.isOnline ? 'online' : 'offline'}`} aria-label={user?.isOnline ? 'Online' : 'Offline'} />
+  </div>
+);
+
+export const FriendsPage = ({ onClose, onNavigate }) => {
+  const [tab, setTab] = useState('friends'); // friends | requests | search
+  const [friends, setFriends] = useState([]);
+  const [incoming, setIncoming] = useState([]);
+  const [outgoing, setOutgoing] = useState([]);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [selected, setSelected] = useState(null);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [f, r] = await Promise.all([api.listFriends(), api.listFriendRequests()]);
+      setFriends(f.friends || []);
+      setIncoming(r.incoming || []);
+      setOutgoing(r.outgoing || []);
+    } catch (e) {
+      setNotice({ type: 'error', text: e.message || 'Gagal memuat data teman.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const id = setInterval(async () => {
+      try {
+        const r = await api.listFriendRequests();
+        setIncoming(r.incoming || []);
+        setOutgoing(r.outgoing || []);
+        const f = await api.listFriends();
+        setFriends(f.friends || []);
+      } catch {}
+    }, 10000);
+    return () => clearInterval(id);
+  }, []);
+
+  const doSearch = async (e) => {
+    e?.preventDefault();
+    if (query.trim().length < 2) { setResults([]); return; }
+    setSearching(true);
+    try {
+      const res = await api.searchUsers(query.trim());
+      setResults(res.users || []);
+    } catch (e) {
+      setNotice({ type: 'error', text: e.message || 'Gagal mencari pengguna.' });
+    } finally { setSearching(false); }
+  };
+
+  const sendRequest = async (toUserId) => {
+    try {
+      await api.sendFriendRequest(toUserId);
+      setNotice({ type: 'success', text: 'Permintaan pertemanan dikirim.' });
+      await load();
+      if (query.trim().length >= 2) doSearch();
+    } catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal mengirim permintaan.' }); }
+  };
+
+  const accept = async (id) => {
+    try { await api.acceptFriendRequest(id); setNotice({ type: 'success', text: 'Permintaan diterima.' }); await load(); }
+    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menerima permintaan.' }); }
+  };
+  const decline = async (id) => {
+    try { await api.declineFriendRequest(id); setNotice({ type: 'info', text: 'Permintaan ditolak.' }); await load(); }
+    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menolak permintaan.' }); }
+  };
+  const remove = async (friendId) => {
+    if (!window.confirm('Hapus teman ini?')) return;
+    try { await api.removeFriend(friendId); setNotice({ type: 'info', text: 'Teman dihapus.' }); setSelected(null); await load(); }
+    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menghapus teman.' }); }
+  };
+
+  return (
+    <div className="social-page">
+      <div className="social-header">
+        <button className="back-btn" onClick={onClose}><Icon name="arrowLeft" size={18} /> Kembali</button>
+        <div className="social-title-row">
+          <div>
+            <h1><Icon name="users" size={24} /> Teman</h1>
+            <p>Cari teman, kelola permintaan, dan tantang mereka ke Quiz Duel.</p>
+          </div>
+          <button className="quiz-start-btn" onClick={() => onNavigate('duel')}><Icon name="swords" size={18} /> Buka Duel</button>
+        </div>
+      </div>
+
+      {notice && <div className={`social-notice ${notice.type}`}>{notice.text}</div>}
+
+      <div className="social-tabs">
+        <button className={`social-tab ${tab === 'friends' ? 'active' : ''}`} onClick={() => setTab('friends')}>Teman ({friends.length})</button>
+        <button className={`social-tab ${tab === 'requests' ? 'active' : ''}`} onClick={() => setTab('requests')}>Permintaan {incoming.length > 0 ? `(${incoming.length})` : ''}</button>
+        <button className={`social-tab ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>Cari Pengguna</button>
+      </div>
+
+      {loading ? (
+        <div className="badges-loading"><div className="loading-spinner" /><p>Memuat...</p></div>
+      ) : (
+        <>
+          {tab === 'friends' && (
+            <div className="social-list">
+              {friends.length === 0 ? <div className="social-empty">Belum ada teman. Cari pengguna dan kirim permintaan.</div> : friends.map((f) => (
+                <button key={f.id} className="social-card social-card-btn" onClick={() => setSelected(f)}>
+                  <Avatar user={f} />
+                  <div className="social-card-body">
+                    <div className="social-card-name">{f.fullName || f.username}</div>
+                    <div className="social-card-meta">@{f.username} • Lv {f.level} • {f.xp} XP</div>
+                  </div>
+                  <span className={`social-status-pill ${f.isOnline ? 'online' : ''}`}>{f.isOnline ? 'Online' : 'Offline'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {tab === 'requests' && (
+            <div className="social-requests">
+              <h3 className="social-subhead">Masuk</h3>
+              <div className="social-list">
+                {incoming.length === 0 ? <div className="social-empty">Tidak ada permintaan masuk.</div> : incoming.map((r) => (
+                  <div key={r.id} className="social-card">
+                    <Avatar user={r.user} />
+                    <div className="social-card-body">
+                      <div className="social-card-name">{r.user.fullName || r.user.username}</div>
+                      <div className="social-card-meta">@{r.user.username} • Lv {r.user.level}</div>
+                    </div>
+                    <div className="social-actions">
+                      <button className="quiz-nav-btn primary" onClick={() => accept(r.id)}>Terima</button>
+                      <button className="quiz-nav-btn secondary" onClick={() => decline(r.id)}>Tolak</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <h3 className="social-subhead">Terkirim</h3>
+              <div className="social-list">
+                {outgoing.length === 0 ? <div className="social-empty">Tidak ada permintaan terkirim.</div> : outgoing.map((r) => (
+                  <div key={r.id} className="social-card">
+                    <Avatar user={r.user} />
+                    <div className="social-card-body">
+                      <div className="social-card-name">{r.user.fullName || r.user.username}</div>
+                      <div className="social-card-meta">@{r.user.username} • Menunggu respons</div>
+                    </div>
+                    <span className="social-status-pill">Pending</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'search' && (
+            <div>
+              <form className="social-search" onSubmit={doSearch}>
+                <input className="social-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari username atau nama..." aria-label="Cari pengguna" />
+                <button className="quiz-nav-btn primary" type="submit" disabled={searching}>{searching ? 'Mencari...' : 'Cari'}</button>
+              </form>
+              <div className="social-list">
+                {results.length === 0 ? <div className="social-empty">Cari pengguna dengan minimal 2 huruf.</div> : results.map((u) => (
+                  <div key={u.id} className="social-card">
+                    <Avatar user={u} />
+                    <div className="social-card-body">
+                      <div className="social-card-name">{u.fullName || u.username}</div>
+                      <div className="social-card-meta">@{u.username} • Lv {u.level} • {u.xp} XP</div>
+                    </div>
+                    <div className="social-actions">
+                      {u.relationship === 'friend' && <span className="social-status-pill online">Teman</span>}
+                      {u.relationship === 'outgoing' && <span className="social-status-pill">Terkirim</span>}
+                      {u.relationship === 'incoming' && <button className="quiz-nav-btn primary" onClick={() => accept(u.requestId)}>Terima</button>}
+                      {u.relationship === 'none' && <button className="quiz-nav-btn primary" onClick={() => sendRequest(u.id)}>Tambah</button>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {selected && (
+        <div className="quiz-confirm-overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+          <div className="quiz-confirm-modal social-profile-modal">
+            <div className="social-profile-top">
+              <Avatar user={selected} size={64} />
+              <div>
+                <h3>{selected.fullName || selected.username}</h3>
+                <p>@{selected.username}</p>
+                <div className="social-profile-stats">
+                  <span>Lv {selected.level}</span>
+                  <span>{selected.xp} XP</span>
+                  <span>{selected.achievementsCount || 0} achievement</span>
+                </div>
+              </div>
+            </div>
+            <div className="social-actions" style={{ marginTop: 18, justifyContent: 'flex-end' }}>
+              <button className="quiz-nav-btn secondary" onClick={() => remove(selected.id)}>Hapus Teman</button>
+              <button className="quiz-nav-btn primary" onClick={() => { onNavigate(`duel-invite-${selected.id}`); }}>Tantang Duel</button>
+            </div>
+            <button className="quiz-nav-btn secondary" style={{ marginTop: 10, width: '100%' }} onClick={() => setSelected(null)}>Tutup</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -86,4 +86,21 @@ export const api = {
   claimAchievement: (achievementId) => request(`/api/achievements/${encodeURIComponent(achievementId)}/claim`, { method: 'POST', body: {} }),
   claimQuizReward: (payload) => request('/api/quiz/claim', { method: 'POST', body: payload }),
   uploadAvatar: (file) => uploadRequest('/api/profile/avatar', file),
+
+  // social / duel
+  heartbeat: () => request('/api/presence/heartbeat', { method: 'POST', body: {} }),
+  searchUsers: (q) => request(`/api/users/search?q=${encodeURIComponent(q || '')}`),
+  listFriends: () => request('/api/friends'),
+  listFriendRequests: () => request('/api/friends/requests'),
+  sendFriendRequest: (toUserId) => request('/api/friends/requests', { method: 'POST', body: { toUserId } }),
+  acceptFriendRequest: (id) => request(`/api/friends/requests/${encodeURIComponent(id)}/accept`, { method: 'POST', body: {} }),
+  declineFriendRequest: (id) => request(`/api/friends/requests/${encodeURIComponent(id)}/decline`, { method: 'POST', body: {} }),
+  removeFriend: (userId) => request(`/api/friends/${encodeURIComponent(userId)}`, { method: 'DELETE' }),
+  listDuels: () => request('/api/duels'),
+  createDuel: (payload) => request('/api/duels', { method: 'POST', body: payload }),
+  getDuel: (id) => request(`/api/duels/${encodeURIComponent(id)}`),
+  acceptDuel: (id) => request(`/api/duels/${encodeURIComponent(id)}/accept`, { method: 'POST', body: {} }),
+  rejectDuel: (id) => request(`/api/duels/${encodeURIComponent(id)}/reject`, { method: 'POST', body: {} }),
+  answerDuel: (id, payload) => request(`/api/duels/${encodeURIComponent(id)}/answer`, { method: 'POST', body: payload }),
+  listNotifications: () => request('/api/notifications'),
 };

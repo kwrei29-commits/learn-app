@@ -4,6 +4,7 @@ import { Dashboard } from './components/Dashboard/Dashboard';
 import { useAuth } from './context/AuthContext';
 import { LEARNING_CATEGORIES } from './data/learningCategories';
 import { usePushNotifications } from './hooks/usePushNotifications';
+import { api } from './services/api';
 import './styles/index.css';
 
 // Secondary views are split into their own chunks so the first paint only
@@ -19,6 +20,8 @@ const AuthPage = loadNamed(() => import('./components/Auth/AuthPage'), 'AuthPage
 const Leaderboard = loadNamed(() => import('./components/Multiplication/Leaderboard'), 'Leaderboard');
 const BadgeCollection = loadNamed(() => import('./components/Badges/BadgeCollection'), 'BadgeCollection');
 const QuizChallenge = loadNamed(() => import('./components/Quiz/QuizChallenge'), 'QuizChallenge');
+const FriendsPage = loadNamed(() => import('./components/Social/FriendsPage'), 'FriendsPage');
+const DuelPage = loadNamed(() => import('./components/Social/DuelPage'), 'DuelPage');
 
 const RouteFallback = () => (
   <div className="auth-gate-loading" role="status" aria-live="polite">
@@ -29,7 +32,7 @@ const RouteFallback = () => (
 
 const PENDING_VIEW_KEY = 'learnhub-pending-view';
 const AUTH_VIEWS = new Set(['login', 'register']);
-const PROTECTED_VIEWS = new Set(['achievements']);
+const PROTECTED_VIEWS = new Set(['achievements', 'friends', 'duel']);
 
 const readPendingView = () => {
   try {
@@ -73,6 +76,18 @@ function App() {
   useEffect(() => {
     setDailyNotificationEnabled(Boolean(user));
   }, [user, setDailyNotificationEnabled]);
+
+  // Presence heartbeat for real online/offline status (only when logged in)
+  useEffect(() => {
+    if (!user) return;
+    let stopped = false;
+    const ping = () => { api.heartbeat().catch(() => {}); };
+    ping();
+    const id = setInterval(() => { if (!stopped) ping(); }, 30000);
+    const onVis = () => { if (document.visibilityState === 'visible') ping(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { stopped = true; clearInterval(id); document.removeEventListener('visibilitychange', onVis); };
+  }, [user]);
 
   const rememberPending = useCallback((view) => {
     setPendingView(view);
@@ -150,6 +165,29 @@ function App() {
     }
     if (activeView === 'quiz-challenge') {
       return <QuizChallenge onClose={() => setActiveView('dashboard')} />;
+    }
+    if (activeView === 'friends') {
+      if (!user) {
+        return (
+          <div className="auth-gate-loading" role="status" aria-live="polite">
+            <div className="loading-spinner"></div>
+            <p>Mengarahkan ke halaman login...</p>
+          </div>
+        );
+      }
+      return <FriendsPage onClose={() => setActiveView('dashboard')} onNavigate={navigate} />;
+    }
+    if (activeView === 'duel' || activeView.startsWith('duel-')) {
+      if (!user) {
+        return (
+          <div className="auth-gate-loading" role="status" aria-live="polite">
+            <div className="loading-spinner"></div>
+            <p>Mengarahkan ke halaman login...</p>
+          </div>
+        );
+      }
+      const duelId = activeView.startsWith('duel-') ? activeView.slice('duel-'.length) : null;
+      return <DuelPage duelId={duelId} onClose={() => setActiveView('dashboard')} onNavigate={navigate} />;
     }
     if (activeView === 'leaderboard') {
       return (

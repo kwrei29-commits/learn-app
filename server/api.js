@@ -11,6 +11,23 @@ import {
   getAvatarRecord,
 } from './avatars.js';
 import {
+  touchPresence,
+  searchUsers,
+  listFriends,
+  listFriendRequests,
+  sendFriendRequest,
+  acceptFriendRequest,
+  declineFriendRequest,
+  removeFriend,
+  createDuelInvite,
+  acceptDuel,
+  rejectDuel,
+  submitDuelAnswer,
+  getDuelState,
+  listDuels,
+  listNotifications,
+} from './social.js';
+import {
   normalizeEmail,
   validateFullName,
   buildUsernameBase,
@@ -336,6 +353,113 @@ export const handleApi = async (req, res, url) => {
       return json(res, 200, { achievements: state.achievements, xp: state.xp, level: state.level, claims: state.claims });
     }
 
+
+    // ---------- PRESENCE ----------
+    if (pathname === '/api/presence/heartbeat' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      const result = await touchPresence(db, user.id);
+      return json(res, 200, result);
+    }
+
+    // ---------- FRIENDS ----------
+    if (pathname === '/api/users/search' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      const q = url.searchParams.get('q') || '';
+      const result = await searchUsers(db, user.id, q);
+      return json(res, 200, result);
+    }
+
+    if (pathname === '/api/friends' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await listFriends(db, user.id));
+    }
+
+    if (pathname === '/api/friends/requests' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await listFriendRequests(db, user.id));
+    }
+
+    if (pathname === '/api/friends/requests' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      const body = await readJsonBody(req);
+      return json(res, 200, await sendFriendRequest(db, user.id, String(body.toUserId || '')));
+    }
+
+    const acceptReq = pathname.match(/^\/api\/friends\/requests\/([^/]+)\/accept$/);
+    if (acceptReq && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await acceptFriendRequest(db, user.id, decodeURIComponent(acceptReq[1])));
+    }
+
+    const declineReq = pathname.match(/^\/api\/friends\/requests\/([^/]+)\/decline$/);
+    if (declineReq && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await declineFriendRequest(db, user.id, decodeURIComponent(declineReq[1])));
+    }
+
+    const removeFriendMatch = pathname.match(/^\/api\/friends\/([^/]+)$/);
+    if (removeFriendMatch && method === 'DELETE') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await removeFriend(db, user.id, decodeURIComponent(removeFriendMatch[1])));
+    }
+
+    // ---------- DUELS ----------
+    if (pathname === '/api/duels' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await listDuels(db, user.id));
+    }
+
+    if (pathname === '/api/duels' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      const body = await readJsonBody(req);
+      return json(res, 200, await createDuelInvite(db, user.id, body));
+    }
+
+    const duelAccept = pathname.match(/^\/api\/duels\/([^/]+)\/accept$/);
+    if (duelAccept && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await acceptDuel(db, user.id, decodeURIComponent(duelAccept[1])));
+    }
+
+    const duelReject = pathname.match(/^\/api\/duels\/([^/]+)\/reject$/);
+    if (duelReject && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await rejectDuel(db, user.id, decodeURIComponent(duelReject[1])));
+    }
+
+    const duelAnswer = pathname.match(/^\/api\/duels\/([^/]+)\/answer$/);
+    if (duelAnswer && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      const body = await readJsonBody(req);
+      return json(res, 200, await submitDuelAnswer(db, user.id, decodeURIComponent(duelAnswer[1]), body));
+    }
+
+    const duelState = pathname.match(/^\/api\/duels\/([^/]+)$/);
+    if (duelState && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await getDuelState(db, user.id, decodeURIComponent(duelState[1])));
+    }
+
+    // ---------- NOTIFICATIONS ----------
+    if (pathname === '/api/notifications' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await listNotifications(db, user.id));
+    }
     return json(res, 404, { error: 'not_found', message: 'Endpoint tidak ditemukan.' });
   } catch (error) {
     if (error?.status && error?.code) {

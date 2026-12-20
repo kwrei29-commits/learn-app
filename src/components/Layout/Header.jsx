@@ -309,6 +309,16 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                   <Icon name="award" size={18} className="dropdown-item-icon" />
                   <span className="dropdown-item-label">Koleksi Badge</span>
                 </button>
+                <button type="button" className={`dropdown-item ${activeView === 'friends' ? 'active' : ''}`} role="menuitem" onClick={() => go('friends')}>
+                  <Icon name="users" size={18} className="dropdown-item-icon" />
+                  <span className="dropdown-item-label">Teman</span>
+                  {!user && <span className="dropdown-item-hint">Butuh masuk</span>}
+                </button>
+                <button type="button" className={`dropdown-item ${(activeView === 'duel' || activeView?.startsWith?.('duel-')) ? 'active' : ''}`} role="menuitem" onClick={() => go('duel')}>
+                  <Icon name="swords" size={18} className="dropdown-item-icon" />
+                  <span className="dropdown-item-label">Quiz Duel</span>
+                  {!user && <span className="dropdown-item-hint">Butuh masuk</span>}
+                </button>
 
                 <div className="dropdown-divider" />
                 <button type="button" className="dropdown-item" role="menuitem" onClick={() => { setShowUserMenu(false); onToggleTheme(); }}>
@@ -426,6 +436,16 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                   <button type="button" className={`mobile-menu-action ${activeView === 'badges' ? 'active' : ''}`} onClick={() => go('badges')}>
                     <Icon name="award" size={19} className="mobile-action-icon" />
                     <span>Koleksi Badge</span>
+                  </button>
+                  <button type="button" className={`mobile-menu-action ${activeView === 'friends' ? 'active' : ''}`} onClick={() => go('friends')}>
+                    <Icon name="users" size={19} className="mobile-action-icon" />
+                    <span>Teman</span>
+                    {!user && <span className="mobile-action-hint">Butuh masuk</span>}
+                  </button>
+                  <button type="button" className={`mobile-menu-action ${(activeView === 'duel' || activeView?.startsWith?.('duel-')) ? 'active' : ''}`} onClick={() => go('duel')}>
+                    <Icon name="swords" size={19} className="mobile-action-icon" />
+                    <span>Quiz Duel</span>
+                    {!user && <span className="mobile-action-hint">Butuh masuk</span>}
                   </button>
                 </div>
               </div>

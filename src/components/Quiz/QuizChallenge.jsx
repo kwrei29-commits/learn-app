@@ -21,7 +21,25 @@ const shuffle = (arr) => {
   return a;
 };
 
+const makeMathPool = (categoryId) => {
+  const rand = (min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+  const shuffleArr = (arr)=>{ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+  const makeOptions = (answer) => {
+    const set = new Set([answer]);
+    while (set.size < 4) { const delta = rand(-10,10) || 1; set.add(Math.max(0, answer + delta * rand(1,3))); }
+    const opts = shuffleArr([...set]);
+    return { options: opts.map(String), answer: opts.indexOf(answer) };
+  };
+  const pool = [];
+  for (let i=0;i<20;i++){ const a=rand(2,12), b=rand(2,12), ans=a*b; const {options,answer}=makeOptions(ans); pool.push({id:`matematika:mul:${i}:${a}x${b}`,categoryId,moduleId:'multiplication',moduleName:'Perkalian',q:`Berapa hasil dari ${a} × ${b}?`,options,answer,explain:`${a} × ${b} = ${ans}.`}); }
+  for (let i=0;i<15;i++){ const a=rand(10,99), b=rand(10,99), ans=a+b; const {options,answer}=makeOptions(ans); pool.push({id:`matematika:add:${i}:${a}+${b}`,categoryId,moduleId:'addition',moduleName:'Penjumlahan',q:`Berapa hasil dari ${a} + ${b}?`,options,answer,explain:`${a} + ${b} = ${ans}.`}); }
+  for (let i=0;i<15;i++){ const a=rand(20,99), b=rand(1,a), ans=a-b; const {options,answer}=makeOptions(ans); pool.push({id:`matematika:sub:${i}:${a}-${b}`,categoryId,moduleId:'subtraction',moduleName:'Pengurangan',q:`Berapa hasil dari ${a} - ${b}?`,options,answer,explain:`${a} - ${b} = ${ans}.`}); }
+  for (let i=0;i<10;i++){ const b=rand(2,12), ans=rand(2,12), a=b*ans; const {options,answer}=makeOptions(ans); pool.push({id:`matematika:div:${i}:${a}/${b}`,categoryId,moduleId:'division',moduleName:'Pembagian',q:`Berapa hasil dari ${a} ÷ ${b}?`,options,answer,explain:`${a} ÷ ${b} = ${ans} karena ${b} × ${ans} = ${a}.`}); }
+  return pool;
+};
+
 const buildQuestionPool = (categoryId) => {
+  if (categoryId === 'matematika') return makeMathPool(categoryId);
   const cat = CATEGORY_CONTENT[categoryId];
   if (!cat?.modules) return [];
   const pool = [];

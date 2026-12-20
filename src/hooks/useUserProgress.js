@@ -38,6 +38,9 @@ const getDefaultProgress = () => ({
   xp: 0,
   coins: 0,
   level: 1,
+  duelWins: 0,
+  duelLosses: 0,
+  duelDraws: 0,
 
   // Learning stats
   totalQuestions: 0,
@@ -692,6 +695,29 @@ export const useUserProgress = () => {
     }
   }, []);
 
+  // Record duel result locally (XP/coins awarded server-side by duel system).
+  const recordDuelResult = useCallback((duel) => {
+    if (!progressRef.current || !duel?.id || duel.status !== 'finished') return;
+    const current = progressRef.current;
+    const seen = Array.isArray(current.duelHistory) ? current.duelHistory : [];
+    if (seen.some((d) => d?.id === duel.id)) return;
+    const me = (duel.players || []).find((p) => p.isMe);
+    const opp = (duel.players || []).find((p) => !p.isMe);
+    const isWin = duel.winnerId && me && duel.winnerId === me.userId;
+    const isDraw = !duel.winnerId;
+    const entry = { id: duel.id, opponentName: opp?.fullName || opp?.username || 'Lawan', myScore: me?.score || 0, oppScore: opp?.score || 0, result: isWin ? 'win' : isDraw ? 'draw' : 'lose', createdAt: duel.finishedAt || Date.now() };
+    const updated = {
+      ...current,
+      duelWins: (current.duelWins || 0) + (isWin ? 1 : 0),
+      duelLosses: (current.duelLosses || 0) + (!isWin && !isDraw ? 1 : 0),
+      duelDraws: (current.duelDraws || 0) + (isDraw ? 1 : 0),
+      duelHistory: [entry, ...seen].slice(0, 30),
+      coins: (current.coins || 0), // coins/xp already on server; refreshed on next sync
+      lastActive: Date.now(),
+    };
+    saveProgress(updated);
+  }, [saveProgress]);
+
   // Quiz Challenge: server-validated reward claim (idempotent) + local history/counters.
   const claimQuizChallenge = useCallback(async (payload) => {
     const currentUser = userRef.current;
@@ -832,6 +858,7 @@ export const useUserProgress = () => {
     completeDailyChallenge,
     claimAchievement,
     claimQuizChallenge,
+    recordDuelResult,
     uploadAvatar,
     updateProfile,
     updateSettings,
