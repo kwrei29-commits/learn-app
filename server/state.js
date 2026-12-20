@@ -288,3 +288,95 @@ export const claimAchievement = async (db, userId, achievementId) => {
     throw error;
   }
 };
+
+const QUIZ_DIFFICULTY = {
+  easy: { xpPerCorrect: 8, label: 'Easy' },
+  medium: { xpPerCorrect: 12, label: 'Medium' },
+  hard: { xpPerCorrect: 18, label: 'Hard' },
+};
+
+const clampInt = (value, min, max) => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.max(min, Math.min(max, Math.floor(n)));
+};
+
+export const claimQuizReward = async (db, userId, input = {}) => {
+  const attemptId = String(input.attemptId || '').trim().slice(0, 80);
+  const categoryId = String(input.categoryId || '').trim().slice(0, 60);
+  const difficulty = String(input.difficulty || '').trim().toLowerCase();
+  const totalCount = clampInt(input.totalCount, 1, 30);
+  const correctCount = clampInt(input.correctCount, 0, totalCount);
+  const config = QUIZ_DIFFICULTY[difficulty];
+
+  if (!attemptId) return { status: 400, body: { error: 'invalid_attempt', message: 'Attempt tidak valid.' } };
+  if (!categoryId) return { status: 400, body: { error: 'invalid_category', message: 'Kategori tidak valid.' } };
+  if (!config) return { status: 400, body: { error: 'invalid_difficulty', message: 'Tingkat kesulitan tidak valid.' } };
+
+  const base = correctCount * config.xpPerCorrect;
+  const perfectBonus = correctCount === totalCount && totalCount > 0 ? Math.round(base * 0.2) : 0;
+  const rewardXP = Math.max(0, base + perfectBonus);
+  const rewardCoins = correctCount > 0 ? Math.max(1, Math.floor(rewardXP / 10)) : 0;
+
+  try {
+    const outcome = await db.transaction(async (tx) => {
+      const row = await tx.get('SELECT * FROM users WHERE id = ?', [userId]);
+      if (!row) return { kind: 'unauthorized' };
+
+      const existing = await tx.get('SELECT attempt_id, reward_xp, reward_coins, claimed_at FROM quiz_claims WHERE user_id = ? AND attempt_id = ?', [userId, attemptId]);
+      if (existing) {
+        return { kind: 'already', claimedAt: Number(existing.claimed_at) || 0, rewardXP: Number(existing.reward_xp) || 0, rewardCoins: Number(existing.reward_coins) || 0 };
+      }
+
+      const claimedAt = Date.now();
+      const newBaseXP = (Number(row.base_xp) || 0) + rewardXP;
+      const newTotalXP = newBaseXP + (Number(row.claimed_xp) || 0);
+      const levelBefore = getLevelFromXP(Number(row.xp) || 0);
+
+      await tx.run(
+        'INSERT INTO quiz_claims (user_id, attempt_id, category_id, difficulty, correct_count, total_count, reward_xp, reward_coins, claimed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [userId, attemptId, categoryId, difficulty, correctCount, totalCount, rewardXP, rewardCoins, claimedAt]
+      );
+      await tx.run(
+        'UPDATE users SET base_xp = ?, xp = ?, updated_at = ? WHERE id = ?',
+        [newBaseXP, newTotalXP, claimedAt, userId]
+      );
+
+      return { kind: 'claimed', rewardXP, rewardCoins, claimedAt, levelBefore };
+    });
+
+    if (outcome.kind === 'unauthorized') {
+      return { status: 401, body: { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu' } };
+    }
+
+    const state = await getUserState(db, userId);
+    if (!state) return { status: 401, body: { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu' } };
+
+    if (outcome.kind === 'already') {
+      return { status: 200, body: { claimed: false, alreadyClaimed: true, attemptId, rewardXP: outcome.rewardXP, rewardCoins: outcome.rewardCoins, claimedAt: outcome.claimedAt, ...pickServerState(state) } };
+    }
+
+    return {
+      status: 200,
+      body: {
+        claimed: true,
+        alreadyClaimed: false,
+        attemptId,
+        rewardXP: outcome.rewardXP,
+        rewardCoins: outcome.rewardCoins,
+        claimedAt: outcome.claimedAt,
+        levelBefore: outcome.levelBefore,
+        levelAfter: state.level,
+        ...pickServerState(state),
+      },
+    };
+  } catch (error) {
+    if (/CONSTRAINT|UNIQUE/i.test(String(error?.message || ''))) {
+      const state = await getUserState(db, userId);
+      if (state) {
+        return { status: 200, body: { claimed: false, alreadyClaimed: true, attemptId, rewardXP, rewardCoins, ...pickServerState(state) } };
+      }
+    }
+    throw error;
+  }
+};

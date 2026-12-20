@@ -84,5 +84,6 @@ export const api = {
   updateProfile: (payload) => request('/api/profile', { method: 'PATCH', body: payload }),
   putProgress: (snapshot) => request('/api/progress', { method: 'PUT', body: { snapshot } }),
   claimAchievement: (achievementId) => request(`/api/achievements/${encodeURIComponent(achievementId)}/claim`, { method: 'POST', body: {} }),
+  claimQuizReward: (payload) => request('/api/quiz/claim', { method: 'POST', body: payload }),
   uploadAvatar: (file) => uploadRequest('/api/profile/avatar', file),
 };

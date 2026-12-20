@@ -1,0 +1,403 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CATEGORY_CONTENT } from '../../data/categoryContent';
+import { LEARNING_CATEGORIES } from '../../data/learningCategories';
+import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
+import { useAuth } from '../../context/AuthContext';
+import { Icon, categoryIcon } from '../UI/Icon';
+import './QuizChallenge.css';
+
+const DIFFICULTIES = {
+  easy: { label: 'Easy', count: 5, secondsPerQuestion: 25, color: '#22c55e' },
+  medium: { label: 'Medium', count: 8, secondsPerQuestion: 18, color: '#f59e0b' },
+  hard: { label: 'Hard', count: 12, secondsPerQuestion: 12, color: '#ef4444' },
+};
+
+const shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+const buildQuestionPool = (categoryId) => {
+  const cat = CATEGORY_CONTENT[categoryId];
+  if (!cat?.modules) return [];
+  const pool = [];
+  Object.entries(cat.modules).forEach(([moduleId, mod]) => {
+    (mod.quiz || []).forEach((q, idx) => {
+      if (!q || !Array.isArray(q.options) || typeof q.answer !== 'number') return;
+      pool.push({
+        id: `${categoryId}:${moduleId}:${idx}`,
+        categoryId,
+        moduleId,
+        moduleName: mod.name || moduleId,
+        q: q.q,
+        options: q.options,
+        answer: q.answer,
+        explain: q.explain || 'Tidak ada penjelasan.',
+      });
+    });
+  });
+  return pool;
+};
+
+const formatTime = (s) => {
+  const sec = Math.max(0, Math.floor(s));
+  const m = Math.floor(sec / 60);
+  const r = sec % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+};
+
+export const QuizChallenge = ({ onClose }) => {
+  const { user, openAuth } = useAuth();
+  const { claimQuizChallenge } = useUserProgress();
+
+  const availableCategories = useMemo(() => {
+    return LEARNING_CATEGORIES.map((c) => {
+      const pool = buildQuestionPool(c.id);
+      return { ...c, poolCount: pool.length };
+    }).filter((c) => c.poolCount > 0);
+  }, []);
+
+  const [categoryId, setCategoryId] = useState(availableCategories[0]?.id || 'matematika');
+  const [difficulty, setDifficulty] = useState('easy');
+  const [phase, setPhase] = useState('setup'); // setup | playing | result
+  const [questions, setQuestions] = useState([]);
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState({}); // qid -> optionIndex
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [totalTime, setTotalTime] = useState(0);
+  const [startedAt, setStartedAt] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [claimResult, setClaimResult] = useState(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [showReviewWrongOnly, setShowReviewWrongOnly] = useState(false);
+  const [animatedScore, setAnimatedScore] = useState(0);
+  const [transitionKey, setTransitionKey] = useState(0);
+  const timerRef = useRef(null);
+  const attemptIdRef = useRef('');
+
+  const selectedCategory = availableCategories.find((c) => c.id === categoryId) || availableCategories[0];
+  const pool = useMemo(() => buildQuestionPool(categoryId), [categoryId]);
+  const diff = DIFFICULTIES[difficulty];
+  const actualCount = Math.min(diff.count, pool.length);
+
+  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
+
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    timerRef.current = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+          // auto submit
+          setTimeout(() => handleSubmit(true), 0);
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); timerRef.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, startedAt]);
+
+  const startQuiz = () => {
+    if (!user) {
+      openAuth('login', { returnTo: 'quiz-challenge' });
+      return;
+    }
+    const picked = shuffle(pool).slice(0, actualCount).map((q) => ({ ...q, options: q.options.map((o, i) => ({ o, i })) }));
+    // Keep options order stable but we stored original index; no need to shuffle options to keep answer mapping simple & real
+    const normalized = picked.map((q) => ({ ...q, options: q.options.map((x) => x.o) }));
+    const t = actualCount * diff.secondsPerQuestion;
+    attemptIdRef.current = `qz_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    setQuestions(normalized);
+    setIndex(0);
+    setAnswers({});
+    setTotalTime(t);
+    setTimeLeft(t);
+    setStartedAt(Date.now());
+    setClaimResult(null);
+    setShowConfirm(false);
+    setShowReviewWrongOnly(false);
+    setAnimatedScore(0);
+    setPhase('playing');
+    setTransitionKey((k) => k + 1);
+  };
+
+  const current = questions[index];
+  const answeredCount = Object.keys(answers).length;
+  const progressPct = questions.length ? ((index + 1) / questions.length) * 100 : 0;
+
+  const selectAnswer = (optIndex) => {
+    if (!current) return;
+    setAnswers((prev) => ({ ...prev, [current.id]: optIndex }));
+  };
+
+  const goNext = () => { if (index < questions.length - 1) { setIndex((i) => i + 1); setTransitionKey((k) => k + 1); } };
+  const goPrev = () => { if (index > 0) { setIndex((i) => i - 1); setTransitionKey((k) => k + 1); } };
+
+  const computeResult = () => {
+    let correct = 0;
+    const details = questions.map((q) => {
+      const chosen = answers[q.id];
+      const isCorrect = chosen === q.answer;
+      if (isCorrect) correct++;
+      return { ...q, chosen, isCorrect };
+    });
+    const total = questions.length;
+    const score = total ? Math.round((correct / total) * 100) : 0;
+    const spent = Math.max(0, Math.min(totalTime, totalTime - timeLeft));
+    return { correct, total, wrong: total - correct, score, spent, details };
+  };
+
+  const handleSubmit = async (auto = false) => {
+    if (phase !== 'playing') return;
+    if (!auto && answeredCount < questions.length) {
+      setShowConfirm(true);
+      return;
+    }
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    setShowConfirm(false);
+    setSubmitting(true);
+    const r = computeResult();
+    const resultData = {
+      attemptId: attemptIdRef.current,
+      categoryId,
+      categoryName: selectedCategory?.name || categoryId,
+      difficulty,
+      correctCount: r.correct,
+      totalCount: r.total,
+      score: r.score,
+      timeSpent: r.spent,
+    };
+    const claim = await claimQuizChallenge(resultData);
+    setClaimResult(claim);
+    setPhase('result');
+    setSubmitting(false);
+    // animate score
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduce) { setAnimatedScore(r.score); return; }
+    const start = performance.now();
+    const dur = 900;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      setAnimatedScore(Math.round(r.score * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const result = useMemo(() => (phase === 'result' ? computeResult() : null), [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const reviewList = useMemo(() => {
+    if (!result) return [];
+    return showReviewWrongOnly ? result.details.filter((d) => !d.isCorrect) : result.details;
+  }, [result, showReviewWrongOnly]);
+
+  const resetToSetup = () => {
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    setPhase('setup');
+    setQuestions([]);
+    setAnswers({});
+    setIndex(0);
+    setShowConfirm(false);
+    setClaimResult(null);
+  };
+
+  return (
+    <div className="quiz-challenge-page">
+      <div className="quiz-challenge-header">
+        <button className="back-btn" onClick={onClose}><Icon name="arrowLeft" size={18} /> Kembali</button>
+        <div className="quiz-challenge-title-wrap">
+          <div>
+            <h1><Icon name="sparkle" size={24} /> Quiz Challenge</h1>
+            <p>Uji kemampuanmu, kumpulkan XP & koin, dan naik level.</p>
+          </div>
+          {phase === 'playing' && (
+            <div className={`quiz-timer ${timeLeft <= 10 ? 'danger' : ''}`} aria-live="polite">
+              <Icon name="timer" size={16} /> {formatTime(timeLeft)}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {phase === 'setup' && (
+        <div className="quiz-setup">
+          <section className="quiz-setup-section">
+            <h2><Icon name="book" size={18} /> Pilih Kategori</h2>
+            <div className="quiz-category-grid">
+              {availableCategories.map((c) => (
+                <button
+                  key={c.id}
+                  className={`quiz-category-card ${categoryId === c.id ? 'active' : ''}`}
+                  style={{ '--cat-color': c.color }}
+                  onClick={() => setCategoryId(c.id)}
+                >
+                  <span className="quiz-category-icon"><Icon name={categoryIcon(c.id)} size={22} /></span>
+                  <span className="quiz-category-name">{c.name}</span>
+                  <span className="quiz-category-count">{c.poolCount} soal</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="quiz-setup-section">
+            <h2><Icon name="target" size={18} /> Pilih Tingkat Kesulitan</h2>
+            <div className="quiz-difficulty-grid">
+              {Object.entries(DIFFICULTIES).map(([key, d]) => {
+                const count = Math.min(d.count, pool.length);
+                return (
+                  <button key={key} className={`quiz-difficulty-card ${difficulty === key ? 'active' : ''}`} style={{ '--diff-color': d.color }} onClick={() => setDifficulty(key)}>
+                    <span className="quiz-diff-label">{d.label}</span>
+                    <span className="quiz-diff-meta">{count} soal • {d.secondsPerQuestion} dtk/soal</span>
+                    <span className="quiz-diff-reward">XP & koin lebih besar</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <div className="quiz-setup-footer">
+            <div className="quiz-setup-summary">
+              <span><strong>{selectedCategory?.name}</strong></span>
+              <span>{DIFFICULTIES[difficulty].label}</span>
+              <span>{actualCount} soal</span>
+              <span>Total waktu {formatTime(actualCount * DIFFICULTIES[difficulty].secondsPerQuestion)}</span>
+            </div>
+            <button className="quiz-start-btn" onClick={startQuiz} disabled={actualCount === 0}>
+              <Icon name="play" size={18} /> {user ? 'Mulai Quiz' : 'Masuk untuk Mulai'}
+            </button>
+            {!user && <p className="quiz-auth-note">Masuk dulu agar XP, koin, dan riwayat tersimpan ke akunmu.</p>}
+          </div>
+        </div>
+      )}
+
+      {phase === 'playing' && current && (
+        <div className="quiz-play">
+          <div className="quiz-progress-row">
+            <div className="quiz-progress-meta">
+              <span>Soal {index + 1} / {questions.length}</span>
+              <span>{answeredCount} terjawab</span>
+            </div>
+            <div className="quiz-progress-track"><div className="quiz-progress-fill" style={{ width: `${progressPct}%` }} /></div>
+          </div>
+
+          <div className={`quiz-question-card anim-in`} key={transitionKey}>
+            <div className="quiz-question-top">
+              <span className="quiz-question-badge">{selectedCategory?.name} • {DIFFICULTIES[difficulty].label}</span>
+              <span className="quiz-question-module">{current.moduleName}</span>
+            </div>
+            <h2 className="quiz-question-text">{current.q}</h2>
+            <div className="quiz-options">
+              {current.options.map((opt, i) => {
+                const selected = answers[current.id] === i;
+                return (
+                  <button key={i} className={`quiz-option ${selected ? 'selected' : ''}`} onClick={() => selectAnswer(i)}>
+                    <span className="quiz-option-letter">{String.fromCharCode(65 + i)}</span>
+                    <span className="quiz-option-text">{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="quiz-nav">
+            <button className="quiz-nav-btn secondary" onClick={goPrev} disabled={index === 0}><Icon name="chevronLeft" size={16} /> Sebelumnya</button>
+            <div className="quiz-nav-center">
+              {index < questions.length - 1 ? (
+                <button className="quiz-nav-btn primary" onClick={goNext}>Berikutnya <Icon name="arrowRight" size={16} /></button>
+              ) : (
+                <button className="quiz-nav-btn primary submit" onClick={() => handleSubmit(false)} disabled={submitting}>
+                  {submitting ? 'Menyimpan...' : 'Submit Quiz'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="quiz-dots" aria-label="Navigasi soal">
+            {questions.map((q, i) => (
+              <button key={q.id} className={`quiz-dot ${i === index ? 'current' : ''} ${answers[q.id] !== undefined ? 'answered' : ''}`} onClick={() => { setIndex(i); setTransitionKey((k) => k + 1); }} aria-label={`Soal ${i + 1}`}>
+                {i + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {showConfirm && (
+        <div className="quiz-confirm-overlay" role="dialog" aria-modal="true">
+          <div className="quiz-confirm-modal">
+            <h3>Submit Quiz?</h3>
+            <p>Kamu baru menjawab {answeredCount} dari {questions.length} soal. Soal yang belum dijawab akan dianggap salah.</p>
+            <div className="quiz-confirm-actions">
+              <button className="quiz-nav-btn secondary" onClick={() => setShowConfirm(false)}>Kembali</button>
+              <button className="quiz-nav-btn primary submit" onClick={() => handleSubmit(true)}>Ya, Submit</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {phase === 'result' && result && (
+        <div className="quiz-result">
+          <div className="quiz-result-hero">
+            <p className="quiz-result-kicker">QUIZ SELESAI</p>
+            <div className="quiz-score-ring" style={{ '--pct': `${animatedScore}%` }}>
+              <div className="quiz-score-ring-inner">
+                <span className="quiz-score-num">{animatedScore}</span>
+                <span className="quiz-score-label">Skor</span>
+              </div>
+            </div>
+            <h2>{result.score >= 80 ? 'Luar biasa!' : result.score >= 60 ? 'Kerja bagus!' : 'Terus berlatih!'}</h2>
+            <p className="quiz-result-sub">{selectedCategory?.name} • {DIFFICULTIES[difficulty].label}</p>
+
+            <div className="quiz-result-stats">
+              <div className="quiz-result-stat"><span className="v">{result.correct}</span><span className="l">Benar</span></div>
+              <div className="quiz-result-stat"><span className="v wrong">{result.wrong}</span><span className="l">Salah</span></div>
+              <div className="quiz-result-stat"><span className="v">{formatTime(result.spent)}</span><span className="l">Waktu</span></div>
+              <div className="quiz-result-stat reward"><span className="v">+{formatNumber(claimResult?.rewardXP ?? 0)} XP</span><span className="l">+{formatNumber(claimResult?.rewardCoins ?? 0)} koin</span></div>
+            </div>
+
+            {claimResult?.alreadyClaimed && <p className="quiz-claim-note">Reward attempt ini sudah pernah diklaim (tidak digandakan).</p>}
+            {claimResult?.error === 'auth_required' && <p className="quiz-claim-note">Masuk untuk menyimpan reward ke akun.</p>}
+            {claimResult?.ok && !claimResult?.alreadyClaimed && <p className="quiz-claim-note success">XP & koin tersimpan ke akunmu.</p>}
+          </div>
+
+          <div className="quiz-review-header">
+            <h3><Icon name="book" size={18} /> Review Jawaban</h3>
+            <label className="quiz-review-toggle">
+              <input type="checkbox" checked={showReviewWrongOnly} onChange={(e) => setShowReviewWrongOnly(e.target.checked)} />
+              <span>Hanya yang salah</span>
+            </label>
+          </div>
+
+          <div className="quiz-review-list">
+            {reviewList.map((d, i) => (
+              <div key={d.id} className={`quiz-review-item ${d.isCorrect ? 'correct' : 'wrong'}`}>
+                <div className="quiz-review-q">
+                  <span className={`quiz-review-mark ${d.isCorrect ? 'correct' : 'wrong'}`}>{d.isCorrect ? '✓' : '✕'}</span>
+                  <span className="quiz-review-num">#{result.details.indexOf(d) + 1}</span>
+                  <p>{d.q}</p>
+                </div>
+                <div className="quiz-review-a">
+                  <p><span className="label">Jawabanmu:</span> <strong className={d.isCorrect ? 'ok' : 'no'}>{d.chosen !== undefined ? d.options[d.chosen] : '(tidak dijawab)'}</strong></p>
+                  {!d.isCorrect && <p><span className="label">Jawaban benar:</span> <strong className="ok">{d.options[d.answer]}</strong></p>}
+                  <p className="quiz-review-explain"><Icon name="bulb" size={14} /> {d.explain}</p>
+                </div>
+              </div>
+            ))}
+            {reviewList.length === 0 && <p className="quiz-review-empty">Tidak ada jawaban salah. Mantap!</p>}
+          </div>
+
+          <div className="quiz-result-actions">
+            <button className="quiz-nav-btn secondary" onClick={resetToSetup}>Pilih Kategori Lain</button>
+            <button className="quiz-nav-btn primary" onClick={startQuiz}>Main Lagi</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

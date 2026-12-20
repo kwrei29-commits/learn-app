@@ -60,6 +60,19 @@ const SCHEMA_STATEMENTS = [
     PRIMARY KEY (user_id, achievement_id)
   )`,
   'CREATE INDEX IF NOT EXISTS idx_claims_user ON achievement_claims(user_id)',
+  `CREATE TABLE IF NOT EXISTS quiz_claims (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    attempt_id TEXT NOT NULL,
+    category_id TEXT NOT NULL,
+    difficulty TEXT NOT NULL,
+    correct_count INTEGER NOT NULL,
+    total_count INTEGER NOT NULL,
+    reward_xp INTEGER NOT NULL,
+    reward_coins INTEGER NOT NULL,
+    claimed_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, attempt_id)
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_quiz_claims_user ON quiz_claims(user_id)',
   `CREATE TABLE IF NOT EXISTS avatars (
     id TEXT PRIMARY KEY,
     user_id TEXT,

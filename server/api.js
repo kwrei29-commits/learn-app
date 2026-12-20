@@ -28,6 +28,7 @@ import {
   pickServerState,
   saveProgressSnapshot,
   claimAchievement,
+  claimQuizReward,
   sanitizeSnapshot,
   httpError,
 } from './state.js';
@@ -302,6 +303,15 @@ export const handleApi = async (req, res, url) => {
         avatarUrl: saved.url,
         user: state.user,
       });
+    }
+
+    // ---------- QUIZ CHALLENGE ----------
+    if (pathname === '/api/quiz/claim' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      const body = await readJsonBody(req);
+      const result = await claimQuizReward(db, user.id, body);
+      return json(res, result.status, result.body);
     }
 
     // ---------- ACHIEVEMENTS ----------

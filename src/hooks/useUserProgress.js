@@ -36,6 +36,7 @@ const getDefaultProgress = () => ({
 
   // Core stats
   xp: 0,
+  coins: 0,
   level: 1,
 
   // Learning stats
@@ -691,6 +692,70 @@ export const useUserProgress = () => {
     }
   }, []);
 
+  // Quiz Challenge: server-validated reward claim (idempotent) + local history/counters.
+  const claimQuizChallenge = useCallback(async (payload) => {
+    const currentUser = userRef.current;
+    if (!currentUser) return { ok: false, error: 'auth_required' };
+
+    const attemptId = String(payload?.attemptId || '').trim();
+    if (!attemptId) return { ok: false, error: 'invalid_attempt' };
+
+    const current = progressRef.current || getDefaultProgress();
+    const existingHistory = Array.isArray(current.quizHistory) ? current.quizHistory : [];
+    if (existingHistory.some((h) => h?.attemptId === attemptId && h?.rewardClaimed)) {
+      return { ok: false, error: 'already_claimed' };
+    }
+
+    try {
+      const result = await api.claimQuizReward(payload);
+      emitServerState(result, 'quiz-claim');
+
+      const latest = progressRef.current || getDefaultProgress();
+      const mergedXP = typeof result?.xp === 'number' ? result.xp : (latest.xp || 0);
+      const mergedLevel = typeof result?.level === 'number' ? result.level : (latest.level || 1);
+      const already = (latest.quizHistory || []).some((h) => h?.attemptId === attemptId);
+      const historyEntry = {
+        attemptId,
+        categoryId: payload.categoryId,
+        categoryName: payload.categoryName || payload.categoryId,
+        difficulty: payload.difficulty,
+        total: payload.totalCount,
+        correct: payload.correctCount,
+        score: payload.score ?? Math.round((payload.correctCount / Math.max(1, payload.totalCount)) * 100),
+        timeSpent: payload.timeSpent || 0,
+        rewardXP: result.rewardXP || 0,
+        rewardCoins: result.rewardCoins || 0,
+        rewardClaimed: !!result.claimed && !result.alreadyClaimed,
+        createdAt: Date.now(),
+      };
+      const dayModules = Array.isArray(latest.dailyModulesCompletedIds) ? latest.dailyModulesCompletedIds : [];
+      const quizKey = `quizchallenge:${payload.categoryId}:${payload.difficulty}:${attemptId}`;
+      const updated = {
+        ...latest,
+        xp: mergedXP,
+        level: mergedLevel,
+        coins: (latest.coins || 0) + ((result.claimed && !result.alreadyClaimed) ? (result.rewardCoins || 0) : 0),
+        totalQuestions: (latest.totalQuestions || 0) + (already ? 0 : (payload.totalCount || 0)),
+        correctAnswers: (latest.correctAnswers || 0) + (already ? 0 : (payload.correctCount || 0)),
+        wrongAnswers: (latest.wrongAnswers || 0) + (already ? 0 : Math.max(0, (payload.totalCount || 0) - (payload.correctCount || 0))),
+        quizHistory: already ? (latest.quizHistory || []) : [historyEntry, ...existingHistory].slice(0, 50),
+        dailyQuizzesCompleted: (latest.dailyQuizzesCompleted || 0) + (already ? 0 : 1),
+        dailyModulesCompletedIds: dayModules.includes(quizKey) ? dayModules : [...dayModules, quizKey],
+        recentActivity: [
+          { type: 'quiz_challenge', categoryId: payload.categoryId, difficulty: payload.difficulty, score: historyEntry.score, correct: payload.correctCount, total: payload.totalCount, xp: result.rewardXP || 0, coins: result.rewardCoins || 0, timestamp: Date.now() },
+          ...(latest.recentActivity || []).slice(0, 49),
+        ],
+        lastActive: Date.now(),
+      };
+      updated.level = getLevelFromXP(updated.xp || 0);
+      saveProgress(updated);
+      return { ok: true, ...result, historyEntry };
+    } catch (error) {
+      if (error?.status === 401) return { ok: false, error: 'auth_required' };
+      return { ok: false, error: 'network', message: error?.message || 'Gagal menghubungi server.' };
+    }
+  }, [saveProgress]);
+
   // Upload and save a new account avatar. The server validates the file and
   // stores its URL on the logged-in user row; the returned URL is broadcast to
   // every hook instance (navbar, dashboard, profile) without a page refresh.
@@ -766,6 +831,7 @@ export const useUserProgress = () => {
     checkDailyLogin,
     completeDailyChallenge,
     claimAchievement,
+    claimQuizChallenge,
     uploadAvatar,
     updateProfile,
     updateSettings,

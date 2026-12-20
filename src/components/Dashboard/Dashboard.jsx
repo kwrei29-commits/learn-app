@@ -442,6 +442,17 @@ export const Dashboard = ({ onNavigate }) => {
             onClick={() => onNavigate('daily-challenges')}
           />
           <QuickActionCard
+            icon="sparkle"
+            tone="violet"
+            title="Quiz Challenge"
+            desc="Pilih kategori & tingkat kesulitan, raih XP dan koin"
+            stats={[
+              { value: (progressToUse.quizHistory || []).length, label: 'Riwayat' },
+              { value: formatNumber(progressToUse.coins || 0), label: 'Koin' }
+            ]}
+            onClick={() => onNavigate('quiz-challenge')}
+          />
+          <QuickActionCard
             icon="trophy"
             tone="amber"
             title="Pencapaian"
@@ -567,6 +578,8 @@ const activityLabel = (a) => {
       return `Menjawab soal ${ACTIVITY_LABELS[a.module] || a.module} — ${a.correct ? 'benar' : 'salah'}`;
     case 'game_complete':
       return `Menyelesaikan level ${a.level} ${ACTIVITY_LABELS[a.module] || a.module}`;
+    case 'quiz_challenge':
+      return `Quiz Challenge ${a.categoryId ? a.categoryId.replace(/-/g, ' ') : ''} (${a.difficulty || ''}) - ${a.score ?? 0}%`;
     case 'xp':
       return 'Mendapat bonus XP';
     default:
@@ -579,6 +592,7 @@ const activityIcon = (type) => {
     case 'lesson': return 'book';
     case 'answer': return 'clipboard';
     case 'game_complete': return 'gamepad';
+    case 'quiz_challenge': return 'sparkle';
     case 'xp': return 'bolt';
     default: return 'sparkle';
   }

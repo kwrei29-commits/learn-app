@@ -293,6 +293,9 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                 <button type="button" className={`dropdown-item ${activeView === 'daily-challenges' ? 'active' : ''}`} role="menuitem" onClick={() => go('daily-challenges')}>
                   <Icon name="calendar" size={18} className="dropdown-item-icon" /><span>Tantangan Harian</span>
                 </button>
+                <button type="button" className={`dropdown-item ${activeView === 'quiz-challenge' ? 'active' : ''}`} role="menuitem" onClick={() => go('quiz-challenge')}>
+                  <Icon name="sparkle" size={18} className="dropdown-item-icon" /><span>Quiz Challenge</span>
+                </button>
                 <button type="button" className={`dropdown-item ${activeView === 'achievements' ? 'active' : ''}`} role="menuitem" onClick={() => go('achievements')}>
                   <Icon name="trophy" size={18} className="dropdown-item-icon" />
                   <span className="dropdown-item-label">Pencapaian</span>
@@ -406,6 +409,10 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                   <button type="button" className={`mobile-menu-action ${activeView === 'daily-challenges' ? 'active' : ''}`} onClick={() => go('daily-challenges')}>
                     <Icon name="calendar" size={19} className="mobile-action-icon" />
                     <span>Tantangan Harian</span>
+                  </button>
+                  <button type="button" className={`mobile-menu-action ${activeView === 'quiz-challenge' ? 'active' : ''}`} onClick={() => go('quiz-challenge')}>
+                    <Icon name="sparkle" size={19} className="mobile-action-icon" />
+                    <span>Quiz Challenge</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'achievements' ? 'active' : ''}`} onClick={() => go('achievements')} data-testid="mobile-nav-achievements">
                     <Icon name="trophy" size={19} className="mobile-action-icon" />

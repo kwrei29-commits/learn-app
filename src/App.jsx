@@ -18,6 +18,7 @@ const StatisticsPage = loadNamed(() => import('./components/Statistics/Statistic
 const AuthPage = loadNamed(() => import('./components/Auth/AuthPage'), 'AuthPage');
 const Leaderboard = loadNamed(() => import('./components/Multiplication/Leaderboard'), 'Leaderboard');
 const BadgeCollection = loadNamed(() => import('./components/Badges/BadgeCollection'), 'BadgeCollection');
+const QuizChallenge = loadNamed(() => import('./components/Quiz/QuizChallenge'), 'QuizChallenge');
 
 const RouteFallback = () => (
   <div className="auth-gate-loading" role="status" aria-live="polite">
@@ -146,6 +147,9 @@ function App() {
     // Standalone pages
     if (activeView === 'daily-challenges') {
       return <DailyChallenges onClose={() => setActiveView('dashboard')} />;
+    }
+    if (activeView === 'quiz-challenge') {
+      return <QuizChallenge onClose={() => setActiveView('dashboard')} />;
     }
     if (activeView === 'leaderboard') {
       return (
