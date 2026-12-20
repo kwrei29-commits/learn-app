@@ -16,6 +16,8 @@ const AchievementsGallery = loadNamed(() => import('./components/Dashboard/Achie
 const Profile = loadNamed(() => import('./components/Profile/Profile'), 'Profile');
 const StatisticsPage = loadNamed(() => import('./components/Statistics/StatisticsPage'), 'StatisticsPage');
 const AuthPage = loadNamed(() => import('./components/Auth/AuthPage'), 'AuthPage');
+const Leaderboard = loadNamed(() => import('./components/Multiplication/Leaderboard'), 'Leaderboard');
+const BadgeCollection = loadNamed(() => import('./components/Badges/BadgeCollection'), 'BadgeCollection');
 
 const RouteFallback = () => (
   <div className="auth-gate-loading" role="status" aria-live="polite">
@@ -144,6 +146,21 @@ function App() {
     // Standalone pages
     if (activeView === 'daily-challenges') {
       return <DailyChallenges onClose={() => setActiveView('dashboard')} />;
+    }
+    if (activeView === 'leaderboard') {
+      return (
+        <div className="leaderboard-page-wrap">
+          <div className="leaderboard-page-header">
+            <button className="back-btn" onClick={() => setActiveView('dashboard')}>
+              <span aria-hidden="true">←</span> Kembali
+            </button>
+          </div>
+          <Leaderboard />
+        </div>
+      );
+    }
+    if (activeView === 'badges') {
+      return <BadgeCollection onClose={() => setActiveView('dashboard')} />;
     }
     if (activeView === 'achievements') {
       if (!user) {

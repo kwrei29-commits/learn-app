@@ -298,6 +298,14 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                   <span className="dropdown-item-label">Pencapaian</span>
                   {!user && <span className="dropdown-item-hint">Butuh masuk</span>}
                 </button>
+                <button type="button" className={`dropdown-item ${activeView === 'leaderboard' ? 'active' : ''}`} role="menuitem" onClick={() => go('leaderboard')}>
+                  <Icon name="trophy" size={18} className="dropdown-item-icon" />
+                  <span className="dropdown-item-label">Leaderboard</span>
+                </button>
+                <button type="button" className={`dropdown-item ${activeView === 'badges' ? 'active' : ''}`} role="menuitem" onClick={() => go('badges')}>
+                  <Icon name="award" size={18} className="dropdown-item-icon" />
+                  <span className="dropdown-item-label">Koleksi Badge</span>
+                </button>
 
                 <div className="dropdown-divider" />
                 <button type="button" className="dropdown-item" role="menuitem" onClick={() => { setShowUserMenu(false); onToggleTheme(); }}>
@@ -391,6 +399,10 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                     <Icon name="user" size={19} className="mobile-action-icon" />
                     <span>Profil Saya</span>
                   </button>
+                  <button type="button" className={`mobile-menu-action ${activeView === 'statistics' ? 'active' : ''}`} onClick={() => go('statistics')}>
+                    <Icon name="chart" size={19} className="mobile-action-icon" />
+                    <span>Statistik Belajar</span>
+                  </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'daily-challenges' ? 'active' : ''}`} onClick={() => go('daily-challenges')}>
                     <Icon name="calendar" size={19} className="mobile-action-icon" />
                     <span>Tantangan Harian</span>
@@ -399,6 +411,14 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                     <Icon name="trophy" size={19} className="mobile-action-icon" />
                     <span>Pencapaian</span>
                     {!user && <span className="mobile-action-hint">Butuh masuk</span>}
+                  </button>
+                  <button type="button" className={`mobile-menu-action ${activeView === 'leaderboard' ? 'active' : ''}`} onClick={() => go('leaderboard')}>
+                    <Icon name="trophy" size={19} className="mobile-action-icon" />
+                    <span>Leaderboard</span>
+                  </button>
+                  <button type="button" className={`mobile-menu-action ${activeView === 'badges' ? 'active' : ''}`} onClick={() => go('badges')}>
+                    <Icon name="award" size={19} className="mobile-action-icon" />
+                    <span>Koleksi Badge</span>
                   </button>
                 </div>
               </div>
