@@ -2,9 +2,10 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card } from '../UI/Card';
 import { Button } from '../UI/Button';
 import { Icon, achievementIcon } from '../UI/Icon';
+import { AchievementUnlockOverlay } from './AchievementUnlockOverlay';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
-import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement } from '../../data/gamification';
+import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement, getXPForLevel } from '../../data/gamification';
 import './AchievementsGallery.css';
 
 const STATUS_META = {
@@ -49,6 +50,7 @@ export const AchievementsGallery = ({ onClose }) => {
   const [selectedId, setSelectedId] = useState(null);
   const [claimingId, setClaimingId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [unlock, setUnlock] = useState(null);
 
   const achievements = useMemo(() => buildAchievements(progress), [progress]);
 
@@ -127,6 +129,8 @@ export const AchievementsGallery = ({ onClose }) => {
 
     setClaimingId(achievement.id);
     try {
+      const beforeXP = Number(progress?.xp) || 0;
+      const beforeLevel = Number(progress?.level) || 1;
       const result = await claimAchievement(achievement.id);
 
       if (result?.ok) {
@@ -137,13 +141,22 @@ export const AchievementsGallery = ({ onClose }) => {
             message: 'Reward ini sudah pernah diklaim di akunmu. Tidak ada XP tambahan.',
           });
         } else {
-          const levelText = result.levelAfter > result.levelBefore
-            ? ` Naik ke Level ${result.levelAfter}!`
-            : '';
-          setToast({
-            type: 'success',
-            title: `${achievement.name} diklaim!`,
-            message: `+${formatNumber(result.rewardXP)} XP masuk ke akunmu.${levelText}`,
+          const rewardXP = Number(result.rewardXP ?? achievement.xpReward ?? 0);
+          const levelAfter = Number(result.levelAfter ?? beforeLevel);
+          const levelBefore = Number(result.levelBefore ?? beforeLevel);
+          const xpAfter = Number(result.xpAfter ?? (beforeXP + rewardXP));
+          const nextLevelXP = getXPForLevel(levelAfter + 1);
+          const currentLevelXP = getXPForLevel(levelAfter);
+          const xpForNext = Math.max(1, (nextLevelXP || (currentLevelXP + 100)) - currentLevelXP);
+          const xpInLevel = Math.max(0, xpAfter - currentLevelXP);
+          setUnlock({
+            achievement,
+            rewardXP,
+            levelBefore,
+            levelAfter,
+            xpBefore: Math.max(0, beforeXP - currentLevelXP),
+            xpAfter: xpInLevel,
+            xpForNext,
           });
         }
         return;
@@ -413,6 +426,19 @@ export const AchievementsGallery = ({ onClose }) => {
       )}
 
       {/* Claim feedback toast */}
+      {unlock && (
+        <AchievementUnlockOverlay
+          achievement={unlock.achievement}
+          rewardXP={unlock.rewardXP}
+          levelBefore={unlock.levelBefore}
+          levelAfter={unlock.levelAfter}
+          xpBefore={unlock.xpBefore}
+          xpAfter={unlock.xpAfter}
+          xpForNext={unlock.xpForNext}
+          onClose={() => setUnlock(null)}
+        />
+      )}
+
       {toast && (
         <div className={`claim-toast ${toast.type}`} role="status" aria-live="polite">
           <div className="claim-toast-body">

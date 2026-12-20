@@ -270,6 +270,18 @@ const ICONS = {
       <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
     </>
   ),
+  volume: (
+    <>
+      <path d="M4 9.5v5h3l4 4v-13l-4 4H4Z" />
+      <path d="M15 9.5a3.5 3.5 0 0 1 0 5M17.8 7a7 7 0 0 1 0 10" />
+    </>
+  ),
+  volumeX: (
+    <>
+      <path d="M4 9.5v5h3l4 4v-13l-4 4H4Z" />
+      <path d="m16 9 5 5M21 9l-5 5" />
+    </>
+  ),
   target: (
     <>
       <circle cx="12" cy="12" r="8.5" />
