@@ -7,6 +7,7 @@ import {
   getDueCount,
   getCardStats,
   getNextReviewLabel,
+  isDue,
   exportCards,
   importCards,
   filterCardsByState,

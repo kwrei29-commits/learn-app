@@ -1,6 +1,7 @@
 // ============ SRS REVIEW COMPONENT ============
 import { useState, useEffect, useCallback } from 'react';
 import { useSRS } from '../../hooks/useSRS';
+import { QUALITY_LABELS } from '../../data/srs';
 import { Card } from '../UI/Card';
 import { Button } from '../UI/Button';
 import { Icon } from '../UI/Icon';
@@ -35,40 +36,18 @@ export function SRSReview({ namespace = 'default', onComplete }) {
   const [sessionStarted, setSessionStarted] = useState(false);
   const [keyboardEnabled, setKeyboardEnabled] = useState(true);
 
-  // Try to resume session on mount
-  useEffect(() => {
-    const resumed = resumeSession();
-    if (resumed && resumed.queue?.length > 0) {
-      setSessionStarted(true);
-    }
-  }, [resumeSession]);
+  const handleSessionComplete = useCallback(() => {
+    const finalStats = endSession();
+    setSessionStarted(false);
+    setKeyboardEnabled(false);
+    if (onComplete) onComplete(finalStats);
+  }, [endSession, onComplete]);
 
-  // Handle keyboard shortcuts
-  useEffect(() => {
-    if (!keyboardEnabled || !sessionStarted || !currentCard || showResult) return;
-
-    const handleKeyDown = (e) => {
-      // Number keys 1-4 for quality ratings
-      if (e.key >= '1' && e.key <= '4') {
-        const idx = parseInt(e.key) - 1;
-        if (QUALITY_BUTTONS[idx]) {
-          handleReview(QUALITY_BUTTONS[idx].quality);
-        }
-      }
-      // Space/Enter to show answer
-      if ((e.key === ' ' || e.key === 'Enter') && !showAnswer) {
-        e.preventDefault();
-        setShowAnswer(true);
-      }
-      // 's' to skip
-      if (e.key === 's' || e.key === 'S') {
-        handleSkip();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [keyboardEnabled, sessionStarted, currentCard, showAnswer, showResult, resumeSession]);
+  const handleSkip = useCallback(() => {
+    skipCard();
+    setShowAnswer(false);
+    setShowResult(false);
+  }, [skipCard]);
 
   const handleReview = useCallback((quality) => {
     if (!currentCard) return;
@@ -94,20 +73,39 @@ export function SRSReview({ namespace = 'default', onComplete }) {
         }
       }, 1500);
     }
-  }, [currentCard, reviewCard, QUALITY_LABELS]);
+  }, [currentCard, reviewCard, handleSessionComplete]);
 
-  const handleSkip = useCallback(() => {
-    skipCard();
-    setShowAnswer(false);
-    setShowResult(false);
-  }, [skipCard]);
+  // Try to resume session on mount
+  useEffect(() => {
+    const resumed = resumeSession();
+    if (resumed && resumed.queue?.length > 0) {
+      setSessionStarted(true);
+    }
+  }, [resumeSession]);
 
-  const handleSessionComplete = useCallback(() => {
-    const finalStats = endSession();
-    setSessionStarted(false);
-    setKeyboardEnabled(false);
-    if (onComplete) onComplete(finalStats);
-  }, [endSession, onComplete]);
+  // Handle keyboard shortcuts
+  useEffect(() => {
+    if (!keyboardEnabled || !sessionStarted || !currentCard || showResult) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key >= '1' && e.key <= '4') {
+        const idx = parseInt(e.key) - 1;
+        if (QUALITY_BUTTONS[idx]) {
+          handleReview(QUALITY_BUTTONS[idx].quality);
+        }
+      }
+      if ((e.key === ' ' || e.key === 'Enter') && !showAnswer) {
+        e.preventDefault();
+        setShowAnswer(true);
+      }
+      if (e.key === 's' || e.key === 'S') {
+        handleSkip();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [keyboardEnabled, sessionStarted, currentCard, showAnswer, showResult, handleReview, handleSkip]);
 
   const handleStartSession = useCallback(() => {
     const { queue } = startReviewSession({ limit: 20 });

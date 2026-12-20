@@ -27,7 +27,7 @@ const RouteFallback = () => (
 
 const PENDING_VIEW_KEY = 'learnhub-pending-view';
 const AUTH_VIEWS = new Set(['login', 'register']);
-const PROTECTED_VIEWS = new Set(['achievements', 'srs', 'statistics']);
+const PROTECTED_VIEWS = new Set(['achievements']);
 
 const readPendingView = () => {
   try {
