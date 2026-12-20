@@ -10,6 +10,7 @@ export const Leaderboard = () => {
   const [error] = useState(null);
   const [username, setUsername] = useState(() => localStorage.getItem('learnhub-username') || '');
   const [filterMode, setFilterMode] = useState('all');
+  const [period, setPeriod] = useState('weekly');
   const [showNameModal, setShowNameModal] = useState(() => !localStorage.getItem('learnhub-username'));
 
   useEffect(() => {
@@ -22,6 +23,10 @@ export const Leaderboard = () => {
   }, []);
 
   const filteredScores = scores.filter(s => {
+    if (period === 'weekly') {
+      const t = Number(s.timestamp) || 0;
+      if (t < Date.now() - 7 * 24 * 60 * 60 * 1000) return false;
+    }
     if (filterMode === 'all') return true;
     if (filterMode === 'practice') return s.mode === 'practice';
     if (filterMode.startsWith('game-')) {
@@ -30,6 +35,9 @@ export const Leaderboard = () => {
     }
     return true;
   });
+
+  const myName = (username || '').trim().toLowerCase();
+  const myRank = myName ? filteredScores.findIndex((s) => (s.username || '').trim().toLowerCase() === myName) + 1 : 0;
 
   const handleSaveName = () => {
     if (username.trim()) {
@@ -57,8 +65,12 @@ export const Leaderboard = () => {
   return (
     <div className="leaderboard">
       <div className="leaderboard-header">
-        <h2><Icon name="trophy" size={22} /> Leaderboard Global</h2>
+        <h2><Icon name="trophy" size={22} /> Leaderboard</h2>
         <div className="header-actions">
+          <div className="leaderboard-tabs" role="tablist" aria-label="Periode leaderboard">
+            <button className={`lb-tab ${period === 'weekly' ? 'active' : ''}`} onClick={() => setPeriod('weekly')}>Mingguan</button>
+            <button className={`lb-tab ${period === 'all' ? 'active' : ''}`} onClick={() => setPeriod('all')}>Sepanjang Waktu</button>
+          </div>
           <select value={filterMode} onChange={(e) => setFilterMode(e.target.value)} className="filter-select" aria-label="Filter mode leaderboard">
             <option value="all">Semua Mode</option>
             <option value="practice">Latihan Soal</option>
@@ -74,6 +86,11 @@ export const Leaderboard = () => {
           </Button>
         </div>
       </div>
+      {myName && (
+        <div className="my-rank-banner" aria-live="polite">
+          {myRank > 0 ? <>Peringkat kamu: <strong>#{myRank}</strong> ({period === 'weekly' ? 'mingguan' : 'all-time'})</> : <>Kamu belum masuk ranking periode ini.</>}
+        </div>
+      )}
 
       {loading && <div className="loading">Memuat leaderboard...</div>}
 
@@ -97,7 +114,7 @@ export const Leaderboard = () => {
                 <tr><td colSpan="6" className="empty">Belum ada skor. Main dulu!</td></tr>
               ) : (
                 filteredScores.map((score, index) => (
-                  <tr key={score.id} className={index < 3 ? 'top-3' : ''}>
+                  <tr key={score.id} className={`${index < 3 ? 'top-3' : ''} ${myName && (score.username || '').trim().toLowerCase() === myName ? 'is-me' : ''}`}>
                     <td className={`rank ${index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : ''}`}>
                       {index === 0 && <Icon name="trophy" size={18} />}
                       {index === 1 && <Icon name="medal" size={18} />}

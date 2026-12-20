@@ -146,6 +146,28 @@ export const StatisticsPage = ({ onNavigate }) => {
         </div>
       </section>
 
+      <section className="statistics-stats-section" aria-label="Aktivitas 7 hari">
+        <div className="statistics-stats-header">
+          <h2><Icon name="calendar" size={20} /> Aktivitas 7 Hari</h2>
+          <p className="statistics-stats-subtitle">Hari belajar dalam 7 hari terakhir</p>
+        </div>
+        <div className="week-calendar">
+          {Array.from({ length: 7 }, (_, i) => {
+            const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (6 - i));
+            const key = d.toDateString();
+            const active = (progress.recentActivity || []).some((a) => a?.timestamp && new Date(a.timestamp).toDateString() === key) || (progress.lastDailyDate && new Date(progress.lastDailyDate).toDateString() === key);
+            const isToday = i === 6;
+            return (
+              <div key={key} className={`week-day ${active ? 'active' : ''} ${isToday ? 'today' : ''}`}>
+                <span className="week-day-label">{d.toLocaleDateString('id-ID', { weekday: 'short' })}</span>
+                <span className="week-day-num">{d.getDate()}</span>
+                <span className="week-day-dot" aria-hidden="true">{active ? '●' : '○'}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="statistics-stats-section" aria-label="Riwayat belajar">
         <div className="statistics-stats-header">
           <h2><Icon name="clock" size={20} /> Riwayat Belajar</h2>

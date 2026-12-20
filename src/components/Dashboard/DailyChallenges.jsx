@@ -51,8 +51,17 @@ export const DailyChallenges = ({ onClose }) => {
       const completed = progress.dailyChallengesCompleted?.includes(challenge.id) || false;
 
       switch (challenge.type) {
+        case 'modules':
+          current = Array.isArray(progress.dailyModulesCompletedIds) ? progress.dailyModulesCompletedIds.length : 0;
+          break;
+        case 'daily_xp':
+          current = progress.dailyXPEarned || 0;
+          break;
+        case 'quiz':
+          current = progress.dailyQuizzesCompleted || 0;
+          break;
         case 'practice':
-          current = progress.modules.multiplication?.practice?.completed || 0;
+          current = progress.modules?.multiplication?.practice?.completed || 0;
           break;
         case 'accuracy':
           if (progress.totalQuestions >= 20) {
@@ -63,13 +72,13 @@ export const DailyChallenges = ({ onClose }) => {
           current = progress.currentStreak;
           break;
         case 'game':
-          current = progress.modules.multiplication?.game?.levelsCompleted?.length || 0;
+          current = progress.modules?.multiplication?.game?.levelsCompleted?.length || 0;
           break;
         case 'vocab':
-          current = progress.modules.vocabulary?.wordsLearned || 0;
+          current = progress.modules?.vocabulary?.wordsLearned || 0;
           break;
         case 'table':
-          current = progress.modules.multiplication?.table?.quizzesCompleted || 0;
+          current = progress.modules?.multiplication?.table?.quizzesCompleted || 0;
           break;
       }
 

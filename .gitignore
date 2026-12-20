@@ -26,7 +26,7 @@ dev-dist
 
 .vercel
 
-# LearnHub local database
-data/
+# LearnHub local database (root only; do not ignore src/data)
+/data/
 
 .env*

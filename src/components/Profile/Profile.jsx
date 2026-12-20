@@ -297,6 +297,7 @@ export const Profile = ({ onNavigate }) => {
             <span className="profile-chip"><Icon name="trophy" size={14} /> Level {progress.level || 1}</span>
             <span className="profile-chip"><Icon name="star" size={14} /> {formatNumber(progress.xp || 0)} XP</span>
             <span className="profile-chip"><Icon name="medal" size={14} /> {claimedCount} Pencapaian</span>
+            <span className="profile-chip profile-title-chip"><Icon name="sparkle" size={14} /> {progress.level >= 50 ? 'Master Belajar' : progress.level >= 25 ? 'Ahli' : progress.level >= 10 ? 'Bintang Muda' : progress.level >= 5 ? 'Pemula Berpotensi' : 'Penjelajah Baru'}</span>
           </div>
         </div>
 

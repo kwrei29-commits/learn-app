@@ -52,6 +52,8 @@ const getDefaultProgress = () => ({
   dailyGoal: 50, // XP per day
   dailyXPEarned: 0,
   dailyChallengesCompleted: [],
+  dailyQuizzesCompleted: 0,
+  dailyModulesCompletedIds: [],
 
   // Achievement claim system (server-authoritative when logged in)
   claimedAchievements: [], // [{ id, rewardXP, claimedAt }]
@@ -565,6 +567,10 @@ export const useUserProgress = () => {
     updatedProgress.xp = newXP;
     updatedProgress.level = newLevel;
     updatedProgress.dailyXPEarned = (current.dailyXPEarned || 0) + xp;
+    const dayModules = Array.isArray(current.dailyModulesCompletedIds) ? current.dailyModulesCompletedIds : [];
+    const moduleKey = `${categoryId}:${moduleId}`;
+    updatedProgress.dailyQuizzesCompleted = (current.dailyQuizzesCompleted || 0) + 1;
+    updatedProgress.dailyModulesCompletedIds = dayModules.includes(moduleKey) ? dayModules : [...dayModules, moduleKey];
     updatedProgress.lastActive = Date.now();
     updatedProgress.flags = markTimeFlags(current.flags);
     updatedProgress.recentActivity = [
@@ -606,7 +612,9 @@ export const useUserProgress = () => {
         dailyStreak: newStreak,
         lastDailyDate: Date.now(),
         dailyXPEarned: 0,
-        dailyChallengesCompleted: []
+        dailyChallengesCompleted: [],
+        dailyQuizzesCompleted: 0,
+        dailyModulesCompletedIds: []
       };
 
       const { updated: withXp, leveled } = grantXP(updated, loginXP, 'daily_login');

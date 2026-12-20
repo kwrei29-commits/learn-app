@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useUserProgress, formatTime, formatNumber } from '../../hooks/useUserProgress';
 import { LEARNING_CATEGORIES, getCategoryById } from '../../data/learningCategories';
-import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement } from '../../data/gamification';
+import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, DAILY_CHALLENGES, evaluateAchievement } from '../../data/gamification';
 import { useAuth } from '../../context/AuthContext';
 import { Avatar } from '../UI/Avatar';
 import { Button } from '../UI/Button';
@@ -221,6 +221,14 @@ export const Dashboard = ({ onNavigate }) => {
       ).slice(0, 8)
     : [];
 
+  const notifications = [
+    achievementSummary.ready.length > 0 && { id:'ach-ready', icon:'trophy', text:`${achievementSummary.ready.length} achievement siap diklaim`, action:'achievements' },
+    (progressToUse.dailyXPEarned || 0) >= (progressToUse.dailyGoal || 50) && { id:'goal', icon:'target', text:`Target harian ${progressToUse.dailyGoal || 50} XP tercapai`, action:null },
+    (progressToUse.dailyChallengesCompleted || []).length > 0 && { id:'quests', icon:'calendar', text:`${(progressToUse.dailyChallengesCompleted || []).length}/${DAILY_CHALLENGES.length} misi harian selesai`, action:'daily-challenges' },
+    [3,7,14,30,100].includes(progressToUse.dailyStreak || 0) && { id:'streak-milestone', icon:'flame', text:`Milestone streak ${progressToUse.dailyStreak} hari!`, action:null },
+  ].filter(Boolean);
+  if (notifications.length === 0) notifications.push({ id:'empty', icon:'bell', text:'Belum ada notifikasi baru. Belajar dulu yuk!', action:null });
+
   return (
     <div className="dashboard">
       {/* Profile Header */}
@@ -325,6 +333,22 @@ export const Dashboard = ({ onNavigate }) => {
         <button className="streak-banner-btn" onClick={() => onNavigate(resumeTarget ? `lesson-${resumeTarget.categoryId}-${resumeTarget.moduleId}` : 'matematika')}>
           {activeToday ? 'Lanjutkan' : 'Mulai sekarang'}
         </button>
+      </section>
+
+      <section className="notifications-section" aria-label="Notifikasi">
+        <div className="section-header">
+          <h2><Icon name="sparkle" size={20} /> Notifikasi</h2>
+          <p className="section-subtitle">Update penting dari progres belajarmu</p>
+        </div>
+        <div className="notifications-list">
+          {notifications.map((n) => (
+            <button key={n.id} className={`notification-item ${n.action ? 'clickable' : ''}`} onClick={() => n.action && onNavigate(n.action)} disabled={!n.action}>
+              <span className="notification-icon" aria-hidden="true"><Icon name={n.icon === 'bell' ? 'sparkle' : n.icon} size={16} /></span>
+              <span className="notification-text">{n.text}</span>
+              {n.action && <span className="notification-action">Lihat</span>}
+            </button>
+          ))}
+        </div>
       </section>
 
       {/* Category Section */}
