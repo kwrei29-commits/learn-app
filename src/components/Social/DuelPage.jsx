@@ -5,6 +5,24 @@ import { Icon } from '../UI/Icon';
 import { useUserProgress } from '../../hooks/useUserProgress';
 import './Social.css';
 
+// Ekstrak pesan error secara aman dari berbagai bentuk respons error (ApiError,
+// Error, atau object mentah dari API). Selalu mengembalikan string.
+const getErrorMessage = (err) => {
+  if (!err) return 'Terjadi kesalahan.';
+  if (typeof err.message === 'string' && err.message) return err.message;
+  if (typeof err === 'object') {
+    if (typeof err.message === 'string' && err.message) return err.message;
+    if (typeof err.error === 'string' && err.error) return err.error;
+    if (typeof err.detail === 'string' && err.detail) return err.detail;
+    return JSON.stringify(err);
+  }
+  return String(err);
+};
+
+const setErrorNotice = (setNotice, err, fallback) => {
+  setNotice({ type: 'error', text: getErrorMessage(err) || fallback || 'Terjadi kesalahan.' });
+};
+
 const DIFFS = [
   { value: 'easy', label: 'Easy' },
   { value: 'medium', label: 'Medium' },
@@ -54,7 +72,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
         setActiveDuelId(null);
       }
     } catch (e) {
-      setNotice({ type: 'error', text: e.message || 'Gagal memuat data duel.' });
+      setErrorNotice(setNotice, e, 'Gagal memuat data duel.');
     } finally {
       setLoading(false);
     }
@@ -81,7 +99,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
         if (lastStatusRef.current === 'pending' && state?.duel?.status === 'active') setShowVS(true);
         lastStatusRef.current = state?.duel?.status || null;
       } catch (e) {
-        if (!stopped) setNotice({ type: 'error', text: e.message || 'Gagal memuat duel.' });
+        if (!stopped) setErrorNotice(setNotice, e, 'Gagal memuat duel.');
       }
     };
     load();
@@ -109,17 +127,17 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       setActiveDuelId(res.duelId);
       await loadLobby();
     } catch (e) {
-      setNotice({ type: 'error', text: e.message || 'Gagal membuat undangan duel.' });
+      setErrorNotice(setNotice, e, 'Gagal membuat undangan duel.');
     } finally { setCreating(false); }
   };
 
   const acceptInvite = async (id) => {
     try { await api.acceptDuel(id); setActiveDuelId(id); setNotice({ type: 'success', text: 'Duel dimulai!' }); }
-    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menerima duel.' }); }
+    catch (e) { setErrorNotice(setNotice, e, 'Gagal menerima duel.'); }
   };
   const rejectInvite = async (id) => {
     try { await api.rejectDuel(id); setNotice({ type: 'info', text: 'Undangan ditolak.' }); await loadLobby(); }
-    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menolak duel.' }); }
+    catch (e) { setErrorNotice(setNotice, e, 'Gagal menolak duel.'); }
   };
 
   const duel = duelState?.duel;
@@ -151,7 +169,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       const res = await api.answerDuel(duel.id, { questionIndex: currentIndex, selectedIndex });
       if (res.state) setDuelState(res.state);
     } catch (e) {
-      setNotice({ type: 'error', text: e.message || 'Gagal mengirim jawaban.' });
+      setErrorNotice(setNotice, e, 'Gagal mengirim jawaban.');
     } finally { setAnswering(false); }
   };
 

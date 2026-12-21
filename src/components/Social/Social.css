@@ -89,6 +89,117 @@
 .duel-stat .v { display:block; font-size:1.2rem; font-weight:800; color:var(--text-primary); }
 .duel-stat .l { display:block; font-size:0.72rem; color:var(--text-tertiary); margin-top:4px; font-weight:700; }
 
+/* ============ SOCIAL BUTTON STYLES (LearnHub theme) ============ */
+.social-header .back-btn,
+.duel-header .back-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:46px;
+  padding:0 18px;
+  border-radius:var(--radius-full);
+  border:1px solid var(--border-medium);
+  background:var(--bg-card);
+  color:var(--text-primary);
+  font:inherit;
+  font-size:0.86rem;
+  font-weight:800;
+  cursor:pointer;
+  transition: all var(--transition-fast);
+}
+.social-header .back-btn:hover,
+.duel-header .back-btn:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-card-hover);
+}
+.social-header .back-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.social-header .back-btn svg,
+.social-header .back-btn [class^="icon"],
+.social-header .back-btn [class*=" Icon"],
+.social-header .back-btn i,
+.social-header .back-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  color: currentColor;
+}
+
+/* quiz-start-btn used for "Buka Duel" */
+.social-header .quiz-start-btn {
+  min-height:46px;
+  padding:10px 22px;
+  border-radius:var(--radius-full);
+  border:1px solid var(--color-primary);
+  background:var(--color-primary);
+  color:#fff;
+  font:inherit;
+  font-size:0.86rem;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  box-shadow:0 10px 24px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  transition: all var(--transition-fast);
+}
+.social-header .quiz-start-btn:hover:not(:disabled) {
+  background:var(--color-primary-hover);
+  border-color:var(--color-primary-hover);
+}
+.social-header .quiz-start-btn:disabled {
+  opacity:0.6;
+  cursor:not-allowed;
+}
+
+/* quiz-nav-btn primary/secondary for social actions */
+.social-actions .quiz-nav-btn {
+  min-height:40px;
+  padding:8px 16px;
+  border-radius:var(--radius-full);
+  border:1px solid var(--border-medium);
+  background:var(--bg-card);
+  color:var(--text-primary);
+  font:inherit;
+  font-size:0.82rem;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition: all var(--transition-fast);
+}
+.social-actions .quiz-nav-btn.primary {
+  background:var(--color-primary);
+  color:#fff;
+  border-color:var(--color-primary);
+}
+.social-actions .quiz-nav-btn.primary:hover:not(:disabled) {
+  background:var(--color-primary-hover);
+  border-color:var(--color-primary-hover);
+}
+.social-actions .quiz-nav-btn.secondary {
+  background:var(--bg-secondary);
+  border-color:var(--border-light);
+}
+.social-actions .quiz-nav-btn.secondary:hover:not(:disabled) {
+  background:var(--bg-card-hover);
+  border-color:var(--border-medium);
+}
+.social-actions .quiz-nav-btn:disabled {
+  opacity:0.55;
+  cursor:not-allowed;
+}
+
+/* Ensure notice banner text never renders raw objects */
+.social-notice {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
 @media (max-width: 900px) { .duel-grid { grid-template-columns: 1fr; } }
 @media (max-width: 768px) {
   .social-page, .duel-page { padding: 0 14px 28px; }

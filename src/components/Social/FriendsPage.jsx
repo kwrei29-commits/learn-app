@@ -3,6 +3,22 @@ import { api } from '../../services/api';
 import { Icon } from '../UI/Icon';
 import './Social.css';
 
+// Ekstrak pesan error secara aman dari berbagai bentuk respons error (ApiError,
+// Error, atau object mentah dari API). Selalu mengembalikan string.
+const getErrorMessage = (err) => {
+  if (!err) return 'Terjadi kesalahan.';
+  // ApiError / Error instance
+  if (typeof err.message === 'string' && err.message) return err.message;
+  // Object mentah dengan properti message / error / detail
+  if (typeof err === 'object') {
+    if (typeof err.message === 'string' && err.message) return err.message;
+    if (typeof err.error === 'string' && err.error) return err.error;
+    if (typeof err.detail === 'string' && err.detail) return err.detail;
+    return JSON.stringify(err);
+  }
+  return String(err);
+};
+
 const Avatar = ({ user, size = 40 }) => (
   <div className="social-avatar" style={{ width: size, height: size }}>
     {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <span>{(user?.fullName || user?.username || '?').charAt(0).toUpperCase()}</span>}
@@ -22,15 +38,19 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
   const [notice, setNotice] = useState(null);
   const [selected, setSelected] = useState(null);
 
+  const setErrorNotice = (err, fallback) => {
+    setNotice({ type: 'error', text: getErrorMessage(err) || fallback || 'Terjadi kesalahan.' });
+  };
+
   const load = async () => {
     setLoading(true);
     try {
       const [f, r] = await Promise.all([api.listFriends(), api.listFriendRequests()]);
-      setFriends(f.friends || []);
-      setIncoming(r.incoming || []);
-      setOutgoing(r.outgoing || []);
+      setFriends(Array.isArray(f?.friends) ? f.friends : []);
+      setIncoming(Array.isArray(r?.incoming) ? r.incoming : []);
+      setOutgoing(Array.isArray(r?.outgoing) ? r.outgoing : []);
     } catch (e) {
-      setNotice({ type: 'error', text: e.message || 'Gagal memuat data teman.' });
+      setErrorNotice(e, 'Gagal memuat data teman.');
     } finally {
       setLoading(false);
     }
@@ -41,10 +61,10 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
     const id = setInterval(async () => {
       try {
         const r = await api.listFriendRequests();
-        setIncoming(r.incoming || []);
-        setOutgoing(r.outgoing || []);
+        setIncoming(Array.isArray(r?.incoming) ? r.incoming : []);
+        setOutgoing(Array.isArray(r?.outgoing) ? r.outgoing : []);
         const f = await api.listFriends();
-        setFriends(f.friends || []);
+        setFriends(Array.isArray(f?.friends) ? f.friends : []);
       } catch {}
     }, 10000);
     return () => clearInterval(id);
@@ -56,9 +76,9 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
     setSearching(true);
     try {
       const res = await api.searchUsers(query.trim());
-      setResults(res.users || []);
+      setResults(Array.isArray(res?.users) ? res.users : []);
     } catch (e) {
-      setNotice({ type: 'error', text: e.message || 'Gagal mencari pengguna.' });
+      setErrorNotice(e, 'Gagal mencari pengguna.');
     } finally { setSearching(false); }
   };
 
@@ -68,21 +88,21 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
       setNotice({ type: 'success', text: 'Permintaan pertemanan dikirim.' });
       await load();
       if (query.trim().length >= 2) doSearch();
-    } catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal mengirim permintaan.' }); }
+    } catch (e) { setErrorNotice(e, 'Gagal mengirim permintaan.' ); }
   };
 
   const accept = async (id) => {
     try { await api.acceptFriendRequest(id); setNotice({ type: 'success', text: 'Permintaan diterima.' }); await load(); }
-    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menerima permintaan.' }); }
+    catch (e) { setErrorNotice(e, 'Gagal menerima permintaan.' ); }
   };
   const decline = async (id) => {
     try { await api.declineFriendRequest(id); setNotice({ type: 'info', text: 'Permintaan ditolak.' }); await load(); }
-    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menolak permintaan.' }); }
+    catch (e) { setErrorNotice(e, 'Gagal menolak permintaan.' ); }
   };
   const remove = async (friendId) => {
     if (!window.confirm('Hapus teman ini?')) return;
     try { await api.removeFriend(friendId); setNotice({ type: 'info', text: 'Teman dihapus.' }); setSelected(null); await load(); }
-    catch (e) { setNotice({ type: 'error', text: e.message || 'Gagal menghapus teman.' }); }
+    catch (e) { setErrorNotice(e, 'Gagal menghapus teman.' ); }
   };
 
   return (
