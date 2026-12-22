@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { CATEGORY_CONTENT } from '../src/data/categoryContent.js';
 import { getLevelFromXP } from '../src/data/gamification.js';
-import { httpError, getUserState, pickServerState } from './state.js';
+import { httpError } from './state.js';
 
 const now = () => Date.now();
 const uid = (p = 'id') => `${p}_${crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(8).toString('hex')}`;
@@ -220,18 +220,16 @@ const duelPublicState = async (db, duelId, userId) => {
   const duel = await db.get('SELECT * FROM duels WHERE id = ?', [duelId]);
   if (!duel) return null;
   if (duel.challenger_id !== userId && duel.opponent_id !== userId) return null;
-  const players = await db.all(
-    `SELECT dp.*, u.username, u.full_name, u.avatar_url, u.xp, p.last_seen_at
+  const playersQuery = `SELECT dp.*, u.username, u.full_name, u.avatar_url, u.xp, p.last_seen_at
      FROM duel_players dp JOIN users u ON u.id = dp.user_id LEFT JOIN user_presence p ON p.user_id = u.id
-     WHERE dp.duel_id = ? ORDER BY CASE WHEN dp.user_id = ? THEN 0 ELSE 1 END`,
-    [duelId, duel.challenger_id]
-  );
+     WHERE dp.duel_id = ? ORDER BY CASE WHEN dp.user_id = ? THEN 0 ELSE 1 END`;
+  let players = await db.all(playersQuery, [duelId, duel.challenger_id]);
   const answers = await db.all('SELECT user_id, question_index, selected_index, is_correct, answered_at FROM duel_answers WHERE duel_id = ? ORDER BY question_index ASC, answered_at ASC', [duelId]);
   const questions = await db.all('SELECT question_index, question_id, prompt, options_json, answer_index, explanation FROM duel_questions WHERE duel_id = ? ORDER BY question_index ASC', [duelId]);
   const total = Number(duel.question_count) || DUEL_QUESTIONS;
   const nowMs = now();
   const elapsedPerQ = duel.started_at ? Math.floor((nowMs - Number(duel.started_at)) / 1000) : 0;
-  const currentIndex = duel.status === 'active' ? Math.min(total - 1, Math.max(0, Math.floor(elapsedPerQ / Number(duel.time_per_question || DUEL_TIME_PER_QUESTION)))) : Number(duel.current_index || 0);
+  let currentIndex = duel.status === 'active' ? Math.min(total - 1, Math.max(0, Math.floor(elapsedPerQ / Number(duel.time_per_question || DUEL_TIME_PER_QUESTION)))) : Number(duel.current_index || 0);
 
   let status = duel.status;
   let winnerId = duel.winner_id;
@@ -245,6 +243,12 @@ const duelPublicState = async (db, duelId, userId) => {
     if (allAnswered || (duel.started_at && elapsedPerQ >= totalDuration + 2)) {
       const fin = await finishDuelInternal(db, duelId);
       status = fin.status; winnerId = fin.winnerId; finishedAt = fin.finishedAt;
+      if (status === 'finished') {
+        // Rewards and final scores were written by finishDuelInternal after
+        // the initial read above, so reload the player rows before serializing.
+        currentIndex = total - 1;
+        players = await db.all(playersQuery, [duelId, duel.challenger_id]);
+      }
     }
   }
 
@@ -279,6 +283,7 @@ const duelPublicState = async (db, duelId, userId) => {
       questionId: q.question_id,
       prompt: q.prompt,
       options: JSON.parse(q.options_json),
+      answered: Boolean(myAnswer),
       selectedIndex: myAnswer ? (myAnswer.selected_index == null ? null : Number(myAnswer.selected_index)) : null,
       correctIndex: reveal ? Number(q.answer_index) : null,
       explanation: reveal ? (q.explanation || '') : null,
@@ -351,7 +356,8 @@ export const acceptDuel = async (db, userId, duelId) => {
   const duel = await db.get('SELECT * FROM duels WHERE id = ?', [duelId]);
   if (!duel || duel.opponent_id !== userId) throw httpError(404, 'duel_not_found', 'Undangan duel tidak ditemukan.');
   if (duel.status !== 'pending') throw httpError(409, 'duel_not_pending', 'Undangan duel sudah diproses.');
-  await db.run('UPDATE duels SET status = ?, started_at = ? WHERE id = ? AND status = ?', ['active', now(), duelId, 'pending']);
+  const result = await db.run('UPDATE duels SET status = ?, started_at = ? WHERE id = ? AND status = ?', ['active', now(), duelId, 'pending']);
+  if (!result.changes) throw httpError(409, 'duel_not_pending', 'Undangan duel sudah diproses.');
   return { ok: true, duelId };
 };
 
@@ -359,7 +365,8 @@ export const rejectDuel = async (db, userId, duelId) => {
   const duel = await db.get('SELECT * FROM duels WHERE id = ?', [duelId]);
   if (!duel || duel.opponent_id !== userId) throw httpError(404, 'duel_not_found', 'Undangan duel tidak ditemukan.');
   if (duel.status !== 'pending') throw httpError(409, 'duel_not_pending', 'Undangan duel sudah diproses.');
-  await db.run('UPDATE duels SET status = ?, finished_at = ? WHERE id = ? AND status = ?', ['rejected', now(), duelId, 'pending']);
+  const result = await db.run('UPDATE duels SET status = ?, finished_at = ? WHERE id = ? AND status = ?', ['rejected', now(), duelId, 'pending']);
+  if (!result.changes) throw httpError(409, 'duel_not_pending', 'Undangan duel sudah diproses.');
   return { ok: true, duelId };
 };
 
@@ -440,8 +447,18 @@ export const submitDuelAnswer = async (db, userId, duelId, payload = {}) => {
   const timedOut = nowMs > qEnd + 2000;
 
   const selectedIndex = payload.selectedIndex == null ? null : Number(payload.selectedIndex);
-  const q = await db.get('SELECT answer_index FROM duel_questions WHERE duel_id = ? AND question_index = ?', [duelId, questionIndex]);
+  const q = await db.get('SELECT answer_index, options_json FROM duel_questions WHERE duel_id = ? AND question_index = ?', [duelId, questionIndex]);
   if (!q) throw httpError(404, 'question_not_found', 'Soal tidak ditemukan.');
+  if (selectedIndex !== null) {
+    let optionCount = 4;
+    try {
+      const options = JSON.parse(q.options_json);
+      if (Array.isArray(options) && options.length > 0) optionCount = options.length;
+    } catch { /* fall back to 4 options */ }
+    if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= optionCount) {
+      throw httpError(400, 'invalid_answer', 'Jawaban tidak valid.');
+    }
+  }
 
   const isCorrect = !timedOut && selectedIndex !== null && Number(selectedIndex) === Number(q.answer_index);
 

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { generateQuestion, generateOptions, GAME_LEVELS } from '../data/multiplication';
 
 export const useMultiplicationPractice = (maxNumber = 50) => {
@@ -10,14 +10,23 @@ export const useMultiplicationPractice = (maxNumber = 50) => {
   const [bestStreak, setBestStreak] = useState(0);
   const [feedback, setFeedback] = useState(null);
   const [history, setHistory] = useState([]);
+  const advanceTimerRef = useRef(null);
+
+  const clearAutoAdvance = useCallback(() => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  }, []);
 
   const newQuestion = useCallback(() => {
+    clearAutoAdvance();
     const q = generateQuestion(maxNumber);
     const opts = generateOptions(q.answer, maxNumber);
     setQuestion(q);
     setOptions(opts);
     setFeedback(null);
-  }, [maxNumber]);
+  }, [maxNumber, clearAutoAdvance]);
 
   const answerQuestion = useCallback((selectedAnswer) => {
     if (!question) return;
@@ -51,11 +60,15 @@ export const useMultiplicationPractice = (maxNumber = 50) => {
     }]);
 
     if (isCorrect) {
-      setTimeout(newQuestion, 1000);
+      clearAutoAdvance();
+      advanceTimerRef.current = setTimeout(() => {
+        advanceTimerRef.current = null;
+        newQuestion();
+      }, 1000);
     }
 
     return isCorrect;
-  }, [question, score, totalQuestions, correctStreak, bestStreak, newQuestion]);
+  }, [question, score, totalQuestions, correctStreak, bestStreak, newQuestion, clearAutoAdvance]);
 
   const reset = useCallback(() => {
     setScore(0);
@@ -70,6 +83,8 @@ export const useMultiplicationPractice = (maxNumber = 50) => {
   useEffect(() => {
     newQuestion();
   }, [newQuestion]);
+
+  useEffect(() => () => clearAutoAdvance(), [clearAutoAdvance]);
 
   return {
     question,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../services/api';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { Icon } from '../UI/Icon';
@@ -36,6 +36,9 @@ const Avatar = ({ user, size = 44 }) => (
   </div>
 );
 
+const isInviteRoute = (duelId) => typeof duelId === 'string' && duelId.startsWith('invite-');
+const inviteTargetFromRoute = (duelId) => (isInviteRoute(duelId) ? duelId.slice('invite-'.length) : '');
+
 export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) => {
   const { recordDuelResult } = useUserProgress();
   const [friends, setFriends] = useState([]);
@@ -45,59 +48,82 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null);
 
-  const [opponentId, setOpponentId] = useState('');
+  const [opponentId, setOpponentId] = useState(() => inviteTargetFromRoute(initialDuelId));
   const [categoryId, setCategoryId] = useState('matematika');
   const [difficulty, setDifficulty] = useState('easy');
   const [creating, setCreating] = useState(false);
 
-  const [activeDuelId, setActiveDuelId] = useState(initialDuelId);
+  const [activeDuelId, setActiveDuelId] = useState(() => (initialDuelId && !isInviteRoute(initialDuelId) ? initialDuelId : null));
   const [duelState, setDuelState] = useState(null);
   const [answering, setAnswering] = useState(false);
-  const [nowMs, setNowMs] = useState(Date.now());
-  const pollRef = useRef(null);
+  const [nowMs, setNowMs] = useState(0);
   const [showVS, setShowVS] = useState(false);
+  const pollRef = useRef(null);
   const lastStatusRef = useRef(null);
+  const lobbySeqRef = useRef(0);
+  const answeringRef = useRef(false);
+  const serverOffsetRef = useRef(0);
 
-  const loadLobby = async () => {
+  const loadLobby = useCallback(async () => {
+    const seq = ++lobbySeqRef.current;
     try {
       const [f, n, d] = await Promise.all([api.listFriends(), api.listNotifications(), api.listDuels()]);
-      setFriends(f.friends || []);
-      setInvites(n.duelInvites || []);
-      setHistory(d.duels || []);
-      setSummary(d.summary || { total: 0, wins: 0, losses: 0, draws: 0, winRate: 0 });
-      // preselect invite target from route duel-invite-<userId>
-      if (!opponentId && initialDuelId && initialDuelId.startsWith('invite-')) {
-        const target = initialDuelId.slice('invite-'.length);
-        setOpponentId(target);
-        setActiveDuelId(null);
-      }
+      if (seq !== lobbySeqRef.current) return;
+      setFriends(Array.isArray(f?.friends) ? f.friends : []);
+      setInvites(Array.isArray(n?.duelInvites) ? n.duelInvites : []);
+      setHistory(Array.isArray(d?.duels) ? d.duels : []);
+      setSummary(d?.summary || { total: 0, wins: 0, losses: 0, draws: 0, winRate: 0 });
     } catch (e) {
-      setErrorNotice(setNotice, e, 'Gagal memuat data duel.');
+      if (seq === lobbySeqRef.current) setErrorNotice(setNotice, e, 'Gagal memuat data duel.');
     } finally {
-      setLoading(false);
+      if (seq === lobbySeqRef.current) setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { loadLobby(); }, []);
+  const applyDuelState = useCallback((state) => {
+    if (!state?.duel) return;
+    if (typeof state.duel.serverTime === 'number') {
+      serverOffsetRef.current = state.duel.serverTime - Date.now();
+      setNowMs(state.duel.serverTime);
+    }
+    if (lastStatusRef.current === 'pending' && state.duel.status === 'active') setShowVS(true);
+    lastStatusRef.current = state.duel.status || null;
+    setDuelState(state);
+  }, []);
+
+  // Keep route-driven prefill/open in sync if the page is reused for another route.
+  useEffect(() => {
+    if (!initialDuelId) return;
+    setDuelState(null);
+    setShowVS(false);
+    lastStatusRef.current = null;
+    if (isInviteRoute(initialDuelId)) {
+      setOpponentId(inviteTargetFromRoute(initialDuelId));
+      setActiveDuelId(null);
+    } else {
+      setActiveDuelId(initialDuelId);
+    }
+  }, [initialDuelId]);
+
+  useEffect(() => { loadLobby(); }, [loadLobby]);
 
   // poll lobby for invites/history
   useEffect(() => {
     if (activeDuelId) return;
     const id = setInterval(loadLobby, 8000);
     return () => clearInterval(id);
-  }, [activeDuelId]);
+  }, [activeDuelId, loadLobby]);
 
   // poll active duel
   useEffect(() => {
-    if (!activeDuelId || activeDuelId.startsWith('invite-')) return;
+    if (!activeDuelId || isInviteRoute(activeDuelId)) return;
     let stopped = false;
+    lastStatusRef.current = null;
     const load = async () => {
       try {
         const state = await api.getDuel(activeDuelId);
         if (stopped) return;
-        setDuelState(state);
-        if (lastStatusRef.current === 'pending' && state?.duel?.status === 'active') setShowVS(true);
-        lastStatusRef.current = state?.duel?.status || null;
+        applyDuelState(state);
       } catch (e) {
         if (!stopped) setErrorNotice(setNotice, e, 'Gagal memuat duel.');
       }
@@ -105,10 +131,10 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
     load();
     pollRef.current = setInterval(load, 2000);
     return () => { stopped = true; clearInterval(pollRef.current); };
-  }, [activeDuelId]);
+  }, [activeDuelId, applyDuelState]);
 
   useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 250);
+    const id = setInterval(() => setNowMs(Date.now() + serverOffsetRef.current), 250);
     return () => clearInterval(id);
   }, []);
 
@@ -118,13 +144,19 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
     return () => clearTimeout(t);
   }, [showVS]);
 
+  const openDuel = (id) => {
+    setDuelState(null);
+    lastStatusRef.current = null;
+    setActiveDuelId(id);
+  };
+
   const createInvite = async () => {
     if (!opponentId) { setNotice({ type: 'error', text: 'Pilih teman dulu.' }); return; }
     setCreating(true);
     try {
-      const res = await api.createDuel(opponentId ? { opponentId, categoryId, difficulty } : {});
+      const res = await api.createDuel({ opponentId, categoryId, difficulty });
       setNotice({ type: 'success', text: 'Undangan duel dikirim.' });
-      setActiveDuelId(res.duelId);
+      openDuel(res.duelId);
       await loadLobby();
     } catch (e) {
       setErrorNotice(setNotice, e, 'Gagal membuat undangan duel.');
@@ -132,7 +164,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   };
 
   const acceptInvite = async (id) => {
-    try { await api.acceptDuel(id); setActiveDuelId(id); setNotice({ type: 'success', text: 'Duel dimulai!' }); }
+    try { await api.acceptDuel(id); setNotice({ type: 'success', text: 'Duel dimulai!' }); openDuel(id); }
     catch (e) { setErrorNotice(setNotice, e, 'Gagal menerima duel.'); }
   };
   const rejectInvite = async (id) => {
@@ -149,28 +181,36 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   const currentIndex = useMemo(() => {
     if (!duel) return 0;
     if (duel.status !== 'active' || !duel.startedAt) return duel.currentIndex || 0;
-    const elapsed = Math.floor((nowMs - duel.startedAt) / 1000);
-    return Math.min(duel.questionCount - 1, Math.max(0, Math.floor(elapsed / duel.timePerQuestion)));
+    const perQuestion = Math.max(1, Number(duel.timePerQuestion) || 15);
+    const elapsed = Math.max(0, Math.floor((nowMs - duel.startedAt) / 1000));
+    return Math.min(Math.max(0, (duel.questionCount || 1) - 1), Math.floor(elapsed / perQuestion));
   }, [duel, nowMs]);
 
   const currentQuestion = questions.find((q) => q.index === currentIndex) || null;
   const myAnswerForCurrent = currentQuestion?.selectedIndex;
+  const currentAnswered = Boolean(currentQuestion?.answered) || (myAnswerForCurrent !== null && myAnswerForCurrent !== undefined);
   const timeLeft = useMemo(() => {
     if (!duel || duel.status !== 'active' || !duel.startedAt) return duel?.timePerQuestion || 15;
-    const qStart = duel.startedAt + currentIndex * duel.timePerQuestion * 1000;
-    return Math.max(0, Math.ceil((qStart + duel.timePerQuestion * 1000 - nowMs) / 1000));
+    const perQuestion = Math.max(1, Number(duel.timePerQuestion) || 15);
+    const qStart = duel.startedAt + currentIndex * perQuestion * 1000;
+    const remaining = Math.ceil((qStart + perQuestion * 1000 - nowMs) / 1000);
+    return Math.min(perQuestion, Math.max(0, remaining));
   }, [duel, currentIndex, nowMs]);
 
   const submitAnswer = async (selectedIndex) => {
-    if (!duel || !currentQuestion || answering) return;
-    if (currentQuestion.selectedIndex !== null && currentQuestion.selectedIndex !== undefined) return;
+    if (!duel || duel.status !== 'active' || !currentQuestion || answeringRef.current) return;
+    if (currentAnswered) return;
+    answeringRef.current = true;
     setAnswering(true);
     try {
       const res = await api.answerDuel(duel.id, { questionIndex: currentIndex, selectedIndex });
-      if (res.state) setDuelState(res.state);
+      if (res.state) applyDuelState(res.state);
     } catch (e) {
       setErrorNotice(setNotice, e, 'Gagal mengirim jawaban.');
-    } finally { setAnswering(false); }
+    } finally {
+      answeringRef.current = false;
+      setAnswering(false);
+    }
   };
 
   // When duel finished, refresh lobby/history and record local duel stats for achievements
@@ -182,7 +222,14 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [duel?.status, duel?.id]);
 
-  const backToLobby = () => { setActiveDuelId(null); setDuelState(null); setNotice(null); loadLobby(); };
+  const backToLobby = () => {
+    setActiveDuelId(null);
+    setDuelState(null);
+    setNotice(null);
+    setShowVS(false);
+    lastStatusRef.current = null;
+    loadLobby();
+  };
 
   const renderLobby = () => (
     <div className="duel-grid">
@@ -253,7 +300,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
                   <div className="duel-history-sub">{d.categoryId} • {d.difficulty} • Skor {d.myScore}-{d.oppScore}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  {d.status === 'active' || d.status === 'pending' ? <button className="quiz-nav-btn secondary" onClick={() => setActiveDuelId(d.id)}>Buka</button> : null}
+                  {d.status === 'active' || d.status === 'pending' ? <button className="quiz-nav-btn secondary" onClick={() => openDuel(d.id)}>Buka</button> : null}
                   <span className={`duel-history-result ${cls}`}>{label}</span>
                 </div>
               </div>
@@ -267,6 +314,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   const renderMatch = () => {
     if (!duel) return <div className="badges-loading"><div className="loading-spinner" /><p>Memuat duel...</p></div>;
     const waiting = duel.status === 'pending';
+    const rejected = duel.status === 'rejected';
     const finished = duel.status === 'finished';
 
     const myWin = finished && duel.winnerId && me && duel.winnerId === me.userId;
@@ -316,7 +364,15 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
           </div>
         )}
 
-        {!waiting && !finished && currentQuestion && (
+        {rejected && (
+          <div className="duel-wait">
+            <h2>Undangan Duel Ditolak</h2>
+            <p>Lawan menolak undangan duel ini. Kamu bisa mengirim tantangan baru kapan saja.</p>
+            <button className="quiz-nav-btn secondary" style={{ marginTop: 16 }} onClick={backToLobby}>Kembali ke Lobby</button>
+          </div>
+        )}
+
+        {!waiting && !rejected && !finished && currentQuestion && (
           <div className="quiz-question-card anim-in" key={currentQuestion.index}>
             <div className="duel-q-meta">
               <span>Soal {currentIndex + 1} / {duel.questionCount} • {duel.categoryId} • {duel.difficulty}</span>
@@ -326,18 +382,16 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
             <div className="quiz-options">
               {currentQuestion.options.map((opt, i) => {
                 const selected = myAnswerForCurrent === i;
-                const locked = myAnswerForCurrent !== null && myAnswerForCurrent !== undefined;
-                const showCorrect = locked && currentQuestion.correctIndex !== null;
-                const cls = selected ? (showCorrect ? (i === currentQuestion.correctIndex ? 'selected' : 'selected') : 'selected') : '';
+                const locked = currentAnswered;
                 return (
-                  <button key={i} className={`quiz-option ${cls}`} disabled={locked || answering || timeLeft <= 0} onClick={() => submitAnswer(i)}>
+                  <button key={i} className={`quiz-option ${selected ? 'selected' : ''}`} disabled={locked || answering || timeLeft <= 0} onClick={() => submitAnswer(i)}>
                     <span className="quiz-option-letter">{String.fromCharCode(65 + i)}</span>
                     <span className="quiz-option-text">{opt}</span>
                   </button>
                 );
               })}
             </div>
-            {myAnswerForCurrent !== null && myAnswerForCurrent !== undefined && (
+            {currentAnswered && (
               <p className="quiz-claim-note" style={{ marginTop: 14 }}>
                 Jawaban terkunci. {currentQuestion.correctIndex !== null ? (currentQuestion.isCorrect ? 'Benar! ✅' : `Kurang tepat. Jawaban benar: ${currentQuestion.options[currentQuestion.correctIndex]}`) : 'Menunggu hasil soal...'}
               </p>
@@ -367,23 +421,25 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
     );
   };
 
+  const inMatch = Boolean(activeDuelId && !isInviteRoute(activeDuelId));
+
   return (
     <div className="duel-page">
       <div className="duel-header">
-        <button className="back-btn" onClick={() => (activeDuelId && !String(activeDuelId).startsWith('invite-') ? backToLobby() : onClose())}><Icon name="arrowLeft" size={18} /> {activeDuelId && !String(activeDuelId).startsWith('invite-') ? 'Kembali ke Lobby' : 'Kembali'}</button>
+        <button className="back-btn" onClick={() => (inMatch ? backToLobby() : onClose())}><Icon name="arrowLeft" size={18} /> {inMatch ? 'Kembali ke Lobby' : 'Kembali'}</button>
         <div className="duel-title-row">
           <div>
             <h1><Icon name="swords" size={24} /> Quiz Duel</h1>
             <p>Tantang teman 1v1. Jawaban & skor divalidasi server secara real-time.</p>
           </div>
-          {activeDuelId && !String(activeDuelId).startsWith('invite-') && <button className="quiz-nav-btn secondary" onClick={backToLobby}>Lobby</button>}
+          {inMatch && <button className="quiz-nav-btn secondary" onClick={backToLobby}>Lobby</button>}
         </div>
       </div>
 
       {notice && <div className={`social-notice ${notice.type}`}>{notice.text}</div>}
 
       {loading ? <div className="badges-loading"><div className="loading-spinner" /><p>Memuat...</p></div>
-        : (activeDuelId && !String(activeDuelId).startsWith('invite-') ? renderMatch() : renderLobby())}
+        : (inMatch ? renderMatch() : renderLobby())}
     </div>
   );
 };

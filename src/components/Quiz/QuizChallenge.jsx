@@ -143,6 +143,11 @@ export const QuizChallenge = ({ onClose }) => {
     const normalized = picked.map((q) => ({ ...q, options: q.options.map((x) => x.o) }));
     const t = actualCount * diff.secondsPerQuestion;
     attemptIdRef.current = `qz_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    questionsRef.current = normalized;
+    answersRef.current = {};
+    totalTimeRef.current = t;
+    timeLeftRef.current = t;
+    phaseRef.current = 'playing';
     setQuestions(normalized);
     setIndex(0);
     setAnswers({});
@@ -162,12 +167,12 @@ export const QuizChallenge = ({ onClose }) => {
   const progressPct = questions.length ? ((index + 1) / questions.length) * 100 : 0;
 
   const selectAnswer = (optIndex) => {
-    if (!current) return;
+    if (!current || phaseRef.current !== 'playing') return;
     setAnswers((prev) => ({ ...prev, [current.id]: optIndex }));
   };
 
-  const goNext = () => { if (index < questions.length - 1) { setIndex((i) => i + 1); setTransitionKey((k) => k + 1); } };
-  const goPrev = () => { if (index > 0) { setIndex((i) => i - 1); setTransitionKey((k) => k + 1); } };
+  const goNext = () => { if (phaseRef.current === 'playing' && index < questions.length - 1) { setIndex((i) => i + 1); setTransitionKey((k) => k + 1); } };
+  const goPrev = () => { if (phaseRef.current === 'playing' && index > 0) { setIndex((i) => i - 1); setTransitionKey((k) => k + 1); } };
 
   const computeResult = () => {
     const qs = questionsRef.current;
@@ -210,7 +215,12 @@ export const QuizChallenge = ({ onClose }) => {
       score: r.score,
       timeSpent: r.spent,
     };
-    const claim = await claimQuizChallenge(resultData);
+    let claim;
+    try {
+      claim = await claimQuizChallenge(resultData);
+    } catch (error) {
+      claim = { ok: false, error: 'network', message: error?.message || 'Gagal menyimpan reward.' };
+    }
     setClaimResult(claim);
     setPhase('result');
     phaseRef.current = 'result';
@@ -237,6 +247,7 @@ export const QuizChallenge = ({ onClose }) => {
 
   const resetToSetup = () => {
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    phaseRef.current = 'setup';
     setPhase('setup');
     setQuestions([]);
     setAnswers({});
@@ -333,7 +344,7 @@ export const QuizChallenge = ({ onClose }) => {
               {current.options.map((opt, i) => {
                 const selected = answers[current.id] === i;
                 return (
-                  <button key={i} className={`quiz-option ${selected ? 'selected' : ''}`} onClick={() => selectAnswer(i)}>
+                  <button key={i} className={`quiz-option ${selected ? 'selected' : ''}`} disabled={submitting || timeLeft <= 0} onClick={() => selectAnswer(i)}>
                     <span className="quiz-option-letter">{String.fromCharCode(65 + i)}</span>
                     <span className="quiz-option-text">{opt}</span>
                   </button>
@@ -343,10 +354,10 @@ export const QuizChallenge = ({ onClose }) => {
           </div>
 
           <div className="quiz-nav">
-            <button className="quiz-nav-btn secondary" onClick={goPrev} disabled={index === 0}><Icon name="chevronLeft" size={16} /> Sebelumnya</button>
+            <button className="quiz-nav-btn secondary" onClick={goPrev} disabled={submitting || index === 0}><Icon name="chevronLeft" size={16} /> Sebelumnya</button>
             <div className="quiz-nav-center">
               {index < questions.length - 1 ? (
-                <button className="quiz-nav-btn primary" onClick={goNext}>Berikutnya <Icon name="arrowRight" size={16} /></button>
+                <button className="quiz-nav-btn primary" onClick={goNext} disabled={submitting}>Berikutnya <Icon name="arrowRight" size={16} /></button>
               ) : (
                 <button className="quiz-nav-btn primary submit" onClick={() => handleSubmit(false)} disabled={submitting}>
                   {submitting ? 'Menyimpan...' : 'Submit Quiz'}
@@ -357,7 +368,7 @@ export const QuizChallenge = ({ onClose }) => {
 
           <div className="quiz-dots" aria-label="Navigasi soal">
             {questions.map((q, i) => (
-              <button key={q.id} className={`quiz-dot ${i === index ? 'current' : ''} ${answers[q.id] !== undefined ? 'answered' : ''}`} onClick={() => { setIndex(i); setTransitionKey((k) => k + 1); }} aria-label={`Soal ${i + 1}`}>
+              <button key={q.id} className={`quiz-dot ${i === index ? 'current' : ''} ${answers[q.id] !== undefined ? 'answered' : ''}`} disabled={submitting} onClick={() => { if (submitting) return; setIndex(i); setTransitionKey((k) => k + 1); }} aria-label={`Soal ${i + 1}`}>
                 {i + 1}
               </button>
             ))}
@@ -400,6 +411,7 @@ export const QuizChallenge = ({ onClose }) => {
 
             {claimResult?.alreadyClaimed && <p className="quiz-claim-note">Reward attempt ini sudah pernah diklaim (tidak digandakan).</p>}
             {claimResult?.error === 'auth_required' && <p className="quiz-claim-note">Masuk untuk menyimpan reward ke akun.</p>}
+            {claimResult && claimResult.ok === false && claimResult.error !== 'auth_required' && <p className="quiz-claim-note">Gagal menyimpan reward: {claimResult.message || 'Terjadi kesalahan.'}</p>}
             {claimResult?.ok && !claimResult?.alreadyClaimed && <p className="quiz-claim-note success">XP & koin tersimpan ke akunmu.</p>}
           </div>
 
@@ -412,7 +424,7 @@ export const QuizChallenge = ({ onClose }) => {
           </div>
 
           <div className="quiz-review-list">
-            {reviewList.map((d, i) => (
+            {reviewList.map((d) => (
               <div key={d.id} className={`quiz-review-item ${d.isCorrect ? 'correct' : 'wrong'}`}>
                 <div className="quiz-review-q">
                   <span className={`quiz-review-mark ${d.isCorrect ? 'correct' : 'wrong'}`}>{d.isCorrect ? '✓' : '✕'}</span>

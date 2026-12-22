@@ -33,6 +33,7 @@ const RouteFallback = () => (
 const PENDING_VIEW_KEY = 'learnhub-pending-view';
 const AUTH_VIEWS = new Set(['login', 'register']);
 const PROTECTED_VIEWS = new Set(['achievements', 'friends', 'duel']);
+const isProtectedView = (view) => PROTECTED_VIEWS.has(view) || (typeof view === 'string' && view.startsWith('duel-'));
 
 const readPendingView = () => {
   try {
@@ -102,7 +103,7 @@ function App() {
   const navigate = useCallback((view) => {
     if (!view || typeof view !== 'string') return;
     if (authModal.open) closeAuth();
-    if (PROTECTED_VIEWS.has(view) && !user) {
+    if (isProtectedView(view) && !user) {
       rememberPending(view);
       openAuth('login', { returnTo: view });
       return;
@@ -129,7 +130,7 @@ function App() {
       return;
     }
     if (authModal.open) return;
-    const target = pendingView || (PROTECTED_VIEWS.has(activeView) ? activeView : null);
+    const target = pendingView || (isProtectedView(activeView) ? activeView : null);
     if (target) {
       if (target !== pendingView) rememberPending(target);
       openAuth('login', { returnTo: target });

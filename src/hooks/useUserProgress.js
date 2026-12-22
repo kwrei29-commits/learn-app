@@ -705,6 +705,7 @@ export const useUserProgress = () => {
     const opp = (duel.players || []).find((p) => !p.isMe);
     const isWin = duel.winnerId && me && duel.winnerId === me.userId;
     const isDraw = !duel.winnerId;
+    const rewardCoins = me?.rewardClaimed ? (Number(me.rewardCoins) || 0) : 0;
     const entry = { id: duel.id, opponentName: opp?.fullName || opp?.username || 'Lawan', myScore: me?.score || 0, oppScore: opp?.score || 0, result: isWin ? 'win' : isDraw ? 'draw' : 'lose', createdAt: duel.finishedAt || Date.now() };
     const updated = {
       ...current,
@@ -712,7 +713,8 @@ export const useUserProgress = () => {
       duelLosses: (current.duelLosses || 0) + (!isWin && !isDraw ? 1 : 0),
       duelDraws: (current.duelDraws || 0) + (isDraw ? 1 : 0),
       duelHistory: [entry, ...seen].slice(0, 30),
-      coins: (current.coins || 0), // coins/xp already on server; refreshed on next sync
+      // XP is refreshed from the server response; coins live in the local snapshot.
+      coins: (current.coins || 0) + rewardCoins,
       lastActive: Date.now(),
     };
     saveProgress(updated);
