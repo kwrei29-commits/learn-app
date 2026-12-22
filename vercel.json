@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/users/:path*", "destination": "/api/social?__path=/api/users/:path*" },
+    { "source": "/api/friends/:path*", "destination": "/api/social?__path=/api/friends/:path*" },
+    { "source": "/api/duels/:path*", "destination": "/api/social?__path=/api/duels/:path*" },
+    { "source": "/api/notifications", "destination": "/api/social?__path=/api/notifications" },
+    { "source": "/api/presence/:path*", "destination": "/api/social?__path=/api/presence/:path*" }
+  ]
+}
