@@ -33,9 +33,9 @@
   min-height: 44px;
   padding: 8px 14px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-light);
-  background: var(--bg-card);
-  color: var(--text-secondary);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 600;
@@ -45,9 +45,9 @@
 
 .social-header .back-btn:hover,
 .duel-header .back-btn:hover {
-  color: var(--color-primary);
+  color: var(--text-inverse);
   border-color: var(--color-primary);
-  background: var(--color-primary-light);
+  background: var(--color-primary);
 }
 
 .social-header .back-btn:focus-visible,
@@ -876,6 +876,28 @@
 }
 
 @media (max-width: 520px) {
+  .social-header,
+  .duel-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .social-header .back-btn,
+  .duel-header .back-btn {
+    align-self: flex-start;
+  }
+  .duel-header .back-btn {
+    margin-bottom: 0;
+  }
+  .social-title-row,
+  .duel-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .social-title-row div,
+  .duel-title-row div {
+    min-width: 0;
+  }
   .social-card {
     flex-wrap: wrap;
   }

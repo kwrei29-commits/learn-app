@@ -270,6 +270,7 @@ const ICONS = {
     </>
   ),
   chevronLeft: <path d="m14.5 5-7 7 7 7" />,
+  arrowLeft: <path d="M20 12H5M10 7l-5 5 5 5" />,
   arrowRight: <path d="M4 12h15M14 7l5 5-5 5" />,
   lock: (
     <>
