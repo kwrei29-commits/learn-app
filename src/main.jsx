@@ -18,8 +18,8 @@ if ('serviceWorker' in navigator) {
 
   navigator.serviceWorker.register('/sw.js', { type: 'module' })
     .then(reg => {
-      console.log('[SW] Registered:', reg.scope);
-      reg.update().catch(() => {});
+      console.log('[SW] Registered:', reg?.scope || '/');
+      reg?.update?.().catch(() => {});
     })
     .catch(err => console.error('[SW] Registration failed:', err))
 }
