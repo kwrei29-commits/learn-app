@@ -1,23 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api';
+import { getErrorMessage } from '../../utils/errorMessage';
 import { Icon } from '../UI/Icon';
 import './Social.css';
-
-// Ekstrak pesan error secara aman dari berbagai bentuk respons error (ApiError,
-// Error, atau object mentah dari API). Selalu mengembalikan string.
-const getErrorMessage = (err) => {
-  if (!err) return 'Terjadi kesalahan.';
-  // ApiError / Error instance
-  if (typeof err.message === 'string' && err.message) return err.message;
-  // Object mentah dengan properti message / error / detail
-  if (typeof err === 'object') {
-    if (typeof err.message === 'string' && err.message) return err.message;
-    if (typeof err.error === 'string' && err.error) return err.error;
-    if (typeof err.detail === 'string' && err.detail) return err.detail;
-    return JSON.stringify(err);
-  }
-  return String(err);
-};
 
 const Avatar = ({ user, size = 40 }) => (
   <div className="social-avatar" style={{ width: size, height: size }}>

@@ -1,26 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../services/api';
+import { getErrorMessage } from '../../utils/errorMessage';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { Icon } from '../UI/Icon';
 import { useUserProgress } from '../../hooks/useUserProgress';
 import './Social.css';
 
-// Ekstrak pesan error secara aman dari berbagai bentuk respons error (ApiError,
-// Error, atau object mentah dari API). Selalu mengembalikan string.
-const getErrorMessage = (err) => {
-  if (!err) return 'Terjadi kesalahan.';
-  if (typeof err.message === 'string' && err.message) return err.message;
-  if (typeof err === 'object') {
-    if (typeof err.message === 'string' && err.message) return err.message;
-    if (typeof err.error === 'string' && err.error) return err.error;
-    if (typeof err.detail === 'string' && err.detail) return err.detail;
-    return JSON.stringify(err);
-  }
-  return String(err);
-};
-
 const setErrorNotice = (setNotice, err, fallback) => {
-  setNotice({ type: 'error', text: getErrorMessage(err) || fallback || 'Terjadi kesalahan.' });
+  setNotice({ type: 'error', text: getErrorMessage(err, fallback || 'Terjadi kesalahan.') });
 };
 
 const DIFFS = [

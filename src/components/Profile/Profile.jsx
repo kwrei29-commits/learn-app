@@ -5,6 +5,7 @@ import { Icon } from '../UI/Icon';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { getErrorMessage } from '../../utils/errorMessage';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import './Profile.css';
 
@@ -159,7 +160,7 @@ export const Profile = ({ onNavigate }) => {
       clearPendingAvatar();
       setSuccess('Avatar berhasil disimpan dan langsung disinkronkan ke navbar, dashboard, dan halaman profil.');
     } catch (err) {
-      setError(err?.message || 'Gagal mengunggah avatar. Periksa koneksi lalu coba lagi.');
+      setError(getErrorMessage(err, 'Gagal mengunggah avatar. Periksa koneksi lalu coba lagi.'));
     } finally {
       setUploading(false);
     }

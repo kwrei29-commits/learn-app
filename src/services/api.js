@@ -8,6 +8,16 @@ export class ApiError extends Error {
   }
 }
 
+const errorMessageFrom = (data, status) => {
+  for (const candidate of [data?.message, data?.error]) {
+    if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+    if (candidate && typeof candidate === 'object' && typeof candidate.message === 'string' && candidate.message.trim()) {
+      return candidate.message.trim();
+    }
+  }
+  return `Permintaan gagal (${status}).`;
+};
+
 const request = async (path, { method = 'GET', body } = {}) => {
   let response;
   try {
@@ -33,7 +43,7 @@ const request = async (path, { method = 'GET', body } = {}) => {
   }
 
   if (!response.ok) {
-    const message = data?.message || data?.error || `Permintaan gagal (${response.status}).`;
+    const message = errorMessageFrom(data, response.status);
     throw new ApiError(message, response.status, data);
   }
 
@@ -66,11 +76,11 @@ const uploadRequest = async (path, file) => {
   }
 
   if (!response.ok) {
-    let message = data?.message || data?.error;
-    if (!message && response.status === 413) {
+    let message = errorMessageFrom(data, response.status);
+    if (response.status === 413) {
       message = 'Ukuran file terlalu besar. Maksimal 4 MB.';
     }
-    throw new ApiError(message || `Upload gagal (${response.status}).`, response.status, data);
+    throw new ApiError(message, response.status, data);
   }
 
   return data;

@@ -463,7 +463,10 @@ export const handleApi = async (req, res, url) => {
     return json(res, 404, { error: 'not_found', message: 'Endpoint tidak ditemukan.' });
   } catch (error) {
     if (error?.status && error?.code) {
-      return json(res, error.status, { error: error.code, message: error.message });
+      const message = typeof error.message === 'string' && error.message
+        ? error.message
+        : (typeof error.code === 'string' ? error.code : 'Terjadi kesalahan.');
+      return json(res, error.status, { error: error.code, message });
     }
     const context = {
       method,
