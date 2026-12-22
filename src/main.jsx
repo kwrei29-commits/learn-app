@@ -6,8 +6,21 @@ import { AuthProvider } from './context/AuthContext.jsx'
 
 // Register Service Worker for PWA
 if ('serviceWorker' in navigator) {
+  // When a freshly deployed service worker takes control, reload once so the
+  // page runs the new JS/CSS instead of the stale cached version.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
   navigator.serviceWorker.register('/sw.js', { type: 'module' })
-    .then(reg => console.log('[SW] Registered:', reg.scope))
+    .then(reg => {
+      console.log('[SW] Registered:', reg.scope);
+      reg.update().catch(() => {});
+    })
     .catch(err => console.error('[SW] Registration failed:', err))
 }
 

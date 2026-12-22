@@ -4,9 +4,28 @@ import { getErrorMessage } from '../../utils/errorMessage';
 import { Icon } from '../UI/Icon';
 import './Social.css';
 
+const nameOf = (user) => {
+  const fullName = typeof user?.fullName === 'string' ? user.fullName.trim() : '';
+  const username = typeof user?.username === 'string' ? user.username.trim() : '';
+  return fullName || username || 'Pengguna';
+};
+
+// Pastikan field dari API selalu bertipe yang aman dirender, supaya tidak ada
+// "[object Object]" di kartu hasil pencarian.
+const normalizeSearchUser = (user) => {
+  if (!user || typeof user !== 'object') return null;
+  return {
+    ...user,
+    fullName: typeof user.fullName === 'string' ? user.fullName : '',
+    username: typeof user.username === 'string' ? user.username : '',
+    level: Number.isFinite(Number(user.level)) ? Number(user.level) : 1,
+    xp: Number.isFinite(Number(user.xp)) ? Number(user.xp) : 0,
+  };
+};
+
 const Avatar = ({ user, size = 40 }) => (
   <div className="social-avatar" style={{ width: size, height: size }}>
-    {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <span>{(user?.fullName || user?.username || '?').charAt(0).toUpperCase()}</span>}
+    {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <span>{nameOf(user).charAt(0).toUpperCase()}</span>}
     <span className={`presence-dot ${user?.isOnline ? 'online' : 'offline'}`} aria-label={user?.isOnline ? 'Online' : 'Offline'} />
   </div>
 );
@@ -64,7 +83,8 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
     try {
       const res = await api.searchUsers(term);
       if (seq !== searchSeqRef.current) return;
-      setResults(Array.isArray(res?.users) ? res.users : []);
+      const users = Array.isArray(res?.users) ? res.users : [];
+      setResults(users.map(normalizeSearchUser).filter(Boolean));
     } catch (e) {
       if (seq === searchSeqRef.current && !silent) setErrorNotice(e, 'Gagal mencari pengguna.');
     } finally {
@@ -118,7 +138,7 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
         </div>
       </div>
 
-      {notice && <div className={`social-notice ${notice.type}`}>{notice.text}</div>}
+      {notice && <div className={`social-notice ${notice.type}`}>{typeof notice.text === 'string' ? notice.text : 'Terjadi kesalahan.'}</div>}
 
       <div className="social-tabs">
         <button className={`social-tab ${tab === 'friends' ? 'active' : ''}`} onClick={() => setTab('friends')}>Teman ({friends.length})</button>
@@ -190,8 +210,8 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
                   <div key={u.id} className="social-card">
                     <Avatar user={u} />
                     <div className="social-card-body">
-                      <div className="social-card-name">{u.fullName || u.username}</div>
-                      <div className="social-card-meta">@{u.username} • Lv {u.level} • {u.xp} XP</div>
+                      <div className="social-card-name">{u.fullName || u.username || 'Pengguna'}</div>
+                      <div className="social-card-meta">@{u.username || 'pengguna'} • Lv {u.level} • {u.xp} XP</div>
                     </div>
                     <div className="social-actions">
                       {u.relationship === 'friend' && <span className="social-status-pill online">Teman</span>}
