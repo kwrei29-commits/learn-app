@@ -9,6 +9,7 @@ import { api } from '../../services/api';
 import { getErrorMessage } from '../../utils/errorMessage';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { localizedModuleName } from '../../data/contentI18n';
+import { AvatarCropModal } from './AvatarCropModal';
 import './Profile.css';
 
 const MAX_AVATAR_BYTES = 4 * 1024 * 1024;
@@ -39,6 +40,9 @@ export const Profile = ({ onNavigate }) => {
   const { t, language } = useLanguage();
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef(null);
+  const cropUrlRef = useRef(null);
+
+  const [cropSrc, setCropSrc] = useState(null);
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -90,7 +94,18 @@ export const Profile = ({ onNavigate }) => {
       URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = null;
     }
+    if (cropUrlRef.current) {
+      URL.revokeObjectURL(cropUrlRef.current);
+      cropUrlRef.current = null;
+    }
   }, []);
+
+  const revokeCropUrl = () => {
+    if (cropUrlRef.current) {
+      URL.revokeObjectURL(cropUrlRef.current);
+      cropUrlRef.current = null;
+    }
+  };
 
   const revokePreviewUrl = () => {
     if (previewUrlRef.current) {
@@ -101,6 +116,8 @@ export const Profile = ({ onNavigate }) => {
 
   const clearPendingAvatar = () => {
     revokePreviewUrl();
+    revokeCropUrl();
+    setCropSrc(null);
     setSelectedFile(null);
     setPreviewUrl(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -152,11 +169,18 @@ export const Profile = ({ onNavigate }) => {
       return;
     }
 
-    revokePreviewUrl();
+    revokeCropUrl();
     const objectUrl = URL.createObjectURL(file);
-    previewUrlRef.current = objectUrl;
+    cropUrlRef.current = objectUrl;
+    setCropSrc(objectUrl);
+  };
+
+  const applyCrop = (file, preview) => {
+    revokeCropUrl();
+    setCropSrc(null);
+    revokePreviewUrl();
     setSelectedFile(file);
-    setPreviewUrl(objectUrl);
+    setPreviewUrl(preview);
   };
 
   const handleCancelPreview = () => {
@@ -927,6 +951,14 @@ export const Profile = ({ onNavigate }) => {
           />
         </div>
       </section>
+
+      {cropSrc && (
+        <AvatarCropModal
+          src={cropSrc}
+          onCancel={clearPendingAvatar}
+          onApply={applyCrop}
+        />
+      )}
     </div>
   );
 };

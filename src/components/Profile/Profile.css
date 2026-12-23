@@ -930,3 +930,86 @@
 .profile-cat-fill { height:100%; background:linear-gradient(90deg, var(--color-primary), #8b7cf6); border-radius:var(--radius-full); }
 .btn-like { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:var(--radius-md); border:1px solid var(--border-medium); background:var(--bg-card); color:var(--text-primary); font-size:0.85rem; font-weight:700; cursor:pointer; }
 .btn-like:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* ---------- Avatar crop ---------- */
+.avatar-crop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 10, 30, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn var(--transition-fast) ease;
+}
+
+.avatar-crop-modal {
+  width: min(100%, 360px);
+  padding: 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  text-align: center;
+}
+
+.avatar-crop-modal h3 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+}
+
+.avatar-crop-hint {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.avatar-crop-viewport {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-tertiary);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.avatar-crop-viewport:active {
+  cursor: grabbing;
+}
+
+.avatar-crop-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  pointer-events: none;
+}
+
+.avatar-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.avatar-crop-zoom input {
+  flex: 1;
+  accent-color: var(--color-primary);
+}
+
+.avatar-crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
