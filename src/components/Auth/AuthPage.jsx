@@ -1,5 +1,6 @@
 import { useEffect, useState, memo } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Button } from '../UI/Button';
 import { Icon } from '../UI/Icon';
 import './AuthPage.css';
@@ -78,45 +79,49 @@ const BrandMark = ({ size = 38 }) => (
   </svg>
 );
 
-const PasswordField = memo(({ id, label, value, onChange, placeholder, autoComplete, disabled, show, onToggle, testId, toggleTestId, hint }) => (
-  <div className="auth-field">
-    <div className="auth-label-row">
-      <label htmlFor={id}>{label}</label>
-      {hint && <span className="auth-field-hint">{hint}</span>}
+const PasswordField = memo(({ id, label, value, onChange, placeholder, autoComplete, disabled, show, onToggle, testId, toggleTestId, hint }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="auth-field">
+      <div className="auth-label-row">
+        <label htmlFor={id}>{label}</label>
+        {hint && <span className="auth-field-hint">{hint}</span>}
+      </div>
+      <div className="auth-password-wrap">
+        <input
+          id={id}
+          name={id}
+          type={show ? 'text' : 'password'}
+          className="auth-input auth-input-password"
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          maxLength={128}
+          disabled={disabled}
+          data-testid={testId}
+        />
+        <button
+          type="button"
+          className="auth-password-toggle"
+          onClick={onToggle}
+          aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')}
+          aria-pressed={show}
+          aria-controls={id}
+          disabled={disabled}
+          data-testid={toggleTestId}
+        >
+          <Icon name={show ? 'eyeOff' : 'eye'} size={16} />
+          <span>{show ? t('auth.hide') : t('auth.show')}</span>
+        </button>
+      </div>
     </div>
-    <div className="auth-password-wrap">
-      <input
-        id={id}
-        name={id}
-        type={show ? 'text' : 'password'}
-        className="auth-input auth-input-password"
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        maxLength={128}
-        disabled={disabled}
-        data-testid={testId}
-      />
-      <button
-        type="button"
-        className="auth-password-toggle"
-        onClick={onToggle}
-        aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}
-        aria-pressed={show}
-        aria-controls={id}
-        disabled={disabled}
-        data-testid={toggleTestId}
-      >
-        <Icon name={show ? 'eyeOff' : 'eye'} size={16} />
-        <span>{show ? 'Sembunyikan' : 'Tampilkan'}</span>
-      </button>
-    </div>
-  </div>
-));
+  );
+});
 
 export const AuthPage = memo(({ onSuccess, onCancel }) => {
   const { authModal, openAuth, login, register } = useAuth();
+  const { t } = useLanguage();
   const mode = authModal?.mode === 'register' ? 'register' : 'login';
   const returnTo = authModal?.returnTo || null;
   const onlyAchievements = returnTo === 'achievements';
@@ -149,7 +154,7 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
     const destination = returnTo || 'dashboard';
     setPassword('');
     setConfirm('');
-    setSuccess(mode === 'register' ? 'Akun berhasil dibuat! Mengalihkan...' : 'Masuk berhasil! Mengalihkan...');
+    setSuccess(mode === 'register' ? t('auth.successRegister') : t('auth.successLogin'));
     // Delay sebentar biar user baca success message
     setTimeout(() => {
       onSuccess?.(destination);
@@ -223,34 +228,32 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
           </div>
 
           <div className="auth-showcase-copy">
-            <span className="auth-eyebrow">{mode === 'login' ? 'Senang melihatmu lagi' : 'Gratis, tanpa langganan'}</span>
-            <h1>{mode === 'login' ? 'Lanjutkan petualangan belajarmu.' : 'Buat akun belajarmu dalam hitungan detik.'}</h1>
+            <span className="auth-eyebrow">{mode === 'login' ? t('auth.loginEyebrow') : t('auth.registerEyebrow')}</span>
+            <h1>{mode === 'login' ? t('auth.loginHero') : t('auth.registerHero')}</h1>
             <p>
-              {mode === 'login'
-                ? 'Masuk dengan email untuk membuka progres, XP, level, avatar, dan achievement yang tersimpan di akunmu.'
-                : 'Satu akun untuk semua progres belajarmu. Cukup nama, email, dan password — tanpa biaya, tanpa kartu kredit.'}
+              {mode === 'login' ? t('auth.loginHeroSub') : t('auth.registerHeroSub')}
             </p>
           </div>
 
           <ul className="auth-benefits">
             <li>
               <span className="auth-benefit-icon" aria-hidden="true"><Icon name="star" size={18} /></span>
-              <div><strong>XP &amp; level tersimpan</strong><span>Progres belajar menempel di akun, bukan cuma di perangkat.</span></div>
+              <div><strong>{t('auth.benefit1Title')}</strong><span>{t('auth.benefit1Desc')}</span></div>
             </li>
             <li>
               <span className="auth-benefit-icon" aria-hidden="true"><Icon name="trophy" size={18} /></span>
-              <div><strong>Klaim pencapaian sekali saja</strong><span>Status klaim tercatat aman di database akunmu.</span></div>
+              <div><strong>{t('auth.benefit2Title')}</strong><span>{t('auth.benefit2Desc')}</span></div>
             </li>
             <li>
               <span className="auth-benefit-icon" aria-hidden="true"><Icon name="image" size={18} /></span>
-              <div><strong>Avatar pribadimu sendiri</strong><span>Ganti foto profil kapan saja dan langsung tersinkron.</span></div>
+              <div><strong>{t('auth.benefit3Title')}</strong><span>{t('auth.benefit3Desc')}</span></div>
             </li>
           </ul>
 
           {onlyAchievements && (
             <div className="auth-context-note" data-testid="auth-return-note">
               <Icon name="trophy" size={18} />
-              <span>Halaman <strong>Pencapaian</strong> butuh akun. Setelah masuk atau mendaftar, kamu akan langsung diarahkan kembali ke sana.</span>
+              <span>{t('auth.returnNote')}</span>
             </div>
           )}
 
@@ -263,7 +266,7 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
         </aside>
 
         <section className="auth-panel" aria-labelledby="auth-heading">
-          <div className="auth-tabs" role="tablist" aria-label="Pilih Masuk atau Daftar">
+          <div className="auth-tabs" role="tablist" aria-label={t('auth.switchTabs')}>
             <button
               type="button"
               role="tab"
@@ -275,7 +278,7 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
               disabled={submitting}
               data-testid="auth-tab-login"
             >
-              Masuk
+              {t('auth.loginTab')}
             </button>
             <button
               type="button"
@@ -288,23 +291,21 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
               disabled={submitting}
               data-testid="auth-tab-register"
             >
-              Daftar
+              {t('auth.registerTab')}
             </button>
           </div>
 
           <div className="auth-panel-head">
-            <h2 id="auth-heading">{mode === 'login' ? 'Masuk ke akunmu' : 'Buat akun gratis'}</h2>
+            <h2 id="auth-heading">{mode === 'login' ? t('auth.loginHeading') : t('auth.registerHeading')}</h2>
             <p>
-              {mode === 'login'
-                ? 'Isi email dan password yang terdaftar di LearnHub.'
-                : 'Lengkapi data di bawah. Setelah berhasil, kamu langsung masuk otomatis.'}
+              {mode === 'login' ? t('auth.loginSub') : t('auth.registerSub')}
             </p>
           </div>
 
           {onlyAchievements && (
             <div className="auth-return-banner" data-testid="auth-return-banner">
               <Icon name="target" size={18} />
-              <span>{mode === 'login' ? 'Masuk' : 'Daftar'} dulu, lalu kembali otomatis ke halaman <strong>Pencapaian</strong>.</span>
+              <span>{t('auth.returnBanner', { action: mode === 'login' ? t('nav.login') : t('auth.registerTab') })}</span>
             </div>
           )}
 
@@ -338,7 +339,7 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
                   label="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan password"
+                  placeholder={t('auth.passwordPlaceholder')}
                   autoComplete="current-password"
                   disabled={submitting}
                   show={showPassword}
@@ -364,11 +365,11 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
                   className="auth-submit-btn"
                   data-testid="login-submit"
                 >
-                  {submitting ? 'Memeriksa...' : 'Masuk'}
+                  {submitting ? t('auth.loginLoading') : t('auth.loginBtn')}
                 </Button>
 
                 <p className="auth-switch">
-                  Belum punya akun?{' '}
+                  {t('auth.noAccount')}{' '}
                   <button
                     type="button"
                     className="auth-switch-btn"
@@ -376,7 +377,7 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
                     disabled={submitting}
                     data-testid="go-register"
                   >
-                    Daftar gratis
+                    {t('auth.registerFree')}
                   </button>
                 </p>
               </form>
@@ -391,7 +392,7 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
                     className="auth-input"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Contoh: Budi Santoso"
+                    placeholder={t('auth.fullNamePlaceholder')}
                     autoComplete="name"
                     maxLength={60}
                     disabled={submitting}
@@ -423,10 +424,10 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
                 <PasswordField
                   id="auth-password"
                   label="Password"
-                  hint="Minimal 8 karakter"
+                  hint={t('auth.min8')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Buat password yang aman"
+                  placeholder={t('auth.newPasswordPlaceholder')}
                   autoComplete="new-password"
                   disabled={submitting}
                   show={showPassword}
@@ -437,10 +438,10 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
 
                 <PasswordField
                   id="auth-confirm"
-                  label="Konfirmasi password"
+                  label={t('auth.confirmPassword')}
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="Ulangi password"
+                  placeholder={t('auth.confirmPlaceholder')}
                   autoComplete="new-password"
                   disabled={submitting}
                   show={showConfirm}
@@ -472,11 +473,11 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
                   className="auth-submit-btn"
                   data-testid="register-submit"
                 >
-                  {submitting ? 'Membuat akun...' : 'Buat Akun'}
+                  {submitting ? t('auth.registerLoading') : t('auth.registerBtn')}
                 </Button>
 
                 <p className="auth-switch">
-                  Sudah punya akun?{' '}
+                  {t('auth.haveAccount')}{' '}
                   <button
                     type="button"
                     className="auth-switch-btn"
@@ -484,7 +485,7 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
                     disabled={submitting}
                     data-testid="go-login"
                   >
-                    Masuk di sini
+                    {t('auth.loginHere')}
                   </button>
                 </p>
               </form>
@@ -493,11 +494,11 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
 
           <p className="auth-security-note">
             <Icon name="lock" size={16} />
-            <span>Password di-hash dengan scrypt di server dan sesi disimpan sebagai cookie HttpOnly. Tidak ada password yang disimpan di localStorage.</span>
+            <span>{t('auth.securityNote')}</span>
           </p>
 
           <button type="button" className="auth-back-btn" onClick={() => onCancel?.()} disabled={submitting} data-testid="auth-back-btn">
-            <Icon name="chevronLeft" size={16} /> Kembali ke Dashboard
+            <Icon name="chevronLeft" size={16} /> {t('auth.backDashboard')}
           </button>
         </section>
       </div>
