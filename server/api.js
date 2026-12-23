@@ -288,6 +288,29 @@ export const handleApi = async (req, res, url) => {
       return json(res, 200, { ok: true });
     }
 
+    if (pathname === '/api/auth/email' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      const body = await readJsonBody(req);
+      const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const email = normalizeEmail(body.email);
+      if (!currentPassword || !email) {
+        return json(res, 400, { error: 'invalid_input', message: 'Email baru dan password wajib diisi.' });
+      }
+      if (!verifyPassword(currentPassword, user.password_salt, user.password_hash)) {
+        return json(res, 400, { error: 'invalid_current_password', message: 'Password tidak sesuai.' });
+      }
+      if ((user.email_lower || '') === email) {
+        return json(res, 400, { error: 'same_email', message: 'Email baru harus berbeda dari email sekarang.' });
+      }
+      if (await db.get('SELECT id FROM users WHERE email_lower = ? AND id != ?', [email, user.id])) {
+        return json(res, 409, { error: 'email_taken', message: 'Email sudah digunakan akun lain.' });
+      }
+      await db.run('UPDATE users SET email = ?, email_lower = ?, updated_at = ? WHERE id = ?',
+        [email, email, Date.now(), user.id]);
+      return json(res, 200, { ok: true, email });
+    }
+
     // ---------- PROFILE ----------
     if (pathname === '/api/profile' && method === 'PATCH') {
       const user = await getAuthUser(db, req);

@@ -58,6 +58,12 @@ export const Profile = ({ onNavigate }) => {
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
 
+  const [newEmail, setNewEmail] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
+  const [savingEmail, setSavingEmail] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [emailSuccess, setEmailSuccess] = useState('');
+
   const userId = user?.id || null;
   const accountName = user ? (user.fullName || user.username || '') : '';
 
@@ -265,6 +271,38 @@ export const Profile = ({ onNavigate }) => {
       setPasswordError(getErrorMessage(err, 'Gagal mengganti password. Periksa koneksi lalu coba lagi.'));
     } finally {
       setSavingPassword(false);
+    }
+  };
+
+  const handleChangeEmail = async (event) => {
+    event.preventDefault();
+    if (!user || savingEmail) return;
+    setEmailError('');
+    setEmailSuccess('');
+    const email = newEmail.trim();
+    if (!email || !emailPassword) {
+      setEmailError('Email baru dan password wajib diisi.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailError('Format email tidak valid. Contoh: nama@email.com.');
+      return;
+    }
+    if (email.toLowerCase() === (user.email || '').toLowerCase()) {
+      setEmailError('Email baru harus berbeda dari email sekarang.');
+      return;
+    }
+    setSavingEmail(true);
+    try {
+      const result = await api.changeEmail({ email, currentPassword: emailPassword });
+      updateUser({ email: result?.email || email });
+      setNewEmail('');
+      setEmailPassword('');
+      setEmailSuccess('Email berhasil diganti.');
+    } catch (err) {
+      setEmailError(getErrorMessage(err, 'Gagal mengganti email. Periksa koneksi lalu coba lagi.'));
+    } finally {
+      setSavingEmail(false);
     }
   };
 
@@ -685,6 +723,43 @@ export const Profile = ({ onNavigate }) => {
             <div className="profile-goal-row">
               <Button type="submit" variant="primary" size="sm" disabled={savingPassword}>
                 {savingPassword ? 'Menyimpan...' : 'Ganti Password'}
+              </Button>
+            </div>
+          </form>
+
+          <form className="profile-goal-card" onSubmit={handleChangeEmail}>
+            <p className="profile-stats-subtitle" style={{ margin: '0 0 8px' }}>
+              Ganti email login. Masukkan password untuk konfirmasi.
+            </p>
+            <div className="profile-password-field">
+              <label className="profile-goal-label" htmlFor="new-email">Email baru</label>
+              <input
+                id="new-email"
+                className="profile-goal-input profile-password-input"
+                type="email"
+                autoComplete="email"
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                disabled={savingEmail}
+              />
+            </div>
+            <div className="profile-password-field">
+              <label className="profile-goal-label" htmlFor="email-password">Password saat ini</label>
+              <input
+                id="email-password"
+                className="profile-goal-input profile-password-input"
+                type="password"
+                autoComplete="current-password"
+                value={emailPassword}
+                onChange={(e) => setEmailPassword(e.target.value)}
+                disabled={savingEmail}
+              />
+            </div>
+            {emailError && <p className="profile-goal-hint profile-password-error" role="alert">{emailError}</p>}
+            {emailSuccess && <p className="profile-goal-hint profile-password-success" role="status">{emailSuccess}</p>}
+            <div className="profile-goal-row">
+              <Button type="submit" variant="primary" size="sm" disabled={savingEmail}>
+                {savingEmail ? 'Menyimpan...' : 'Ganti Email'}
               </Button>
             </div>
           </form>

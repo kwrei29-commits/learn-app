@@ -237,3 +237,31 @@ test('active sessions can be listed and revoked one by one', async () => {
   const selfRevoke = await jo.client.req('DELETE', `/api/auth/sessions/${current.id}`);
   assert.equal(selfRevoke.status, 404);
 });
+
+test('email change requires password and enforces uniqueness', async () => {
+  const kai = await register('Kai');
+  const luna = await register('Luna');
+
+  const wrongPw = await kai.client.req('POST', '/api/auth/email', { email: 'kai.new@social.test', currentPassword: 'wrong' });
+  assert.equal(wrongPw.status, 400);
+  assert.equal(wrongPw.data.error, 'invalid_current_password');
+
+  const invalid = await kai.client.req('POST', '/api/auth/email', { email: 'bukan-email', currentPassword: 'Password123!' });
+  assert.equal(invalid.status, 400);
+
+  const same = await kai.client.req('POST', '/api/auth/email', { email: kai.email, currentPassword: 'Password123!' });
+  assert.equal(same.status, 400);
+  assert.equal(same.data.error, 'same_email');
+
+  const taken = await kai.client.req('POST', '/api/auth/email', { email: luna.email, currentPassword: 'Password123!' });
+  assert.equal(taken.status, 409);
+
+  const ok = await kai.client.req('POST', '/api/auth/email', { email: 'kai.baru@social.test', currentPassword: 'Password123!' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.email, 'kai.baru@social.test');
+
+  const oldLogin = await new Client().req('POST', '/api/auth/login', { email: kai.email, password: 'Password123!' });
+  assert.equal(oldLogin.status, 401);
+  const newLogin = await new Client().req('POST', '/api/auth/login', { email: 'kai.baru@social.test', password: 'Password123!' });
+  assert.equal(newLogin.status, 200);
+});
