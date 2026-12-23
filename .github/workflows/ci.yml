@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -9,15 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - uses: browser-actions/setup-chrome@v1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Setup Chrome for e2e tests
         id: chrome
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
-      - run: npm test
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Test
+        run: npm test
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
