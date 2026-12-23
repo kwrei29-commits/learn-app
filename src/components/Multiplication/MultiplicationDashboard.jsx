@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Card, StatCard } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
 import { Modal } from '../../components/UI/Modal';
@@ -24,35 +24,43 @@ export const MultiplicationDashboard = ({ onBack }) => {
   const game = useMultiplicationGame(0);
   const table = useInteractiveTable(50);
 
-  // Record practice answers
+  // Record practice answers once per feedback object (never mutate hook state).
+  const recordedPracticeRef = useRef(null);
   useEffect(() => {
-    if (practice.feedback && !practice.feedback.recorded) {
-      const isCorrect = practice.feedback.isCorrect;
-      recordAnswer(isCorrect, 'multiplication', 'practice');
-      // Mark as recorded
-      practice.feedback.recorded = true;
-    }
+    const feedback = practice.feedback;
+    if (!feedback || recordedPracticeRef.current === feedback) return;
+    recordedPracticeRef.current = feedback;
+    recordAnswer(feedback.isCorrect, 'multiplication', 'practice');
   }, [practice.feedback, recordAnswer]);
 
-  // Record game answers
+  // Record game answers once per feedback object.
+  const recordedGameRef = useRef(null);
   useEffect(() => {
-    if (game.feedback && !game.feedback.recorded) {
-      const isCorrect = game.feedback.isCorrect;
-      recordAnswer(isCorrect, 'multiplication', 'game');
-      game.feedback.recorded = true;
-    }
+    const feedback = game.feedback;
+    if (!feedback || recordedGameRef.current === feedback) return;
+    recordedGameRef.current = feedback;
+    recordAnswer(feedback.isCorrect, 'multiplication', 'game');
   }, [game.feedback, recordAnswer]);
 
   // Record game completion (only once per session, and only when a level is actually completed)
+  const {
+    isLevelComplete: gameLevelComplete,
+    isGameOver: gameOver,
+    score: gameScore,
+    lives: gameLives,
+    elapsedTime: gameElapsedTime,
+    level: gameLevel,
+    scoreSubmitted,
+    setScoreSubmitted,
+  } = game;
   useEffect(() => {
-    if ((game.isLevelComplete || game.isGameOver) && !game.scoreSubmitted) {
-      if (game.isLevelComplete) {
-        const perfect = game.lives === (game.level?.lives || 3);
-        recordGameComplete('multiplication', game.level?.level || 1, game.score, perfect, game.lives, game.elapsedTime);
-      }
-      game.setScoreSubmitted(true);
+    if (!((gameLevelComplete || gameOver) && !scoreSubmitted)) return;
+    if (gameLevelComplete) {
+      const perfect = gameLives === (gameLevel?.lives || 3);
+      recordGameComplete('multiplication', gameLevel?.level || 1, gameScore, perfect, gameLives, gameElapsedTime);
     }
-  }, [game.isLevelComplete, game.isGameOver, game.score, game.lives, game.elapsedTime, game.level, game.scoreSubmitted, game.setScoreSubmitted, recordGameComplete]);
+    setScoreSubmitted(true);
+  }, [gameLevelComplete, gameOver, gameScore, gameLives, gameElapsedTime, gameLevel, scoreSubmitted, setScoreSubmitted, recordGameComplete]);
 
   const modes = [
     { id: 'practice', label: 'Latihan Soal', icon: 'pencil', desc: 'Soal acak dengan skor & streak' },

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
+import { useUserProgress } from '../../hooks/useUserProgress';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement } from '../../data/gamification';
 import { Icon, achievementIcon } from '../UI/Icon';
 import './BadgeCollection.css';

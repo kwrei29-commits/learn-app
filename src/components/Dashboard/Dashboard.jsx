@@ -364,7 +364,6 @@ export const Dashboard = ({ onNavigate }) => {
               category={cat}
               isActive={activeCategory === cat.id}
               onClick={() => handleCategoryClick(cat.id)}
-              progress={progressToUse.modules[cat.modules[0]] || {}}
             />
           ))}
         </div>
@@ -598,7 +597,7 @@ const activityIcon = (type) => {
   }
 };
 
-const CategoryCard = ({ category, isActive, onClick, progress }) => (
+const CategoryCard = ({ category, isActive, onClick }) => (
   <button
     className={`category-card ${isActive ? 'active' : ''}`}
     data-category={category.id}

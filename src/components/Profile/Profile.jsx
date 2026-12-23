@@ -32,7 +32,7 @@ const ProfileStatCard = ({ label, value, icon, color }) => (
 );
 
 export const Profile = ({ onNavigate }) => {
-  const { progress, loading, uploadAvatar, updateProfile: updateLocalProfile, updateSettings, xpToNext, stats } = useUserProgress();
+  const { progress, loading, uploadAvatar, updateProfile: updateLocalProfile, xpToNext, stats } = useUserProgress();
   const { user, openAuth, logout, updateUser } = useAuth();
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef(null);

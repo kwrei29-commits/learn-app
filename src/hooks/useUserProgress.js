@@ -420,7 +420,7 @@ export const useUserProgress = () => {
   }, [saveProgress]);
 
   // Record question answer
-  const recordAnswer = useCallback((isCorrect, module, mode = 'practice', extra = {}) => {
+  const recordAnswer = useCallback((isCorrect, module, mode = 'practice', _extra = {}) => {
     if (!progressRef.current) return;
     const current = progressRef.current;
 

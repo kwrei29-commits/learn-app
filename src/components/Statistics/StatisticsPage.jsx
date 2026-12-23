@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Icon } from '../UI/Icon';
 import { useUserProgress, formatNumber, formatTime } from '../../hooks/useUserProgress';
 import './StatisticsPage.css';

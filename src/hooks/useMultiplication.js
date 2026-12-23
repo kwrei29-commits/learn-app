@@ -115,6 +115,14 @@ export const useMultiplicationGame = (initialLevelIndex = 0) => {
   const [startTime, setStartTime] = useState(null);
   const [questionStartTime, setQuestionStartTime] = useState(null);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
+  const advanceTimerRef = useRef(null);
+
+  const clearAdvanceTimer = useCallback(() => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  }, []);
 
   const generateLevelQuestions = useCallback((levelData) => {
     const qs = [];
@@ -134,6 +142,7 @@ export const useMultiplicationGame = (initialLevelIndex = 0) => {
   }, []);
 
   const startGame = useCallback((levelIdx = levelIndex) => {
+    clearAdvanceTimer();
     const safeIdx = Math.max(0, Math.min(GAME_LEVELS.length - 1, levelIdx));
     const levelData = GAME_LEVELS[safeIdx];
     const qs = generateLevelQuestions(levelData);
@@ -148,7 +157,7 @@ export const useMultiplicationGame = (initialLevelIndex = 0) => {
     setScoreSubmitted(false);
     setStartTime(Date.now());
     setQuestionStartTime(Date.now());
-  }, [generateLevelQuestions, levelIndex]);
+  }, [generateLevelQuestions, levelIndex, clearAdvanceTimer]);
 
   const answerQuestion = useCallback((selectedAnswer) => {
     if (isGameOver || isLevelComplete) return;
@@ -176,15 +185,24 @@ export const useMultiplicationGame = (initialLevelIndex = 0) => {
 
     // Out of lives: game over, don't advance to the next question
     if (newLives <= 0) {
-      setTimeout(() => setIsGameOver(true), 1300);
+      clearAdvanceTimer();
+      advanceTimerRef.current = setTimeout(() => {
+        advanceTimerRef.current = null;
+        setIsGameOver(true);
+      }, 1300);
       return isCorrect;
     }
 
     const nextIndex = currentQuestionIndex + 1;
+    clearAdvanceTimer();
     if (nextIndex >= questions.length) {
-      setTimeout(() => setIsLevelComplete(true), 1500);
+      advanceTimerRef.current = setTimeout(() => {
+        advanceTimerRef.current = null;
+        setIsLevelComplete(true);
+      }, 1500);
     } else {
-      setTimeout(() => {
+      advanceTimerRef.current = setTimeout(() => {
+        advanceTimerRef.current = null;
         setCurrentQuestionIndex(nextIndex);
         setQuestionStartTime(Date.now());
         setFeedback(null);
@@ -192,7 +210,7 @@ export const useMultiplicationGame = (initialLevelIndex = 0) => {
     }
 
     return isCorrect;
-  }, [questions, currentQuestionIndex, lives, score, isGameOver, isLevelComplete, questionStartTime]);
+  }, [questions, currentQuestionIndex, lives, score, isGameOver, isLevelComplete, questionStartTime, clearAdvanceTimer]);
 
   const nextLevel = useCallback(() => {
     if (levelIndex + 1 < GAME_LEVELS.length) {
@@ -203,6 +221,8 @@ export const useMultiplicationGame = (initialLevelIndex = 0) => {
   const resetGame = useCallback(() => {
     startGame(levelIndex);
   }, [startGame, levelIndex]);
+
+  useEffect(() => () => clearAdvanceTimer(), [clearAdvanceTimer]);
 
   return {
     level,
@@ -226,7 +246,7 @@ export const useMultiplicationGame = (initialLevelIndex = 0) => {
   };
 };
 
-export const useInteractiveTable = (maxNumber = 50) => {
+export const useInteractiveTable = (_maxNumber = 50) => {
   const [highlightedCell, setHighlightedCell] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
   const [selectedCol, setSelectedCol] = useState(null);

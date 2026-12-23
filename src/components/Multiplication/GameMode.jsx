@@ -45,35 +45,30 @@ export const GameMode = ({
   }, [timeLeft, currentQuestion, isGameOver, isLevelComplete, level, feedback, answerQuestion]);
 
   useEffect(() => {
-    if (isLevelComplete && !showLevelComplete) {
-      setTimeout(() => {
-        checkAchievements();
-        setShowLevelComplete(true);
-      }, 500);
-    }
-  }, [isLevelComplete]);
+    if (!isLevelComplete || showLevelComplete) return undefined;
+    const timer = setTimeout(() => {
+      const earned = [];
+      // Perfect game = tidak kehilangan satu nyawa pun (bonus kecepatan tidak
+      // boleh menggagalkan achievement seperti pada pengecekan skor lama).
+      if (lives === (level?.lives || 3)) {
+        const achievement = ACHIEVEMENTS.find(a => a.id === 'perfect_game');
+        if (achievement) earned.push(achievement);
+      }
+      if (level?.level === 6) {
+        const achievement = ACHIEVEMENTS.find(a => a.id === 'master_50');
+        if (achievement) earned.push(achievement);
+      }
+      setEarnedAchievements(earned);
+      setShowLevelComplete(true);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [isLevelComplete, showLevelComplete, lives, level]);
 
   useEffect(() => {
-    if (isGameOver && !showGameOver) {
-      setTimeout(() => setShowGameOver(true), 500);
-    }
-  }, [isGameOver]);
-
-  const checkAchievements = () => {
-    const newAchievements = [];
-    
-    if (lives === (level.lives || 3) && score === totalQuestions * 10) {
-      const achievement = ACHIEVEMENTS.find(a => a.id === 'perfect_game');
-      if (achievement) newAchievements.push(achievement);
-    }
-    
-    if (level.level === 6 && isLevelComplete) {
-      const achievement = ACHIEVEMENTS.find(a => a.id === 'master_50');
-      if (achievement) newAchievements.push(achievement);
-    }
-    
-    setEarnedAchievements(newAchievements);
-  };
+    if (!isGameOver || showGameOver) return undefined;
+    const timer = setTimeout(() => setShowGameOver(true), 500);
+    return () => clearTimeout(timer);
+  }, [isGameOver, showGameOver]);
 
   const handleAnswer = (selectedAnswer) => {
     if (feedback) return;
