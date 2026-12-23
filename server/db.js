@@ -84,6 +84,16 @@ const SCHEMA_STATEMENTS = [
     PRIMARY KEY (blocker_id, blocked_id)
   )`,
   'CREATE INDEX IF NOT EXISTS idx_user_blocks_blocked ON user_blocks(blocked_id)',
+  `CREATE TABLE IF NOT EXISTS user_reports (
+    id TEXT PRIMARY KEY,
+    reporter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reported_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL,
+    details TEXT,
+    created_at INTEGER NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_user_reports_reported ON user_reports(reported_id, created_at)',
+  'CREATE INDEX IF NOT EXISTS idx_user_reports_reporter ON user_reports(reporter_id, created_at)',
   `CREATE TABLE IF NOT EXISTS friend_requests (
     id TEXT PRIMARY KEY,
     from_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

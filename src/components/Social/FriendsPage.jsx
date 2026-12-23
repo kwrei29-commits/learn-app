@@ -42,6 +42,10 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
   const [searching, setSearching] = useState(false);
   const [notice, setNotice] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [reportTarget, setReportTarget] = useState(null);
+  const [reportReason, setReportReason] = useState('harassment');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportSending, setReportSending] = useState(false);
   const loadSeqRef = useRef(0);
   const searchSeqRef = useRef(0);
 
@@ -147,6 +151,32 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
   const unblock = async (targetId) => {
     try { await api.unblockUser(targetId); setNotice({ type: 'info', text: 'Blokir dibuka.' }); await refreshAfterAction(); }
     catch (e) { setErrorNotice(e, 'Gagal membuka blokir.'); }
+  };
+
+  const openReport = (user) => {
+    setReportTarget(user);
+    setReportReason('harassment');
+    setReportDetails('');
+  };
+
+  const submitReport = async () => {
+    if (!reportTarget || reportSending) return;
+    setReportSending(true);
+    try {
+      const res = await api.reportUser(reportTarget.id, { reason: reportReason, details: reportDetails });
+      setNotice({
+        type: 'info',
+        text: res?.alreadyReported
+          ? 'Laporan untuk pengguna ini sudah dikirim sebelumnya.'
+          : 'Laporan terkirim. Terima kasih sudah membantu menjaga komunitas.',
+      });
+      setReportTarget(null);
+      setReportDetails('');
+    } catch (e) {
+      setErrorNotice(e, 'Gagal mengirim laporan.');
+    } finally {
+      setReportSending(false);
+    }
   };
 
   return (
@@ -287,9 +317,54 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
             <div className="social-actions" style={{ marginTop: 18, justifyContent: 'flex-end' }}>
               <button className="quiz-nav-btn secondary" onClick={() => remove(selected.id)}>Hapus Teman</button>
               <button className="quiz-nav-btn secondary" onClick={() => block(selected.id)}>Blokir</button>
+              <button className="quiz-nav-btn secondary" onClick={() => openReport(selected)}>Laporkan</button>
               <button className="quiz-nav-btn primary" onClick={() => { onNavigate(`duel-invite-${selected.id}`); }}>Tantang Duel</button>
             </div>
             <button className="quiz-nav-btn secondary" style={{ marginTop: 10, width: '100%' }} onClick={() => setSelected(null)}>Tutup</button>
+          </div>
+        </div>
+      )}
+      {reportTarget && (
+        <div className="quiz-confirm-overlay" role="dialog" aria-modal="true" aria-label="Laporkan pengguna" onClick={(e) => { if (e.target === e.currentTarget && !reportSending) setReportTarget(null); }}>
+          <div className="quiz-confirm-modal social-profile-modal">
+            <h3>Laporkan @{reportTarget.username}</h3>
+            <p className="report-hint">Laporan dikirim ke moderasi. Pilih alasan yang paling sesuai.</p>
+            <div className="report-reasons" role="radiogroup" aria-label="Alasan laporan">
+              {[
+                ['harassment', 'Pelecehan / perundungan'],
+                ['spam', 'Spam'],
+                ['inappropriate', 'Konten tidak pantas'],
+                ['impersonation', 'Meniru orang lain'],
+                ['other', 'Lainnya'],
+              ].map(([value, label]) => (
+                <label key={value} className={`report-reason ${reportReason === value ? 'active' : ''}`}>
+                  <input
+                    type="radio"
+                    name="report-reason"
+                    value={value}
+                    checked={reportReason === value}
+                    onChange={() => setReportReason(value)}
+                    disabled={reportSending}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+            <textarea
+              className="social-input report-details"
+              rows={3}
+              maxLength={500}
+              placeholder="Detail tambahan (opsional)"
+              value={reportDetails}
+              onChange={(e) => setReportDetails(e.target.value)}
+              disabled={reportSending}
+            />
+            <div className="social-actions" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
+              <button className="quiz-nav-btn secondary" onClick={() => setReportTarget(null)} disabled={reportSending}>Batal</button>
+              <button className="quiz-nav-btn primary" onClick={submitReport} disabled={reportSending}>
+                {reportSending ? 'Mengirim...' : 'Kirim Laporan'}
+              </button>
+            </div>
           </div>
         </div>
       )}

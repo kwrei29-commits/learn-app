@@ -22,6 +22,8 @@ import {
   blockUser,
   unblockUser,
   listBlockedUsers,
+  reportUser,
+  listReports,
   createDuelInvite,
   acceptDuel,
   rejectDuel,
@@ -452,6 +454,12 @@ export const handleApi = async (req, res, url) => {
       return json(res, 200, await listBlockedUsers(db, user.id));
     }
 
+    if (pathname === '/api/users/reports' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await listReports(db, user.id));
+    }
+
     const blockMatch = pathname.match(/^\/api\/users\/([^/]+)\/block$/);
     if (blockMatch) {
       const user = await getAuthUser(db, req);
@@ -459,6 +467,14 @@ export const handleApi = async (req, res, url) => {
       const targetId = decodeURIComponent(blockMatch[1]);
       if (method === 'POST') return json(res, 200, await blockUser(db, user.id, targetId));
       if (method === 'DELETE') return json(res, 200, await unblockUser(db, user.id, targetId));
+    }
+
+    const reportMatch = pathname.match(/^\/api\/users\/([^/]+)\/report$/);
+    if (reportMatch && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      const body = await readJsonBody(req);
+      return json(res, 200, await reportUser(db, user.id, decodeURIComponent(reportMatch[1]), body));
     }
 
     // ---------- DUELS ----------

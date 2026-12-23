@@ -181,3 +181,33 @@ test('password change and logout from other devices', async () => {
   assert.equal((await secondDevice.req('GET', '/api/auth/me')).data.authenticated, false);
   assert.equal((await gina.client.req('GET', '/api/auth/me')).data.authenticated, true);
 });
+
+test('user reports are validated, deduplicated and admin-only for listing', async () => {
+  const hana = await register('Hana');
+  const ivan = await register('Ivan');
+
+  const anon = await new Client().req('POST', `/api/users/${ivan.id}/report`, { reason: 'spam' });
+  assert.equal(anon.status, 401);
+
+  const self = await hana.client.req('POST', `/api/users/${hana.id}/report`, { reason: 'spam' });
+  assert.equal(self.status, 400);
+
+  const badReason = await hana.client.req('POST', `/api/users/${ivan.id}/report`, { reason: 'nonsense' });
+  assert.equal(badReason.status, 400);
+  assert.equal(badReason.data.error, 'invalid_reason');
+
+  const missing = await hana.client.req('POST', '/api/users/usr_missing/report', { reason: 'spam' });
+  assert.equal(missing.status, 404);
+
+  const ok = await hana.client.req('POST', `/api/users/${ivan.id}/report`, { reason: 'harassment', details: 'Kata kasar di duel' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.ok, true);
+  assert.equal(ok.data.alreadyReported, false);
+
+  const again = await hana.client.req('POST', `/api/users/${ivan.id}/report`, { reason: 'spam' });
+  assert.equal(again.status, 200);
+  assert.equal(again.data.alreadyReported, true);
+
+  const forbidden = await hana.client.req('GET', '/api/users/reports');
+  assert.equal(forbidden.status, 403);
+});

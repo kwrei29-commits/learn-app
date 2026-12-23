@@ -111,6 +111,7 @@ export const api = {
   listBlockedUsers: () => request('/api/users/blocked'),
   blockUser: (userId) => request(`/api/users/${encodeURIComponent(userId)}/block`, { method: 'POST', body: {} }),
   unblockUser: (userId) => request(`/api/users/${encodeURIComponent(userId)}/block`, { method: 'DELETE' }),
+  reportUser: (userId, payload) => request(`/api/users/${encodeURIComponent(userId)}/report`, { method: 'POST', body: payload }),
   listDuels: () => request('/api/duels'),
   createDuel: (payload) => request('/api/duels', { method: 'POST', body: payload }),
   getDuel: (id) => request(`/api/duels/${encodeURIComponent(id)}`),

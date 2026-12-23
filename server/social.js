@@ -205,6 +205,58 @@ export const listBlockedUsers = async (db, userId) => {
   return { blocked: rows.map((row) => ({ ...toPublicUser(row), blockedAt: Number(row.created_at) })) };
 };
 
+// ---------- REPORTING ----------
+
+const REPORT_REASONS = new Set(['harassment', 'spam', 'inappropriate', 'impersonation', 'other']);
+const REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export const reportUser = async (db, userId, targetId, input = {}) => {
+  if (!targetId || targetId === userId) throw httpError(400, 'invalid_target', 'Target tidak valid.');
+  const reason = String(input.reason || '').trim();
+  if (!REPORT_REASONS.has(reason)) throw httpError(400, 'invalid_reason', 'Alasan laporan tidak valid.');
+  const details = String(input.details || '').trim().slice(0, 500);
+  const target = await db.get('SELECT id FROM users WHERE id = ?', [targetId]);
+  if (!target) throw httpError(404, 'user_not_found', 'Pengguna tidak ditemukan.');
+
+  // Satu laporan per pasangan pelapor-target dalam 24 jam mencegah spam.
+  const recent = await db.get(
+    'SELECT created_at FROM user_reports WHERE reporter_id = ? AND reported_id = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1',
+    [userId, targetId, now() - REPORT_WINDOW_MS]
+  );
+  if (recent) return { ok: true, alreadyReported: true };
+
+  await db.run(
+    'INSERT INTO user_reports (id, reporter_id, reported_id, reason, details, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [uid('report'), userId, targetId, reason, details || null, now()]
+  );
+  return { ok: true, alreadyReported: false };
+};
+
+export const listReports = async (db, userId) => {
+  const user = await db.get('SELECT role FROM users WHERE id = ?', [userId]);
+  if (!user || user.role !== 'admin') throw httpError(403, 'forbidden', 'Khusus admin.');
+  const rows = await db.all(
+    `SELECT r.id, r.reason, r.details, r.created_at, r.reported_id,
+            u.username AS reported_username, u.full_name AS reported_full_name,
+            rep.username AS reporter_username
+     FROM user_reports r
+     JOIN users u ON u.id = r.reported_id
+     JOIN users rep ON rep.id = r.reporter_id
+     ORDER BY r.created_at DESC
+     LIMIT 200`
+  );
+  return {
+    reports: rows.map((row) => ({
+      id: row.id,
+      reason: row.reason,
+      details: row.details || '',
+      createdAt: Number(row.created_at),
+      reportedUser: { id: row.reported_id, username: row.reported_username, fullName: row.reported_full_name || row.reported_username },
+      reporterUsername: row.reporter_username,
+    })),
+  };
+};
+
 // ---------- DUEL ----------
 
 const makeMathPool = () => {
