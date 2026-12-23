@@ -22,6 +22,7 @@ const BadgeCollection = loadNamed(() => import('./components/Badges/BadgeCollect
 const QuizChallenge = loadNamed(() => import('./components/Quiz/QuizChallenge'), 'QuizChallenge');
 const FriendsPage = loadNamed(() => import('./components/Social/FriendsPage'), 'FriendsPage');
 const DuelPage = loadNamed(() => import('./components/Social/DuelPage'), 'DuelPage');
+const SettingsPage = loadNamed(() => import('./components/Settings/SettingsPage'), 'SettingsPage');
 
 const RouteFallback = () => (
   <div className="auth-gate-loading" role="status" aria-live="polite">
@@ -44,39 +45,68 @@ const readPendingView = () => {
   }
 };
 
+const THEME_KEY = 'learnhub-theme';
+const DAILY_NOTIF_KEY = 'learnhub-daily-notif';
+const getSystemDark = () => (typeof window !== 'undefined' && window.matchMedia
+  ? window.matchMedia('(prefers-color-scheme: dark)').matches
+  : false);
+const readTheme = () => {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+  } catch { /* storage blocked */ }
+  return 'system';
+};
+const readDailyNotif = () => {
+  try { return localStorage.getItem(DAILY_NOTIF_KEY) === '1'; } catch { return false; }
+};
+
 function App() {
   const { user, authLoading, authModal, openAuth, closeAuth } = useAuth();
   const [activeView, setActiveView] = useState('dashboard');
   const [pendingView, setPendingView] = useState(readPendingView);
-  const [isDark, setIsDark] = useState(false);
+  const [theme, setTheme] = useState(readTheme);
+  const [systemDark, setSystemDark] = useState(getSystemDark);
+  const [dailyNotif, setDailyNotif] = useState(readDailyNotif);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstall, setShowInstall] = useState(false);
+  const isDark = theme === 'dark' || (theme === 'system' && systemDark);
 
   // Push notifications untuk daily challenge.
   // The hook auto-initializes when `user` logs in; here we only toggle the schedule.
-  const { setDailyNotificationEnabled } = usePushNotifications({
-    enabled: !!user,
-    onDailyChallengeReady: () => {
-      // Optional: trigger UI update
-      console.log('[App] Daily challenge notification shown');
-    }
-  });
+  const {
+    isSupported: notifSupported,
+    permission: notifPermission,
+    requestPermission,
+    setDailyNotificationEnabled,
+  } = usePushNotifications({ enabled: false });
 
   useEffect(() => {
-    const saved = localStorage.getItem('learnhub-theme');
-    if (saved) setIsDark(saved === 'dark');
-    else setIsDark(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return undefined;
+    const onChange = (event) => setSystemDark(event.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
-    localStorage.setItem('learnhub-theme', isDark ? 'dark' : 'light');
-  }, [isDark]);
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked */ }
+  }, [theme, isDark]);
+
+  const toggleDailyNotif = useCallback(async (next) => {
+    if (next) {
+      const granted = notifPermission === 'granted' || await requestPermission();
+      if (!granted) return;
+    }
+    setDailyNotif(next);
+    try { localStorage.setItem(DAILY_NOTIF_KEY, next ? '1' : '0'); } catch { /* storage blocked */ }
+  }, [notifPermission, requestPermission]);
 
   // Toggle daily notification schedule when auth state changes
   useEffect(() => {
-    setDailyNotificationEnabled(Boolean(user));
-  }, [user, setDailyNotificationEnabled]);
+    setDailyNotificationEnabled(Boolean(user) && dailyNotif);
+  }, [user, dailyNotif, setDailyNotificationEnabled]);
 
   // Presence heartbeat for real online/offline status (only when logged in)
   useEffect(() => {
@@ -219,6 +249,19 @@ function App() {
     if (activeView === 'profile') {
       return <Profile onNavigate={setActiveView} />;
     }
+    if (activeView === 'settings') {
+      return (
+        <SettingsPage
+          onClose={() => setActiveView('dashboard')}
+          theme={theme}
+          onThemeChange={setTheme}
+          dailyNotif={dailyNotif}
+          onToggleDailyNotif={toggleDailyNotif}
+          notifSupported={notifSupported}
+          notifPermission={notifPermission}
+        />
+      );
+    }
     if (activeView === 'statistics') {
       return <StatisticsPage onNavigate={setActiveView} />;
     }
@@ -270,7 +313,7 @@ function App() {
       )}
       <Header
         isDark={isDark}
-        onToggleTheme={() => setIsDark(!isDark)}
+        onToggleTheme={() => setTheme(isDark ? 'light' : 'dark')}
         activeView={activeView}
         onNavigate={navigate}
       />

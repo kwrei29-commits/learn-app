@@ -8,7 +8,7 @@ import { useEffect, useCallback, useRef } from 'react';
  */
 export function usePushNotifications({ onDailyChallengeReady, enabled = true }) {
   const registrationRef = useRef(null);
-  const permissionRef = useRef(Notification.permission);
+  const permissionRef = useRef(typeof Notification !== 'undefined' ? Notification.permission : 'default');
   const scheduleRef = useRef(null);
 
   // Cek dukungan browser
