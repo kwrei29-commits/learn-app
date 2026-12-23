@@ -1,6 +1,7 @@
 // ============ MAIN DASHBOARD ============
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useUserProgress, formatTime, formatNumber } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import { LEARNING_CATEGORIES, getCategoryById } from '../../data/learningCategories';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, DAILY_CHALLENGES, evaluateAchievement } from '../../data/gamification';
 import { useAuth } from '../../context/AuthContext';
@@ -72,6 +73,7 @@ export const Dashboard = ({ onNavigate }) => {
     levelUp,
   } = useUserProgress();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   // Create safe progress fallback immediately - must be before useEffects that reference it
   const safeProgress = progress || getDefaultProgress();
@@ -331,7 +333,7 @@ export const Dashboard = ({ onNavigate }) => {
             ref={searchInputRef}
             className="search-input"
             type="search"
-            placeholder="Cari modul..."
+            placeholder={t('dash.searchPlaceholder')}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActiveResult(0); }}
             onKeyDown={handleSearchKeyDown}
@@ -407,8 +409,8 @@ export const Dashboard = ({ onNavigate }) => {
 
       <section className="notifications-section" aria-label="Notifikasi">
         <div className="section-header">
-          <h2><Icon name="sparkle" size={20} /> Notifikasi</h2>
-          <p className="section-subtitle">Update penting dari progres belajarmu</p>
+          <h2><Icon name="sparkle" size={20} /> {t('dash.notifications')}</h2>
+          <p className="section-subtitle">{t('dash.notificationsSub')}</p>
         </div>
         <div className="notifications-list">
           {notifications.map((n) => (
@@ -424,8 +426,8 @@ export const Dashboard = ({ onNavigate }) => {
       {/* Category Section */}
       <section className="category-section" aria-label="Kategori pembelajaran">
         <div className="section-header">
-          <h2><Icon name="book" size={20} /> Kategori Pembelajaran</h2>
-          <p className="section-subtitle">Pilih topik yang ingin dipelajari hari ini</p>
+          <h2><Icon name="book" size={20} /> {t('dash.categories')}</h2>
+          <p className="section-subtitle">{t('dash.categoriesSub')}</p>
         </div>
         <div className="category-grid">
           {LEARNING_CATEGORIES.map(cat => (
@@ -442,8 +444,8 @@ export const Dashboard = ({ onNavigate }) => {
       {/* Progress summary */}
       <section className="progress-summary-section" aria-label="Ringkasan progress">
         <div className="section-header">
-          <h2><Icon name="chart" size={20} /> Ringkasan Progress</h2>
-          <p className="section-subtitle">Progres modul per kategori</p>
+          <h2><Icon name="chart" size={20} /> {t('dash.progress')}</h2>
+          <p className="section-subtitle">{t('dash.progressSub')}</p>
         </div>
         <div className="progress-summary-grid">
           {categorySummary.map((cat) => (
@@ -484,8 +486,8 @@ export const Dashboard = ({ onNavigate }) => {
       {/* Quick Actions */}
       <section className="quick-actions-section" aria-label="Aksi cepat">
         <div className="section-header">
-          <h2><Icon name="bolt" size={20} /> Aksi Cepat</h2>
-          <p className="section-subtitle">Lanjutkan belajar atau coba fitur baru</p>
+          <h2><Icon name="bolt" size={20} /> {t('dash.quick')}</h2>
+          <p className="section-subtitle">{t('dash.quickSub')}</p>
         </div>
         <div className="quick-actions-grid">
           <QuickActionCard
@@ -538,8 +540,8 @@ export const Dashboard = ({ onNavigate }) => {
       {/* Recent Activity */}
       <section className="activity-section" aria-label="Aktivitas terbaru">
         <div className="section-header">
-          <h2><Icon name="clock" size={20} /> Aktivitas Terbaru</h2>
-          <p className="section-subtitle">Riwayat pembelajaran Anda</p>
+          <h2><Icon name="clock" size={20} /> {t('dash.activity')}</h2>
+          <p className="section-subtitle">{t('dash.activitySub')}</p>
         </div>
         <div className="activity-list">
           {recentActivity.length > 0 ? (
@@ -571,7 +573,7 @@ export const Dashboard = ({ onNavigate }) => {
       {/* Recent Achievements */}
       <section className="achievements-section" aria-label="Achievement terbaru">
         <div className="section-header">
-          <h2><Icon name="trophy" size={20} /> Pencapaian Terbaru</h2>
+          <h2><Icon name="trophy" size={20} /> {t('dash.achievements')}</h2>
           <p className="section-subtitle">
             {stats.achievementsReady > 0
               ? `${stats.achievementsReady} pencapaian siap diklaim — buka galeri untuk mengambil hadiah`

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Avatar } from '../UI/Avatar';
 import { Icon, categoryIcon } from '../UI/Icon';
 import './Header.css';
@@ -58,6 +59,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
   const mobileCloseRef = useRef(null);
   const { progress, xpToNext } = useUserProgress();
   const { user, openAuth, logout } = useAuth();
+  const { t } = useLanguage();
 
   const displayName = user ? (user.fullName || user.username) : (progress?.username || 'Pelajar Baru');
   const accountEmail = user?.email || (user ? `@${user.username}` : null);
@@ -207,7 +209,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
               data-testid="header-login-btn"
             >
               <LoginIcon />
-              <span>Masuk</span>
+              <span>{t('nav.login')}</span>
             </button>
           )}
 
@@ -229,7 +231,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
               onClick={() => setShowUserMenu((open) => !open)}
               aria-expanded={showUserMenu}
               aria-haspopup="menu"
-              aria-label={user ? `Menu akun ${displayName}` : 'Menu akun: masuk atau daftar'}
+              aria-label={user ? `${t('nav.accountMenu')} ${displayName}` : t('nav.loginOrRegister')}
               data-testid="user-trigger"
             >
               <Avatar className="user-avatar" src={progress?.avatar} alt="" />
@@ -239,7 +241,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                   <span className="user-level">Lv.{progress?.level || 1}</span>
                 </>
               ) : (
-                <span className="user-name user-name-guest">Masuk</span>
+                <span className="user-name user-name-guest">{t('nav.login')}</span>
               )}
             </button>
 
@@ -248,10 +250,10 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                 <div className="user-dropdown-header">
                   <Avatar className="user-avatar-large" src={progress?.avatar} alt={`Avatar ${displayName}`} />
                   <div className="user-dropdown-identity">
-                    <div className="dropdown-username">{user ? displayName : 'Mode Tamu'}</div>
-                    <div className="dropdown-email">{user ? accountEmail : 'Belum masuk ke akun'}</div>
+                    <div className="dropdown-username">{user ? displayName : t('nav.guest')}</div>
+                    <div className="dropdown-email">{user ? accountEmail : t('nav.notLoggedIn')}</div>
                     <div className="dropdown-level">
-                      {!user && 'Progres tersimpan lokal • '}Level {progress?.level || 1} • {formatNumber(progress?.xp || 0)} XP
+                      {!user && `${t('nav.localProgress')} • `}{t('nav.level')} {progress?.level || 1} • {formatNumber(progress?.xp || 0)} XP
                     </div>
                   </div>
                 </div>
@@ -266,7 +268,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                       onClick={() => openAuthFromHeader('login')}
                     >
                       <Icon name="login" size={18} className="dropdown-item-icon" />
-                      <span>Masuk</span>
+                      <span>{t('nav.login')}</span>
                     </button>
                     <button
                       type="button"
@@ -275,31 +277,31 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                       onClick={() => openAuthFromHeader('register')}
                     >
                       <Icon name="sparkle" size={18} className="dropdown-item-icon" />
-                      <span>Buat Akun Baru</span>
+                      <span>{t('nav.register')}</span>
                     </button>
                   </>
                 )}
 
                 <div className="dropdown-divider" />
                 <button type="button" className={`dropdown-item ${activeView === 'dashboard' ? 'active' : ''}`} role="menuitem" onClick={() => go('dashboard')}>
-                  <Icon name="home" size={18} className="dropdown-item-icon" /><span>Beranda</span>
+                  <Icon name="home" size={18} className="dropdown-item-icon" /><span>{t('nav.home')}</span>
                 </button>
                 <button type="button" className={`dropdown-item dropdown-profile ${activeView === 'profile' ? 'active' : ''}`} role="menuitem" onClick={() => go('profile')}>
-                  <Icon name="user" size={18} className="dropdown-item-icon" /><span>Profil Saya</span>
+                  <Icon name="user" size={18} className="dropdown-item-icon" /><span>{t('nav.profile')}</span>
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'statistics' ? 'active' : ''}`} role="menuitem" onClick={() => go('statistics')}>
-                  <Icon name="chart" size={18} className="dropdown-item-icon" /><span>Statistik Belajar</span>
+                  <Icon name="chart" size={18} className="dropdown-item-icon" /><span>{t('nav.statistics')}</span>
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'daily-challenges' ? 'active' : ''}`} role="menuitem" onClick={() => go('daily-challenges')}>
-                  <Icon name="calendar" size={18} className="dropdown-item-icon" /><span>Tantangan Harian</span>
+                  <Icon name="calendar" size={18} className="dropdown-item-icon" /><span>{t('nav.daily')}</span>
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'quiz-challenge' ? 'active' : ''}`} role="menuitem" onClick={() => go('quiz-challenge')}>
-                  <Icon name="sparkle" size={18} className="dropdown-item-icon" /><span>Quiz Challenge</span>
+                  <Icon name="sparkle" size={18} className="dropdown-item-icon" /><span>{t('nav.quizChallenge')}</span>
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'achievements' ? 'active' : ''}`} role="menuitem" onClick={() => go('achievements')}>
                   <Icon name="trophy" size={18} className="dropdown-item-icon" />
-                  <span className="dropdown-item-label">Pencapaian</span>
-                  {!user && <span className="dropdown-item-hint">Butuh masuk</span>}
+                  <span className="dropdown-item-label">{t('nav.achievements')}</span>
+                  {!user && <span className="dropdown-item-hint">{t('nav.needLogin')}</span>}
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'leaderboard' ? 'active' : ''}`} role="menuitem" onClick={() => go('leaderboard')}>
                   <Icon name="trophy" size={18} className="dropdown-item-icon" />
@@ -312,12 +314,12 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                 <button type="button" className={`dropdown-item ${activeView === 'friends' ? 'active' : ''}`} role="menuitem" onClick={() => go('friends')}>
                   <Icon name="users" size={18} className="dropdown-item-icon" />
                   <span className="dropdown-item-label">Teman</span>
-                  {!user && <span className="dropdown-item-hint">Butuh masuk</span>}
+                  {!user && <span className="dropdown-item-hint">{t('nav.needLogin')}</span>}
                 </button>
                 <button type="button" className={`dropdown-item ${(activeView === 'duel' || activeView?.startsWith?.('duel-')) ? 'active' : ''}`} role="menuitem" onClick={() => go('duel')}>
                   <Icon name="swords" size={18} className="dropdown-item-icon" />
                   <span className="dropdown-item-label">Quiz Duel</span>
-                  {!user && <span className="dropdown-item-hint">Butuh masuk</span>}
+                  {!user && <span className="dropdown-item-hint">{t('nav.needLogin')}</span>}
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'settings' ? 'active' : ''}`} role="menuitem" onClick={() => go('settings')}>
                   <Icon name="settings" size={18} className="dropdown-item-icon" />
@@ -327,7 +329,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                 <div className="dropdown-divider" />
                 <button type="button" className="dropdown-item" role="menuitem" onClick={() => { setShowUserMenu(false); onToggleTheme(); }}>
                   <Icon name={isDark ? 'sun' : 'moon'} size={18} className="dropdown-item-icon" />
-                  <span>{isDark ? 'Mode Terang' : 'Mode Gelap'}</span>
+                  <span>{isDark ? t('nav.themeLight') : t('nav.themeDark')}</span>
                 </button>
 
                 {user && (
@@ -339,7 +341,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                       role="menuitem"
                       onClick={handleLogout}
                     >
-                      <Icon name="logout" size={18} className="dropdown-item-icon" /><span>Keluar</span>
+                      <Icon name="logout" size={18} className="dropdown-item-icon" /><span>{t('nav.logout')}</span>
                     </button>
                   </>
                 )}
@@ -410,50 +412,50 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                 <div className="mobile-menu-quick-actions">
                   <button type="button" className={`mobile-menu-action ${activeView === 'dashboard' ? 'active' : ''}`} onClick={() => go('dashboard')} data-testid="mobile-nav-dashboard">
                     <Icon name="home" size={19} className="mobile-action-icon" />
-                    <span>Beranda</span>
+                    <span>{t('nav.home')}</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'profile' ? 'active' : ''}`} onClick={() => go('profile')} data-testid="mobile-nav-profile">
                     <Icon name="user" size={19} className="mobile-action-icon" />
-                    <span>Profil Saya</span>
+                    <span>{t('nav.profile')}</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'statistics' ? 'active' : ''}`} onClick={() => go('statistics')}>
                     <Icon name="chart" size={19} className="mobile-action-icon" />
-                    <span>Statistik Belajar</span>
+                    <span>{t('nav.statistics')}</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'daily-challenges' ? 'active' : ''}`} onClick={() => go('daily-challenges')}>
                     <Icon name="calendar" size={19} className="mobile-action-icon" />
-                    <span>Tantangan Harian</span>
+                    <span>{t('nav.daily')}</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'quiz-challenge' ? 'active' : ''}`} onClick={() => go('quiz-challenge')}>
                     <Icon name="sparkle" size={19} className="mobile-action-icon" />
-                    <span>Quiz Challenge</span>
+                    <span>{t('nav.quizChallenge')}</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'achievements' ? 'active' : ''}`} onClick={() => go('achievements')} data-testid="mobile-nav-achievements">
                     <Icon name="trophy" size={19} className="mobile-action-icon" />
-                    <span>Pencapaian</span>
-                    {!user && <span className="mobile-action-hint">Butuh masuk</span>}
+                    <span>{t('nav.achievements')}</span>
+                    {!user && <span className="mobile-action-hint">{t('nav.needLogin')}</span>}
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'leaderboard' ? 'active' : ''}`} onClick={() => go('leaderboard')}>
                     <Icon name="trophy" size={19} className="mobile-action-icon" />
-                    <span>Leaderboard</span>
+                    <span>{t('nav.leaderboard')}</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'badges' ? 'active' : ''}`} onClick={() => go('badges')}>
                     <Icon name="award" size={19} className="mobile-action-icon" />
-                    <span>Koleksi Badge</span>
+                    <span>{t('nav.badges')}</span>
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'friends' ? 'active' : ''}`} onClick={() => go('friends')}>
                     <Icon name="users" size={19} className="mobile-action-icon" />
-                    <span>Teman</span>
-                    {!user && <span className="mobile-action-hint">Butuh masuk</span>}
+                    <span>{t('nav.friends')}</span>
+                    {!user && <span className="mobile-action-hint">{t('nav.needLogin')}</span>}
                   </button>
                   <button type="button" className={`mobile-menu-action ${(activeView === 'duel' || activeView?.startsWith?.('duel-')) ? 'active' : ''}`} onClick={() => go('duel')}>
                     <Icon name="swords" size={19} className="mobile-action-icon" />
-                    <span>Quiz Duel</span>
-                    {!user && <span className="mobile-action-hint">Butuh masuk</span>}
+                    <span>{t('nav.duel')}</span>
+                    {!user && <span className="mobile-action-hint">{t('nav.needLogin')}</span>}
                   </button>
                   <button type="button" className={`mobile-menu-action ${activeView === 'settings' ? 'active' : ''}`} onClick={() => go('settings')}>
                     <Icon name="settings" size={19} className="mobile-action-icon" />
-                    <span>Pengaturan</span>
+                    <span>{t('nav.settings')}</span>
                   </button>
                 </div>
               </div>
@@ -473,7 +475,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                     onClick={() => openAuthFromHeader('login')}
                     data-testid="mobile-menu-login"
                   >
-                    Masuk
+                    {t('nav.login')}
                   </button>
                   <button
                     type="button"
@@ -481,7 +483,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                     onClick={() => openAuthFromHeader('register')}
                     data-testid="mobile-menu-register"
                   >
-                    Buat Akun Baru
+                    {t('nav.register')}
                   </button>
                   <p className="mobile-auth-note">Gratis — progres dan pencapaianmu tersimpan di akun.</p>
                 </div>

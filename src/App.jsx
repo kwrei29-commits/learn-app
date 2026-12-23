@@ -4,7 +4,7 @@ import { Dashboard } from './components/Dashboard/Dashboard';
 import { useAuth } from './context/AuthContext';
 import { LEARNING_CATEGORIES } from './data/learningCategories';
 import { usePushNotifications } from './hooks/usePushNotifications';
-import { readLanguage, LANGUAGE_KEY } from './i18n';
+import { useLanguage } from './context/LanguageContext';
 import { api } from './services/api';
 import './styles/index.css';
 
@@ -73,7 +73,7 @@ function App() {
   const [pendingView, setPendingView] = useState(readPendingView);
   const [theme, setTheme] = useState(readTheme);
   const [systemDark, setSystemDark] = useState(getSystemDark);
-  const [language, setLanguage] = useState(readLanguage);
+  const { language, setLanguage } = useLanguage();
   const [notifPrefs, setNotifPrefs] = useState(readNotifPrefs);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstall, setShowInstall] = useState(false);
@@ -101,11 +101,6 @@ function App() {
     document.documentElement.classList.toggle('dark', isDark);
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked */ }
   }, [theme, isDark]);
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    try { localStorage.setItem(LANGUAGE_KEY, language); } catch { /* storage blocked */ }
-  }, [language]);
 
   const toggleNotif = useCallback(async (key, next) => {
     if (next && notifPermission !== 'granted') {
