@@ -24,6 +24,7 @@ import {
   listBlockedUsers,
   reportUser,
   listReports,
+  resolveReport,
   createDuelInvite,
   acceptDuel,
   rejectDuel,
@@ -498,6 +499,13 @@ export const handleApi = async (req, res, url) => {
       const user = await getAuthUser(db, req);
       if (!user) return json(res, 401, { error: 'unauthorized' });
       return json(res, 200, await listReports(db, user.id));
+    }
+
+    const resolveReportMatch = pathname.match(/^\/api\/users\/reports\/([^/]+)\/resolve$/);
+    if (resolveReportMatch && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await resolveReport(db, user.id, decodeURIComponent(resolveReportMatch[1])));
     }
 
     const blockMatch = pathname.match(/^\/api\/users\/([^/]+)\/block$/);

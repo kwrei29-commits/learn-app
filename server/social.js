@@ -238,11 +238,12 @@ export const listReports = async (db, userId) => {
   const rows = await db.all(
     `SELECT r.id, r.reason, r.details, r.created_at, r.reported_id,
             u.username AS reported_username, u.full_name AS reported_full_name,
-            rep.username AS reporter_username
+            rep.username AS reporter_username, rr.resolved_at
      FROM user_reports r
      JOIN users u ON u.id = r.reported_id
      JOIN users rep ON rep.id = r.reporter_id
-     ORDER BY r.created_at DESC
+     LEFT JOIN report_resolutions rr ON rr.report_id = r.id
+     ORDER BY (rr.resolved_at IS NULL) DESC, r.created_at DESC
      LIMIT 200`
   );
   return {
@@ -251,10 +252,22 @@ export const listReports = async (db, userId) => {
       reason: row.reason,
       details: row.details || '',
       createdAt: Number(row.created_at),
+      resolvedAt: row.resolved_at ? Number(row.resolved_at) : null,
       reportedUser: { id: row.reported_id, username: row.reported_username, fullName: row.reported_full_name || row.reported_username },
       reporterUsername: row.reporter_username,
     })),
   };
+};
+
+export const resolveReport = async (db, userId, reportId) => {
+  const user = await db.get('SELECT role FROM users WHERE id = ?', [userId]);
+  if (!user || user.role !== 'admin') throw httpError(403, 'forbidden', 'Khusus admin.');
+  const report = await db.get('SELECT id FROM user_reports WHERE id = ?', [reportId]);
+  if (!report) throw httpError(404, 'report_not_found', 'Laporan tidak ditemukan.');
+  const resolvedAt = now();
+  await db.run('INSERT OR REPLACE INTO report_resolutions (report_id, resolver_id, resolved_at) VALUES (?, ?, ?)',
+    [reportId, userId, resolvedAt]);
+  return { ok: true, resolvedAt };
 };
 
 // ---------- DUEL ----------

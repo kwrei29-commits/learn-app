@@ -341,3 +341,51 @@
 .settings-session .settings-row-sub {
   font-size: 0.78rem;
 }
+
+/* ---------- Admin moderation ---------- */
+.moderation-item {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.moderation-item.is-resolved {
+  opacity: 0.7;
+}
+
+.moderation-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.moderation-status {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.moderation-status.open {
+  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+  color: color-mix(in srgb, var(--color-warning) 55%, var(--text-primary));
+}
+
+.moderation-status.resolved {
+  background: color-mix(in srgb, var(--color-success) 18%, transparent);
+  color: color-mix(in srgb, var(--color-success) 55%, var(--text-primary));
+}
+
+.moderation-details {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.moderation-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}

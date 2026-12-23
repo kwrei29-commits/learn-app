@@ -94,6 +94,11 @@ const SCHEMA_STATEMENTS = [
   )`,
   'CREATE INDEX IF NOT EXISTS idx_user_reports_reported ON user_reports(reported_id, created_at)',
   'CREATE INDEX IF NOT EXISTS idx_user_reports_reporter ON user_reports(reporter_id, created_at)',
+  `CREATE TABLE IF NOT EXISTS report_resolutions (
+    report_id TEXT PRIMARY KEY REFERENCES user_reports(id) ON DELETE CASCADE,
+    resolver_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    resolved_at INTEGER NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS friend_requests (
     id TEXT PRIMARY KEY,
     from_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

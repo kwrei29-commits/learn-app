@@ -5,6 +5,7 @@ import { api } from '../../services/api';
 import { getErrorMessage } from '../../utils/errorMessage';
 import { LANGUAGES, translate } from '../../i18n';
 import { Icon } from '../UI/Icon';
+import { ModerationPanel } from './ModerationPanel';
 import './SettingsPage.css';
 
 const THEMES = [
@@ -270,6 +271,8 @@ export const SettingsPage = ({
           )}
         </section>
       )}
+
+      {user?.role === 'admin' && <ModerationPanel />}
 
       <section className="settings-section settings-danger" aria-labelledby="settings-data">
         <div className="settings-section-head">

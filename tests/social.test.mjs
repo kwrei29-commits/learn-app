@@ -265,3 +265,34 @@ test('email change requires password and enforces uniqueness', async () => {
   const newLogin = await new Client().req('POST', '/api/auth/login', { email: 'kai.baru@social.test', password: 'Password123!' });
   assert.equal(newLogin.status, 200);
 });
+
+test('admin can list and resolve reports', async () => {
+  const mia = await register('Mia');
+  const noa = await register('Noa');
+
+  const sent = await mia.client.req('POST', `/api/users/${noa.id}/report`, { reason: 'spam', details: 'Spam link' });
+  assert.equal(sent.status, 200);
+
+  assert.equal((await mia.client.req('GET', '/api/users/reports')).status, 403);
+
+  const { DatabaseSync } = await import('node:sqlite');
+  const raw = new DatabaseSync(dbPath);
+  raw.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(mia.id);
+  raw.close();
+
+  const listed = await mia.client.req('GET', '/api/users/reports');
+  assert.equal(listed.status, 200);
+  const report = listed.data.reports.find((r) => r.reportedUser.id === noa.id);
+  assert.ok(report);
+  assert.equal(report.resolvedAt, null);
+
+  const resolved = await mia.client.req('POST', `/api/users/reports/${report.id}/resolve`, {});
+  assert.equal(resolved.status, 200);
+  assert.ok(resolved.data.resolvedAt);
+
+  const after = await mia.client.req('GET', '/api/users/reports');
+  assert.ok(after.data.reports.find((r) => r.id === report.id).resolvedAt);
+
+  const noaResolve = await noa.client.req('POST', `/api/users/reports/${report.id}/resolve`, {});
+  assert.equal(noaResolve.status, 403);
+});
