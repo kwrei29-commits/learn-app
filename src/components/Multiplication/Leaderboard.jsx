@@ -1,19 +1,30 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../../components/UI/Button';
 import { Icon } from '../../components/UI/Icon';
+import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { subscribeToLeaderboard } from '../../services/leaderboard';
 import './Leaderboard.css';
 
 export const Leaderboard = () => {
   const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const accountName = user ? (user.fullName || user.username || '') : '';
   const [scores, setScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error] = useState(null);
-  const [username, setUsername] = useState(() => localStorage.getItem('learnhub-username') || '');
+  const [username, setUsername] = useState(() => accountName || localStorage.getItem('learnhub-username') || '');
   const [filterMode, setFilterMode] = useState('all');
   const [period, setPeriod] = useState('all');
-  const [showNameModal, setShowNameModal] = useState(() => !localStorage.getItem('learnhub-username'));
+  const [showNameModal, setShowNameModal] = useState(() => !accountName && !localStorage.getItem('learnhub-username'));
+
+  // Akun yang login menjadi identitas utama; modal nama hanya untuk tamu.
+  useEffect(() => {
+    if (accountName) {
+      setUsername(accountName);
+      setShowNameModal(false);
+    }
+  }, [accountName]);
 
   useEffect(() => {
     const unsubscribe = subscribeToLeaderboard((data) => {
@@ -97,9 +108,11 @@ export const Leaderboard = () => {
             <option value="game-5">{t('leaderboard.level5')}</option>
             <option value="game-6">{t('leaderboard.level6')}</option>
           </select>
-          <Button variant="ghost" size="sm" onClick={() => setShowNameModal(true)}>
-            <Icon name="pencil" size={15} /> {t('leaderboard.changeName')}
-          </Button>
+          {!accountName && (
+            <Button variant="ghost" size="sm" onClick={() => setShowNameModal(true)}>
+              <Icon name="pencil" size={15} /> {t('leaderboard.changeName')}
+            </Button>
+          )}
         </div>
       </div>
       {myName && (

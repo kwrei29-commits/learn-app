@@ -296,3 +296,23 @@ test('admin can list and resolve reports', async () => {
   const noaResolve = await noa.client.req('POST', `/api/users/reports/${report.id}/resolve`, {});
   assert.equal(noaResolve.status, 403);
 });
+
+test('account data can be exported and the account deleted with password', async () => {
+  const zoe = await register('Zoe');
+
+  const exported = await zoe.client.req('GET', '/api/auth/export');
+  assert.equal(exported.status, 200);
+  assert.equal(exported.data.user.id, zoe.id);
+  assert.equal(exported.data.user.email, zoe.email);
+
+  const wrong = await zoe.client.req('POST', '/api/auth/delete-account', { password: 'wrong' });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.data.error, 'invalid_current_password');
+
+  const deleted = await zoe.client.req('POST', '/api/auth/delete-account', { password: 'Password123!' });
+  assert.equal(deleted.status, 200);
+  assert.equal((await zoe.client.req('GET', '/api/auth/me')).data.authenticated, false);
+
+  const login = await new Client().req('POST', '/api/auth/login', { email: zoe.email, password: 'Password123!' });
+  assert.equal(login.status, 401);
+});

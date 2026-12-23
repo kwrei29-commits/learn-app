@@ -111,6 +111,28 @@ export const pickServerState = (state) => ({
   achievements: state.achievements,
 });
 
+// Hapus akun beserta seluruh data terkait. Dilakukan eksplisit per tabel agar
+// tetap benar meski foreign keys tidak aktif (misalnya pada sebagian setup libSQL).
+export const deleteAccount = async (db, userId) => {
+  await db.transaction(async (tx) => {
+    await tx.run('DELETE FROM duel_answers WHERE user_id = ?', [userId]);
+    await tx.run('DELETE FROM duel_players WHERE user_id = ?', [userId]);
+    await tx.run('DELETE FROM duel_questions WHERE duel_id IN (SELECT id FROM duels WHERE challenger_id = ? OR opponent_id = ?)', [userId, userId]);
+    await tx.run('DELETE FROM duels WHERE challenger_id = ? OR opponent_id = ?', [userId, userId]);
+    await tx.run('DELETE FROM friend_requests WHERE from_user_id = ? OR to_user_id = ?', [userId, userId]);
+    await tx.run('DELETE FROM friendships WHERE user_a = ? OR user_b = ?', [userId, userId]);
+    await tx.run('DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?', [userId, userId]);
+    await tx.run('DELETE FROM user_reports WHERE reporter_id = ? OR reported_id = ?', [userId, userId]);
+    await tx.run('DELETE FROM report_resolutions WHERE resolver_id = ?', [userId]);
+    await tx.run('DELETE FROM user_presence WHERE user_id = ?', [userId]);
+    await tx.run('DELETE FROM quiz_claims WHERE user_id = ?', [userId]);
+    await tx.run('DELETE FROM achievement_claims WHERE user_id = ?', [userId]);
+    await tx.run('DELETE FROM sessions WHERE user_id = ?', [userId]);
+    await tx.run('DELETE FROM avatars WHERE user_id = ?', [userId]);
+    await tx.run('DELETE FROM users WHERE id = ?', [userId]);
+  });
+};
+
 export const getUserState = async (db, userId) => {
   const row = await db.get('SELECT * FROM users WHERE id = ?', [userId]);
   if (!row) return null;

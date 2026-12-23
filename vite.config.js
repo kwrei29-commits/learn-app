@@ -17,6 +17,18 @@ const learnhubApiPlugin = () => ({
 
 // https://vite.dev/config/
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // Pisahkan vendor React agar cache-nya tidak ikut berubah setiap kali
+        // kode aplikasi berubah.
+        manualChunks(id) {
+          if (id.includes('node_modules') && /[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
+          return undefined;
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     learnhubApiPlugin(),

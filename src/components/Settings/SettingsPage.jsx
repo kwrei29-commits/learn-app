@@ -44,7 +44,7 @@ export const SettingsPage = ({
   notifSupported = false,
   notifPermission = 'default',
 }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { resetProgress } = useUserProgress();
   const [confirmText, setConfirmText] = useState('');
   const [resetDone, setResetDone] = useState(false);
@@ -53,6 +53,9 @@ export const SettingsPage = ({
   const [sessions, setSessions] = useState([]);
   const [sessionsLoading, setSessionsLoading] = useState(true);
   const [revokingId, setRevokingId] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const t = (key, vars) => translate(language, key, vars);
   const canReset = confirmText.trim().toUpperCase() === 'RESET';
@@ -117,6 +120,43 @@ export const SettingsPage = ({
   // Muat sesi aktif sekali saat halaman dibuka / user berganti.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadSessions(); }, [user?.id]);
+
+  const handleExportAccount = async () => {
+    if (!user || exporting) return;
+    setExporting(true);
+    setAccountNotice(null);
+    try {
+      const data = await api.exportAccount();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'learnhub-account-export.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      setAccountNotice({ type: 'success', text: t('account.exported') });
+    } catch (err) {
+      setAccountNotice({ type: 'error', text: getErrorMessage(err, t('account.exportError')) });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!user || !deletePassword || deleting) return;
+    if (!window.confirm(t('account.deleteConfirm'))) return;
+    setDeleting(true);
+    setAccountNotice(null);
+    try {
+      await api.deleteAccount({ password: deletePassword });
+      await logout().catch(() => {});
+      onClose?.();
+    } catch (err) {
+      setAccountNotice({ type: 'error', text: getErrorMessage(err, t('account.deleteError')) });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div className="settings-page">
@@ -263,6 +303,41 @@ export const SettingsPage = ({
                 ))}
               </ul>
             )}
+            <div className="settings-row">
+              <div className="settings-row-text">
+                <strong>{t('account.export')}</strong>
+                <span className="settings-row-sub">{t('account.exportDesc')}</span>
+              </div>
+              <button type="button" className="settings-link-btn" disabled={exporting} onClick={handleExportAccount}>
+                {exporting ? '...' : t('account.exportBtn')}
+              </button>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-text">
+                <strong>{t('account.delete')}</strong>
+                <span className="settings-row-sub">{t('account.deleteDesc')}</span>
+              </div>
+            </div>
+            <div className="settings-reset-row">
+              <input
+                className="settings-input"
+                type="password"
+                autoComplete="current-password"
+                placeholder={t('account.deletePassword')}
+                aria-label={t('account.deletePassword')}
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                disabled={deleting}
+              />
+              <button
+                type="button"
+                className="settings-danger-btn"
+                disabled={!deletePassword || deleting}
+                onClick={handleDeleteAccount}
+              >
+                <Icon name="close" size={16} /> {deleting ? '...' : t('account.deleteBtn')}
+              </button>
+            </div>
           </div>
           {accountNotice && (
             <p className={`settings-done ${accountNotice.type === 'error' ? 'settings-failed' : ''}`} role="status">

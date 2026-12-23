@@ -7,6 +7,8 @@ import { PracticeMode } from './PracticeMode';
 import { InteractiveTable } from './InteractiveTable';
 import { GameMode } from './GameMode';
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useAuth } from '../../context/AuthContext';
+import { submitScore } from '../../services/leaderboard';
 import { useLanguage } from '../../context/LanguageContext';
 import { Icon } from '../UI/Icon';
 import './MultiplicationDashboard.css';
@@ -21,6 +23,7 @@ export const MultiplicationDashboard = ({ onBack }) => {
   const [showLevelSelect, setShowLevelSelect] = useState(false);
   
   const { progress: _progress, recordAnswer, recordGameComplete } = useUserProgress();
+  const { user } = useAuth();
   
   const practice = useMultiplicationPractice(50);
   const game = useMultiplicationGame(0);
@@ -60,9 +63,18 @@ export const MultiplicationDashboard = ({ onBack }) => {
     if (gameLevelComplete) {
       const perfect = gameLives === (gameLevel?.lives || 3);
       recordGameComplete('multiplication', gameLevel?.level || 1, gameScore, perfect, gameLives, gameElapsedTime);
+      // Kirim skor ke leaderboard supaya daftar peringkat berisi data nyata.
+      submitScore({
+        username: user?.fullName || user?.username || 'Anonim',
+        score: gameScore,
+        mode: 'game',
+        level: gameLevel?.level || 1,
+        livesLeft: gameLives,
+        time: gameElapsedTime,
+      }).catch(() => {});
     }
     setScoreSubmitted(true);
-  }, [gameLevelComplete, gameOver, gameScore, gameLives, gameElapsedTime, gameLevel, scoreSubmitted, setScoreSubmitted, recordGameComplete]);
+  }, [gameLevelComplete, gameOver, gameScore, gameLives, gameElapsedTime, gameLevel, scoreSubmitted, setScoreSubmitted, recordGameComplete, user]);
 
   const modes = [
     { id: 'practice', label: t('mul.mode.practice'), icon: 'pencil', desc: t('mul.mode.practiceDesc') },

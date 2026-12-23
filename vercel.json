@@ -3,6 +3,8 @@
   "rewrites": [
     { "source": "/api/auth/password", "destination": "/api/auth/me?__path=/api/auth/password" },
     { "source": "/api/auth/email", "destination": "/api/auth/me?__path=/api/auth/email" },
+    { "source": "/api/auth/export", "destination": "/api/auth/me?__path=/api/auth/export" },
+    { "source": "/api/auth/delete-account", "destination": "/api/auth/me?__path=/api/auth/delete-account" },
     { "source": "/api/auth/logout-all", "destination": "/api/auth/me?__path=/api/auth/logout-all" },
     { "source": "/api/auth/sessions", "destination": "/api/auth/me?__path=/api/auth/sessions" },
     { "source": "/api/auth/sessions/:path*", "destination": "/api/auth/me?__path=/api/auth/sessions/:path*" },

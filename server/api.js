@@ -56,6 +56,7 @@ import {
   claimAchievement,
   claimQuizReward,
   sanitizeSnapshot,
+  deleteAccount,
   httpError,
 } from './state.js';
 
@@ -310,6 +311,26 @@ export const handleApi = async (req, res, url) => {
       await db.run('UPDATE users SET email = ?, email_lower = ?, updated_at = ? WHERE id = ?',
         [email, email, Date.now(), user.id]);
       return json(res, 200, { ok: true, email });
+    }
+
+    if (pathname === '/api/auth/export' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      const state = await getUserState(db, user.id);
+      return json(res, 200, { app: 'LearnHub', exportedAt: Date.now(), ...state });
+    }
+
+    if (pathname === '/api/auth/delete-account' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      const body = await readJsonBody(req);
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (!password || !verifyPassword(password, user.password_salt, user.password_hash)) {
+        return json(res, 400, { error: 'invalid_current_password', message: 'Password tidak sesuai.' });
+      }
+      await deleteAccount(db, user.id);
+      clearSessionCookie(res);
+      return json(res, 200, { ok: true });
     }
 
     // ---------- PROFILE ----------
