@@ -469,6 +469,7 @@ const CATEGORY_ICONS = {
   informatika: 'coding',
   ipa: 'flask',
   sains: 'telescope',
+  mixed: 'sparkle',
 };
 
 const MODULE_ICONS = {

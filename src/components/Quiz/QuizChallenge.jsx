@@ -40,6 +40,10 @@ const makeMathPool = (categoryId) => {
 };
 
 const buildQuestionPool = (categoryId) => {
+  if (categoryId === 'mixed') {
+    // Latihan bebas: gabungkan soal dari semua kategori yang tersedia.
+    return LEARNING_CATEGORIES.flatMap((c) => buildQuestionPool(c.id));
+  }
   if (categoryId === 'matematika') return makeMathPool(categoryId);
   const cat = CATEGORY_CONTENT[categoryId];
   if (!cat?.modules) return [];
@@ -75,10 +79,16 @@ export const QuizChallenge = ({ onClose }) => {
   const { t } = useLanguage();
 
   const availableCategories = useMemo(() => {
-    return LEARNING_CATEGORIES.map((c) => {
+    const list = LEARNING_CATEGORIES.map((c) => {
       const pool = buildQuestionPool(c.id);
       return { ...c, poolCount: pool.length };
     }).filter((c) => c.poolCount > 0);
+    const mixedCount = list.reduce((sum, c) => sum + c.poolCount, 0);
+    if (mixedCount === 0) return list;
+    return [
+      { id: 'mixed', name: 'Campuran', color: '#8b5cf6', poolCount: mixedCount },
+      ...list,
+    ];
   }, []);
 
   const [categoryId, setCategoryId] = useState(availableCategories[0]?.id || 'matematika');
