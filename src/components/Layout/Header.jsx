@@ -64,6 +64,15 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
   const displayName = user ? (user.fullName || user.username) : (progress?.username || 'Pelajar Baru');
   const accountEmail = user?.email || (user ? `@${user.username}` : null);
 
+  // Bayangan header muncul setelah halaman di-scroll sedikit.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // Close the account dropdown on outside click or Escape.
   useEffect(() => {
     const handleClick = (e) => {
@@ -133,7 +142,7 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
   };
 
   return (
-    <header className="app-header" role="banner" data-testid="app-header">
+    <header className={`app-header ${scrolled ? 'is-scrolled' : ''}`} role="banner" data-testid="app-header">
       <div className="app-header-content">
         {/* Hamburger (mobile / tablet) */}
         <button

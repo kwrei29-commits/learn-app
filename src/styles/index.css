@@ -315,6 +315,65 @@ p { color: var(--text-secondary); }
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Animasi masuk halaman: hanya gerak, tanpa fade, agar kontras teks tidak
+   sempat turun (termasuk saat diaudit otomatis). */
+.main-content > * {
+  animation: viewEnter 200ms ease-out;
+}
+
+@keyframes viewEnter {
+  from { transform: translateY(6px); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-content > * { animation: none; }
+}
+
+/* Angka statistik tidak "bergoyang" saat nilainya berubah. */
+.stat-value,
+.result-value,
+.final-score-value,
+.duel-score-val,
+.xp-current,
+.summary-value,
+.hero-stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detail kecil yang menyatu dengan identitas visual. */
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+  color: var(--text-primary);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-medium) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Hormati preferensi sistem untuk semua animasi/transisi. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .main-content {

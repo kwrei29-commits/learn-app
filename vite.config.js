@@ -106,7 +106,10 @@ export default defineConfig({
         ]
       },
       devOptions: {
-        enabled: true,
+        // Service worker hanya relevan pada build produksi. Saat dev, Vite
+        // menyajikan /sw.js sebagai HTML sehingga registrasi gagal dengan
+        // error MIME type yang mengotori console.
+        enabled: false,
         type: 'module'
       }
     })

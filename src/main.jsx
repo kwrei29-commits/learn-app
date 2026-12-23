@@ -6,8 +6,9 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { ErrorBoundary } from './components/UI/ErrorBoundary.jsx'
 
-// Register Service Worker for PWA
-if ('serviceWorker' in navigator) {
+// Register Service Worker for PWA (production only: in dev there is no
+// generated sw.js and registration would fail with a MIME type error).
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
   // When a freshly deployed service worker takes control, reload once so the
   // page runs the new JS/CSS instead of the stale cached version.
   const hadController = Boolean(navigator.serviceWorker.controller);

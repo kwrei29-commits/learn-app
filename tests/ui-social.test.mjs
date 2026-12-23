@@ -117,6 +117,12 @@ test('friend search shows each relationship and updates after accepting', async 
 
   const search = async (term) => {
     await page.fill('.social-input', term);
+    // Pencarian otomatis (debounce) bisa membuat tombol sementara disabled;
+    // tunggu sampai bisa diklik supaya test tidak flaky.
+    await page.waitForFunction(() => {
+      const btn = document.querySelector('.social-search button[type="submit"]');
+      return btn && !btn.disabled;
+    });
     await page.click('.social-search button[type="submit"]');
     await page.waitForTimeout(700);
     return (await page.locator('.social-list .social-card').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
