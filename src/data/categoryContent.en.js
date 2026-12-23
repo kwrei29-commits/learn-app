@@ -514,4 +514,81 @@ The universe is estimated to be ±13.8 billion years old.`,
       { q: 'Star color indicates...', options: ['Its temperature', 'Its name', 'Its exact age', 'Its weight'], answer: 0, explain: 'Star color relates to temperature.' },
     ],
   },
+  'sains:environment': {
+    materials: [
+      {
+        title: 'Protecting the Environment',
+        content: `Environmental problems:
+• Air pollution → vehicle & factory smoke
+• Water pollution → waste into rivers
+• Plastic waste → hard to decompose
+
+How to help:
+1. Throw trash in the bin
+2. Reduce single-use plastic
+3. Plant trees (reforestation)
+4. Save electricity & water
+5. Use public transport
+
+3R: Reduce, Reuse, Recycle.`,
+        tip: '3R = Reduce, Reuse, Recycle.',
+      },
+    ],
+    quiz: [
+      { q: '3R is...', options: ['Reduce, Reuse, Recycle', 'Read, Run, Rest', 'Red, Run, Race', 'Rain, River, Rock'], answer: 0, explain: 'Reduce, Reuse, Recycle.' },
+      { q: 'Plastic waste is hard to decompose because...', options: ['It is too small', 'It takes a very long time', 'It is colored', 'It is light'], answer: 1, explain: 'Plastic takes hundreds of years.' },
+      { q: 'Reforestation means...', options: ['Cutting trees', 'Planting trees again', 'Burning forests', 'Paving roads'], answer: 1, explain: 'Reforestation = replanting trees.' },
+      { q: 'An example of water pollution is...', options: ['Factory smoke', 'Waste into a river', 'Loud noise', 'Trash on the street'], answer: 1, explain: 'River waste pollutes water.' },
+      { q: 'Saving electricity is an effort to...', options: ['Damage the environment', 'Protect the environment', 'Increase pollution', 'Waste energy'], answer: 1, explain: 'Saving power cuts emissions.' },
+      { q: 'Reduce means...', options: ['Using less', 'Reusing', 'Recycling', 'Throwing away'], answer: 0, explain: 'Reduce = use less.' },
+      { q: 'Reuse means...', options: ['Using again', 'Using less', 'Recycling', 'Burning'], answer: 0, explain: 'Reuse = use again.' },
+      { q: 'Recycle means...', options: ['Reprocessing', 'Using less', 'Reusing', 'Burying'], answer: 0, explain: 'Recycle = process into new items.' },
+      { q: 'Vehicle smoke causes... pollution', options: ['Air', 'Water', 'Soil', 'Noise'], answer: 0, explain: 'Smoke = air pollution.' },
+      { q: 'Planting trees helps...', options: ['Absorb CO₂', 'Increase pollution', 'Reduce oxygen', 'Heat the Earth'], answer: 0, explain: 'Trees absorb carbon dioxide.' },
+      { q: 'Public transport helps...', options: ['Reduce emissions', 'Add smoke', 'Waste energy', 'Damage roads'], answer: 0, explain: 'Fewer private cars → lower emissions.' },
+      { q: 'Plastic waste should be...', options: ['Recycled', 'Dumped in rivers', 'Burned carelessly', 'Thrown into the sea'], answer: 0, explain: 'Recycling is more eco-friendly.' },
+      { q: 'Cutting forests carelessly can cause...', options: ['Floods & erosion', 'Clean air', 'Fertile soil', 'Regular rain'], answer: 0, explain: 'Bare forests → floods and erosion.' },
+      { q: 'Dumping trash into rivers causes...', options: ['Floods & pollution', 'Clean water', 'More fish', 'Clear rivers'], answer: 0, explain: 'Trash clogs the flow and pollutes water.' },
+      { q: 'Noise pollution comes from...', options: ['Vehicle & machine noise', 'Shady trees', 'Clear water', 'Fresh air'], answer: 0, explain: 'Loud vehicle/machine noise = noise pollution.' },
+      { q: 'Organic waste can become...', options: ['Compost', 'Iron', 'Plastic', 'Glass'], answer: 0, explain: 'Organic waste becomes compost.' },
+      { q: 'Reducing single-use plastic is part of...', options: ['Reduce', 'Reuse', 'Recycle', 'Replace'], answer: 0, explain: 'Reduce = use less.' },
+      { q: 'Trees produce...', options: ['Oxygen', 'Plastic', 'Gasoline', 'Iron'], answer: 0, explain: 'Trees produce oxygen.' },
+      { q: 'Air pollution can cause...', options: ['Breathing problems', 'Sharper sight', 'A stronger body', 'Clean water'], answer: 0, explain: 'Dirty air harms breathing.' },
+    ],
+  },
+  'sains:science-facts': {
+    materials: [
+      {
+        title: 'Amazing Science Facts',
+        content: `• Honey never spoils — it can last thousands of years.
+• Octopuses have 3 hearts and blue blood.
+• Lightning is hotter than the surface of the Sun.
+• Human fingerprints are unique, even in identical twins.
+• Water is the only natural substance that exists in 3 states on Earth.
+• Human bones are stronger than concrete (for the same weight).`,
+        tip: 'Science is full of surprises — always ask "why?".',
+      },
+    ],
+    quiz: [
+      { q: 'The creature with 3 hearts is...', options: ['Octopus', 'Cat', 'Fish', 'Bird'], answer: 0, explain: 'Octopuses have 3 hearts.' },
+      { q: 'The color of octopus blood is...', options: ['Red', 'Blue', 'Green', 'Yellow'], answer: 1, explain: 'Octopus blood is blue (hemocyanin).' },
+      { q: 'The substance that naturally exists in 3 states on Earth is...', options: ['Iron', 'Water', 'Gold', 'Oxygen'], answer: 1, explain: 'Water: solid, liquid, gas.' },
+      { q: 'Lightning is hotter than...', options: ['Ice', 'The surface of the Sun', 'Boiling water', 'A candle flame'], answer: 1, explain: 'Lightning can exceed the Sun\'s surface.' },
+      { q: 'Honey can last...', options: ['1 day', '1 year', 'Thousands of years', '1 hour'], answer: 2, explain: 'Honey can last thousands of years.' },
+      { q: 'The number of octopus hearts is...', options: ['1', '2', '3', '4'], answer: 2, explain: 'Octopuses have 3 hearts.' },
+      { q: 'Human fingerprints...', options: ['Are unique to each person', 'Are all the same', 'Do not exist', 'Are only on feet'], answer: 0, explain: 'Fingerprints are unique, even in identical twins.' },
+      { q: 'Human bone, for the same weight, is stronger than...', options: ['Concrete', 'Wood', 'Glass', 'Paper'], answer: 0, explain: 'Bone is stronger than concrete per weight.' },
+      { q: 'Water can be solid, liquid and gas. Its gas form is called...', options: ['Ice', 'Vapor', 'Dew', 'Snow'], answer: 1, explain: 'Gaseous water = vapor.' },
+      { q: 'The blood color of vertebrates is generally...', options: ['Red', 'Blue', 'Green', 'Yellow'], answer: 0, explain: 'Vertebrate blood is red from hemoglobin.' },
+      { q: 'Lightning can be hotter than...', options: ['The surface of the Sun', 'Ice', 'Water', 'Wind'], answer: 0, explain: 'Lightning temperature can exceed the Sun\'s surface.' },
+      { q: 'Honey does not spoil because...', options: ['Low moisture & antibacterial properties', 'It comes from plants', 'It is yellow', 'It is sweet'], answer: 0, explain: 'Its composition inhibits microbes.' },
+      { q: 'The fastest land animal is...', options: ['Cheetah', 'Horse', 'Cat', 'Elephant'], answer: 0, explain: 'Cheetahs run extremely fast.' },
+      { q: 'The number of bones in an adult human is...', options: ['206', '100', '300', '500'], answer: 0, explain: 'Adults have 206 bones.' },
+      { q: 'The largest planet in the solar system is...', options: ['Jupiter', 'Earth', 'Mars', 'Venus'], answer: 0, explain: 'Jupiter is the largest planet.' },
+      { q: 'The speed of light is about...', options: ['300,000 km/s', '300 km/h', '3,000 km/min', '30 km/s'], answer: 0, explain: 'Light is ±300,000 km per second.' },
+      { q: 'The largest animal on Earth is...', options: ['Blue whale', 'Elephant', 'Orca', 'Shark'], answer: 0, explain: 'The blue whale is the largest animal.' },
+      { q: 'The highest mountain in the world is...', options: ['Everest', 'Semeru', 'Fuji', 'Kilimanjaro'], answer: 0, explain: 'Everest is ±8,848 m.' },
+      { q: 'Humans need oxygen to...', options: ['Breathe', 'See colors', 'Hear', 'Touch'], answer: 0, explain: 'Oxygen is used for respiration.' },
+    ],
+  },
 };
