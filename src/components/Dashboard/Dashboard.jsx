@@ -580,13 +580,13 @@ export const Dashboard = ({ onNavigate }) => {
               : 'Pencapaian terbaru Anda'}
           </p>
         </div>
-        <div className="achievements-carousel">
+        <div className="achievements-carousel" role="list">
           {recentAchievements.length > 0 ? (
             recentAchievements.map((achievement, idx) => (
               <AchievementCard key={idx} achievement={achievement} compact />
             ))
           ) : (
-            <div className="empty-state" style={{ flex: '0 0 240px', minWidth: '240px' }}>
+            <div className="empty-state" role="listitem" style={{ flex: '0 0 240px', minWidth: '240px' }}>
               <span className="empty-icon"><Icon name="medal" size={26} /></span>
               <p>Belum ada pencapaian. Buka yang pertama dengan belajar!</p>
               <span className="empty-hint">Biasanya muncul setelah beberapa sesi.</span>
