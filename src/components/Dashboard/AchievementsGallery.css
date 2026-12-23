@@ -1397,3 +1397,9 @@
 @media (prefers-reduced-motion: reduce) {
   .achievements-container .achievement-card { animation: none; }
 }
+
+/* Kartu yang siap diklaim tidak lagi menjadi tombol: tombol klaim di dalamnya
+   adalah satu-satunya aksi, sehingga tidak ada elemen interaktif bersarang. */
+.achievements-gallery .achievement-card.ready {
+  cursor: default;
+}

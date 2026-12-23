@@ -390,7 +390,7 @@ export const Profile = ({ onNavigate }) => {
           {user ? (
             <>
               <Button
-                variant="secondary"
+                variant="primary"
                 size="md"
                 className="profile-edit-btn"
                 data-testid="edit-profile-btn"
@@ -639,7 +639,7 @@ export const Profile = ({ onNavigate }) => {
               <dd>{formatNumber(progress.xp || 0)} XP</dd>
             </div>
             <div>
-              <dt>Achievement</dt>
+              <dt>{t('stats.achievements')}</dt>
               <dd>{t('profile.claimedCount', { count: claimedCount })}</dd>
             </div>
           </dl>

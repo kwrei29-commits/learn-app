@@ -537,7 +537,7 @@ const AchievementCard = ({ index, viewMode, isGuest, claiming, onClick, onClaim,
     <Card
       className={`achievement-card ${viewMode} ${achievement.status} ${isClaimed ? 'unlocked' : 'locked'}`}
       style={{ animationDelay: `${Math.min(index, 20) * 40}ms` }}
-      onClick={onClick}
+      onClick={isReady ? undefined : onClick}
       data-achievement-id={achievement.id}
       data-status={achievement.status}
       data-rarity={achievement.rarity}

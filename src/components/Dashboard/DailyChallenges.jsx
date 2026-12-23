@@ -223,7 +223,11 @@ const ChallengeCard = ({ challenge, index, onComplete, isCompleting }) => {
   const percentage = isComplete ? 100 : toPercent(challenge.current, challenge.target);
   const canComplete = !isComplete && challenge.current >= challenge.target;
 
-  const getTypeLabel = (type) => t(`daily.type.${type}`);
+  const getTypeLabel = (type) => {
+    const key = `daily.type.${type}`;
+    const label = t(key);
+    return label === key ? t('daily.type.default') : label;
+  };
 
   return (
     <Card 
