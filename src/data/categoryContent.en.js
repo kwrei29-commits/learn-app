@@ -253,4 +253,97 @@ If snakes disappear, mice explode in number and rice decreases. This shows ecosy
       { q: 'An ecosystem is balanced if...', options: ['All components support each other', 'Only animals exist', 'Only plants exist', 'There are no decomposers'], answer: 0, explain: 'Balance needs all components.' },
     ],
   },
+  'ipa:human-body': {
+    materials: [
+      {
+        title: 'Digestive System',
+        content: `Digestive system order:
+1. Mouth → teeth chew, saliva digests
+2. Esophagus → carries food
+3. Stomach → digests with acid
+4. Small intestine → absorbs nutrients
+5. Large intestine → absorbs water
+6. Anus → removes waste
+
+Enzyme in the mouth: amylase (breaks down carbohydrates).`,
+        tip: 'Order: Mouth → Esophagus → Stomach → Small intestine → Large intestine.',
+      },
+      {
+        title: 'Respiratory System',
+        content: `Respiratory system order:
+1. Nose → filters air
+2. Throat (trachea)
+3. Bronchus → branches into the lungs
+4. Lungs → exchange oxygen & carbon dioxide
+5. Alveolus → site of gas exchange
+
+We inhale O₂ and exhale CO₂.`,
+        tip: 'Alveolus = gas exchange site in the lungs.',
+      },
+    ],
+    quiz: [
+      { q: 'The organ that absorbs nutrients is...', options: ['Stomach', 'Small intestine', 'Large intestine', 'Esophagus'], answer: 1, explain: 'The small intestine absorbs nutrients.' },
+      { q: 'Gas exchange in the lungs happens in...', options: ['Bronchus', 'Trachea', 'Alveolus', 'Nose'], answer: 2, explain: 'The alveolus handles O₂/CO₂ exchange.' },
+      { q: 'The amylase enzyme in the mouth breaks down...', options: ['Protein', 'Fat', 'Carbohydrates', 'Water'], answer: 2, explain: 'Amylase breaks down carbohydrates.' },
+      { q: 'The correct digestion order is...', options: ['Mouth → Stomach → Esophagus', 'Mouth → Esophagus → Stomach', 'Stomach → Mouth → Intestine', 'Intestine → Stomach → Mouth'], answer: 1, explain: 'Food passes the esophagus before the stomach.' },
+      { q: 'The gas we inhale when breathing is...', options: ['Carbon dioxide', 'Oxygen', 'Nitrogen', 'Helium'], answer: 1, explain: 'We inhale oxygen (O₂).' },
+      { q: 'The gas we exhale when breathing is...', options: ['Oxygen', 'Carbon dioxide', 'Helium', 'Hydrogen'], answer: 1, explain: 'We exhale CO₂.' },
+      { q: 'The first organ in the respiratory system is...', options: ['Nose', 'Lungs', 'Stomach', 'Heart'], answer: 0, explain: 'Air enters through the nose.' },
+      { q: 'The function of teeth is...', options: ['Chewing food', 'Absorbing water', 'Producing oxygen', 'Pumping blood'], answer: 0, explain: 'Teeth grind food into smaller pieces.' },
+      { q: 'The stomach digests food with the help of...', options: ['Acid', 'Salt water', 'Oxygen', 'Light'], answer: 0, explain: 'The stomach uses stomach acid.' },
+      { q: 'The organ that absorbs water during digestion is...', options: ['Large intestine', 'Small intestine', 'Stomach', 'Mouth'], answer: 0, explain: 'The large intestine absorbs water.' },
+      { q: 'The trachea is...', options: ['The throat', 'The lungs', 'The stomach', 'The kidney'], answer: 0, explain: 'Trachea = windpipe/throat.' },
+      { q: 'O₂ and CO₂ are exchanged in...', options: ['Alveolus', 'Esophagus', 'Stomach', 'Mouth'], answer: 0, explain: 'The alveolus is the gas exchange site.' },
+      { q: 'The organ that pumps blood around the body is...', options: ['Heart', 'Lungs', 'Stomach', 'Kidney'], answer: 0, explain: 'The heart pumps blood.' },
+      { q: 'The kidneys work to...', options: ['Filter blood & form urine', 'Digest food', 'Inhale air', 'Pump blood'], answer: 0, explain: 'Kidneys filter waste into urine.' },
+      { q: 'The stomach enzyme that digests protein is...', options: ['Pepsin', 'Amylase', 'Lipase', 'Ptialin'], answer: 0, explain: 'Pepsin breaks down protein.' },
+      { q: 'The main respiratory organ is...', options: ['Lungs', 'Heart', 'Stomach', 'Kidney'], answer: 0, explain: 'The lungs handle gas exchange.' },
+      { q: 'The liver produces...', options: ['Bile', 'Oxygen', 'Urine', 'Saliva'], answer: 0, explain: 'Bile helps digest fat.' },
+      { q: 'Digestion starts in...', options: ['Mouth', 'Stomach', 'Small intestine', 'Esophagus'], answer: 0, explain: 'The mouth chews and starts digestion.' },
+      { q: 'The skin works as...', options: ['Body protection', 'A blood pump', 'A food digester', 'An oxygen producer'], answer: 0, explain: 'The skin protects from the outside.' },
+      { q: 'The muscles that let us move are called...', options: ['Skeletal muscles', 'Heart muscle', 'Smooth muscles', 'Eye muscles'], answer: 0, explain: 'Skeletal muscles attach to bones.' },
+    ],
+  },
+  'ipa:energy-force': {
+    materials: [
+      {
+        title: 'Sources of Energy',
+        content: `Renewable energy sources (never run out):
+• Sun → solar energy
+• Wind → electricity generation
+• Water → hydropower
+• Biomass → from plants
+
+Non-renewable energy sources (can run out):
+• Petroleum
+• Coal
+• Natural gas
+
+Saving energy = protecting the environment.`,
+        tip: 'Renewable = always available; non-renewable = can run out.',
+      },
+    ],
+    quiz: [
+      { q: 'Which is renewable energy?', options: ['Coal', 'Petroleum', 'Sun', 'Natural gas'], answer: 2, explain: 'The Sun is always available.' },
+      { q: 'Hydropower uses... energy', options: ['Wind', 'Water', 'Solar', 'Biomass'], answer: 1, explain: 'PLTA = hydropower plant.' },
+      { q: 'An example of non-renewable energy is...', options: ['Wind', 'Sun', 'Coal', 'Water'], answer: 2, explain: 'Coal can run out.' },
+      { q: 'Saving energy aims to...', options: ['Speed up damage', 'Protect the environment', 'Increase pollution', 'Waste electricity'], answer: 1, explain: 'Saving energy protects the environment.' },
+      { q: 'Solar panels turn sunlight into...', options: ['Chemical energy', 'Electrical energy', 'Sound energy', 'Nuclear energy'], answer: 1, explain: 'Solar panels produce electricity.' },
+      { q: 'An example of renewable energy is...', options: ['Wind', 'Coal', 'Petroleum', 'Natural gas'], answer: 0, explain: 'Wind is always available.' },
+      { q: 'A wind power plant is called...', options: ['PLTB', 'PLTA', 'PLTS', 'PLTU'], answer: 0, explain: 'PLTB = wind power plant.' },
+      { q: 'PLTS uses... energy', options: ['Solar', 'Water', 'Wind', 'Coal'], answer: 0, explain: 'PLTS = solar power plant.' },
+      { q: 'Non-renewable energy will...', options: ['Run out', 'Increase', 'Last forever', 'Become renewable'], answer: 0, explain: 'Its sources are limited.' },
+      { q: 'Biomass comes from...', options: ['Plants', 'Stone', 'Metal', 'Wind'], answer: 0, explain: 'Biomass = organic/plant material.' },
+      { q: 'An example of renewable water energy is...', options: ['PLTA', 'PLTU', 'PLTG', 'PLTN'], answer: 0, explain: 'PLTA = hydropower.' },
+      { q: 'Leaving lights on when unused is...', options: ['Wasting energy', 'Saving', 'Renewable', 'Efficient'], answer: 0, explain: 'That wastes electricity.' },
+      { q: 'Heat from inside the Earth is called...', options: ['Geothermal', 'Solar', 'Wind', 'Biomass'], answer: 0, explain: 'Geothermal = Earth heat.' },
+      { q: 'Gasoline comes from...', options: ['Petroleum', 'Wind', 'Sun', 'Water'], answer: 0, explain: 'Gasoline is refined from petroleum.' },
+      { q: 'The biggest energy source for Earth is...', options: ['The Sun', 'The Moon', 'Coal', 'Wind'], answer: 0, explain: 'The Sun is the main source.' },
+      { q: 'PLTA stands for...', options: ['Hydropower plant', 'Wind lamp plant', 'Water power saver', 'Water electrical center'], answer: 0, explain: 'PLTA = Pembangkit Listrik Tenaga Air.' },
+      { q: 'Unused lights should be...', options: ['Turned off', 'Turned on', 'Left on', 'Added'], answer: 0, explain: 'Turning lights off saves energy.' },
+      { q: 'Wind energy is used by...', options: ['Wind turbines', 'Solar panels', 'Dams', 'Furnaces'], answer: 0, explain: 'Wind turbines convert wind into energy.' },
+      { q: 'Natural gas is a... energy source', options: ['Non-renewable', 'Renewable', 'Eternal', 'Free'], answer: 0, explain: 'Natural gas can run out.' },
+      { q: 'Solar panels are placed on roofs to...', options: ['Capture sunlight', 'Hold rain', 'Store water', 'Reflect wind'], answer: 0, explain: 'Solar panels capture sunlight.' },
+    ],
+  },
 };
