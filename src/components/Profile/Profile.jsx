@@ -4,6 +4,7 @@ import { Button } from '../UI/Button';
 import { Icon } from '../UI/Icon';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { getErrorMessage } from '../../utils/errorMessage';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
@@ -34,6 +35,7 @@ const ProfileStatCard = ({ label, value, icon, color }) => (
 export const Profile = ({ onNavigate }) => {
   const { progress, loading, uploadAvatar, updateProfile: updateLocalProfile, xpToNext, stats } = useUserProgress();
   const { user, openAuth, logout, updateUser } = useAuth();
+  const { t } = useLanguage();
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef(null);
 
@@ -106,7 +108,7 @@ export const Profile = ({ onNavigate }) => {
   const handlePickFile = () => {
     if (uploading) return;
     if (!user) {
-      setError('Silakan masuk terlebih dahulu untuk mengganti avatar.');
+      setError(t('profile.error.loginFirst'));
       openAuth('login', { returnTo: 'profile' });
       return;
     }
@@ -129,22 +131,22 @@ export const Profile = ({ onNavigate }) => {
     const typeOk = ALLOWED_MIME.has(mime) || (mime === '' && nameOk);
     if (!typeOk) {
       clearPendingAvatar();
-      setError('Format file tidak didukung. Gunakan gambar JPG, JPEG, PNG, atau WEBP.');
+      setError(t('profile.error.format'));
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
       clearPendingAvatar();
-      setError('Ukuran file terlalu besar. Maksimal 4 MB.');
+      setError(t('profile.error.size'));
       return;
     }
     if (file.size === 0) {
       clearPendingAvatar();
-      setError('File gambar kosong. Pilih gambar lain.');
+      setError(t('profile.error.emptyFile'));
       return;
     }
     if (!user) {
       clearPendingAvatar();
-      setError('Silakan masuk terlebih dahulu untuk mengganti avatar.');
+      setError(t('profile.error.loginFirst'));
       openAuth('login', { returnTo: 'profile' });
       return;
     }
@@ -165,7 +167,7 @@ export const Profile = ({ onNavigate }) => {
   const handleSaveAvatar = async () => {
     if (!selectedFile || uploading) return;
     if (!user) {
-      setError('Silakan masuk terlebih dahulu untuk mengganti avatar.');
+      setError(t('profile.error.loginFirst'));
       openAuth('login', { returnTo: 'profile' });
       return;
     }
@@ -176,9 +178,9 @@ export const Profile = ({ onNavigate }) => {
     try {
       await uploadAvatar(selectedFile);
       clearPendingAvatar();
-      setSuccess('Avatar berhasil disimpan dan langsung disinkronkan ke navbar, dashboard, dan halaman profil.');
+      setSuccess(t('profile.success.avatar'));
     } catch (err) {
-      setError(getErrorMessage(err, 'Gagal mengunggah avatar. Periksa koneksi lalu coba lagi.'));
+      setError(getErrorMessage(err, t('profile.error.avatar')));
     } finally {
       setUploading(false);
     }
@@ -207,7 +209,7 @@ export const Profile = ({ onNavigate }) => {
     setProfileError('');
     setProfileSuccess('');
     if (cleaned.length < 2 || cleaned.length > 60) {
-      setProfileError('Nama lengkap harus 2-60 karakter.');
+      setProfileError(t('profile.error.nameLength'));
       return;
     }
 
@@ -224,9 +226,9 @@ export const Profile = ({ onNavigate }) => {
       }
       setEditing(false);
       setNameInput('');
-      setProfileSuccess('Profil berhasil diperbarui. Nama baru langsung tampil di seluruh halaman.');
+      setProfileSuccess(t('profile.success.profile'));
     } catch (err) {
-      setProfileError(err?.message || 'Gagal menyimpan profil. Periksa koneksi lalu coba lagi.');
+      setProfileError(err?.message || t('profile.error.profile'));
     } finally {
       setSavingProfile(false);
     }
@@ -249,15 +251,15 @@ export const Profile = ({ onNavigate }) => {
     setPasswordError('');
     setPasswordSuccess('');
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError('Semua kolom password wajib diisi.');
+      setPasswordError(t('profile.error.allPassword'));
       return;
     }
     if (newPassword.length < 8) {
-      setPasswordError('Password baru minimal 8 karakter.');
+      setPasswordError(t('profile.error.passwordMin'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('Konfirmasi password tidak cocok.');
+      setPasswordError(t('profile.error.passwordMatch'));
       return;
     }
     setSavingPassword(true);
@@ -266,9 +268,9 @@ export const Profile = ({ onNavigate }) => {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setPasswordSuccess('Password berhasil diganti. Gunakan password baru saat login berikutnya.');
+      setPasswordSuccess(t('profile.success.password'));
     } catch (err) {
-      setPasswordError(getErrorMessage(err, 'Gagal mengganti password. Periksa koneksi lalu coba lagi.'));
+      setPasswordError(getErrorMessage(err, t('profile.error.password')));
     } finally {
       setSavingPassword(false);
     }
@@ -281,15 +283,15 @@ export const Profile = ({ onNavigate }) => {
     setEmailSuccess('');
     const email = newEmail.trim();
     if (!email || !emailPassword) {
-      setEmailError('Email baru dan password wajib diisi.');
+      setEmailError(t('profile.error.emailRequired'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setEmailError('Format email tidak valid. Contoh: nama@email.com.');
+      setEmailError(t('profile.error.emailFormat'));
       return;
     }
     if (email.toLowerCase() === (user.email || '').toLowerCase()) {
-      setEmailError('Email baru harus berbeda dari email sekarang.');
+      setEmailError(t('profile.error.emailSame'));
       return;
     }
     setSavingEmail(true);
@@ -298,9 +300,9 @@ export const Profile = ({ onNavigate }) => {
       updateUser({ email: result?.email || email });
       setNewEmail('');
       setEmailPassword('');
-      setEmailSuccess('Email berhasil diganti.');
+      setEmailSuccess(t('profile.success.email'));
     } catch (err) {
-      setEmailError(getErrorMessage(err, 'Gagal mengganti email. Periksa koneksi lalu coba lagi.'));
+      setEmailError(getErrorMessage(err, t('profile.error.email')));
     } finally {
       setSavingEmail(false);
     }
@@ -310,7 +312,7 @@ export const Profile = ({ onNavigate }) => {
     return (
       <div className="profile-loading">
         <div className="loading-spinner"></div>
-        <p>Memuat profil...</p>
+        <p>{t('profile.loading')}</p>
       </div>
     );
   }
@@ -318,12 +320,12 @@ export const Profile = ({ onNavigate }) => {
   if (!progress) {
     return (
       <div className="profile-loading">
-        <p>Data profil tidak tersedia.</p>
+        <p>{t('profile.unavailable')}</p>
       </div>
     );
   }
 
-  const displayName = user ? (user.fullName || user.username || 'Pelajar') : (progress.username || 'Pelajar Baru');
+  const displayName = user ? (user.fullName || user.username || t('profile.student')) : (progress.username || t('profile.newStudent'));
   const MODULE_NAMES = { multiplication:'Perkalian', division:'Pembagian', addition:'Penjumlahan', subtraction:'Pengurangan', fractions:'Pecahan', algebra:'Aljabar', vocabulary:'Vocabulary', grammar:'Grammar', tenses:'Tenses', reading:'Reading', listening:'Listening', 'computer-basics':'Dasar Komputer', networking:'Jaringan', programming:'Pemrograman', 'web-basics':'HTML & CSS', algorithms:'Algoritma', database:'Database', biology:'Biologi', physics:'Fisika', chemistry:'Kimia', 'solar-system':'Tata Surya', ecosystem:'Ekosistem', 'human-body':'Tubuh Manusia', 'energy-force':'Energi & Gaya', experiments:'Eksperimen', discoveries:'Penemuan', technology:'Teknologi', astronomy:'Astronomi', environment:'Lingkungan', 'science-facts':'Fakta Sains' };
   const categoryBreakdown = (LEARNING_CATEGORIES || []).map((cat) => {
     let done = 0; let attempted = 0;
@@ -351,7 +353,7 @@ export const Profile = ({ onNavigate }) => {
           className="profile-back-btn"
           onClick={() => onNavigate('dashboard')}
         >
-          <Icon name="chevronLeft" size={16} /> Kembali ke Dashboard
+          <Icon name="chevronLeft" size={16} /> {t('stats.back')}
         </button>
       </div>
 
@@ -370,16 +372,16 @@ export const Profile = ({ onNavigate }) => {
           )}
         </div>
         <div className="profile-hero-info">
-          <span className="profile-eyebrow">Profil Saya</span>
+          <span className="profile-eyebrow">{t('profile.eyebrow')}</span>
           <h1 className="profile-name" data-testid="profile-name">{displayName}</h1>
           <p className="profile-handle" data-testid="profile-email">
-            {user ? (user.email || 'Email belum diatur') : 'Mode tamu • progres tersimpan di perangkat ini'}
+            {user ? (user.email || t('profile.emailNotSet')) : t('profile.guestMode')}
           </p>
           <div className="profile-chips">
-            <span className="profile-chip"><Icon name="trophy" size={14} /> Level {progress.level || 1}</span>
+            <span className="profile-chip"><Icon name="trophy" size={14} /> {t('profile.levelChip', { level: progress.level || 1 })}</span>
             <span className="profile-chip"><Icon name="star" size={14} /> {formatNumber(progress.xp || 0)} XP</span>
-            <span className="profile-chip"><Icon name="medal" size={14} /> {claimedCount} Pencapaian</span>
-            <span className="profile-chip profile-title-chip"><Icon name="sparkle" size={14} /> {progress.level >= 50 ? 'Master Belajar' : progress.level >= 25 ? 'Ahli' : progress.level >= 10 ? 'Bintang Muda' : progress.level >= 5 ? 'Pemula Berpotensi' : 'Penjelajah Baru'}</span>
+            <span className="profile-chip"><Icon name="medal" size={14} /> {t('profile.achievementsChip', { count: claimedCount })}</span>
+            <span className="profile-chip profile-title-chip"><Icon name="sparkle" size={14} /> {progress.level >= 50 ? t('profile.title.master') : progress.level >= 25 ? t('profile.title.expert') : progress.level >= 10 ? t('profile.title.star') : progress.level >= 5 ? t('profile.title.potential') : t('profile.title.explorer')}</span>
           </div>
         </div>
 
@@ -394,7 +396,7 @@ export const Profile = ({ onNavigate }) => {
                 onClick={handleStartEdit}
                 disabled={uploading || savingProfile || loggingOut}
               >
-                <Icon name="pencil" size={15} /> Edit Profil
+                <Icon name="pencil" size={15} /> {t('profile.edit')}
               </Button>
               <Button
                 variant="secondary"
@@ -405,7 +407,7 @@ export const Profile = ({ onNavigate }) => {
                 loading={loggingOut}
                 disabled={loggingOut || savingProfile}
               >
-                <Icon name="logout" size={15} /> Keluar
+                <Icon name="logout" size={15} /> {t('profile.logout')}
               </Button>
             </>
           ) : (
@@ -417,7 +419,7 @@ export const Profile = ({ onNavigate }) => {
                 data-testid="profile-login-btn"
                 onClick={() => openAuth('login', { returnTo: 'profile' })}
               >
-                Masuk
+                {t('profile.login')}
               </Button>
               <Button
                 variant="secondary"
@@ -426,7 +428,7 @@ export const Profile = ({ onNavigate }) => {
                 data-testid="profile-register-btn"
                 onClick={() => openAuth('register', { returnTo: 'profile' })}
               >
-                Daftar
+                {t('profile.register')}
               </Button>
             </>
           )}
@@ -438,20 +440,19 @@ export const Profile = ({ onNavigate }) => {
           <div className="profile-card-header">
             <div className="profile-card-icon" aria-hidden="true"><Icon name="image" size={20} /></div>
             <div>
-              <h2 id="avatar-card-title">Foto Profil</h2>
-              <p>Ganti avatar akunmu dengan gambar anime favoritmu.</p>
+              <h2 id="avatar-card-title">{t('profile.photoTitle')}</h2>
+              <p>{t('profile.photoDesc')}</p>
             </div>
           </div>
 
           <p className="avatar-help">
-            Format <strong>JPG, JPEG, PNG, atau WEBP</strong>, ukuran maksimal <strong>4 MB</strong>.
-            Avatar disimpan di akunmu dan langsung tampil di navbar, dashboard, serta halaman profil.
+            {t('profile.photoHelp')}
           </p>
 
           {!user && (
             <div className="profile-guest-note" data-testid="avatar-login-note">
               <Icon name="lock" size={16} />
-              <span>Masuk ke akun LearnHub terlebih dahulu agar avatar, XP, dan pencapaian tersimpan permanen di akunmu.</span>
+              <span>{t('profile.guestNote')}</span>
             </div>
           )}
 
@@ -465,9 +466,9 @@ export const Profile = ({ onNavigate }) => {
               disabled={uploading}
             >
               {user ? (
-                <><Icon name="camera" size={16} /> Ganti Avatar</>
+                <><Icon name="camera" size={16} /> {t('profile.changeAvatar')}</>
               ) : (
-                <><Icon name="lock" size={16} /> Masuk untuk Ganti Avatar</>
+                <><Icon name="lock" size={16} /> {t('profile.loginToChangeAvatar')}</>
               )}
             </Button>
             <input
@@ -479,7 +480,7 @@ export const Profile = ({ onNavigate }) => {
               accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
               onChange={handleFileChange}
               disabled={!user || uploading}
-              aria-label="Pilih file gambar avatar"
+              aria-label={t('profile.chooseAvatarFile')}
             />
           </div>
 
@@ -499,9 +500,9 @@ export const Profile = ({ onNavigate }) => {
           {previewUrl && (
             <div className="avatar-upload-preview" data-testid="avatar-preview" aria-live="polite">
               <div className="preview-info">
-                <span className="preview-title">Preview Avatar</span>
+                <span className="preview-title">{t('profile.previewTitle')}</span>
                 <span className="preview-meta">
-                  {selectedFile?.name || 'gambar'} • {formatFileSize(selectedFile?.size || 0)}
+                  {selectedFile?.name || t('profile.previewImageFallback')} • {formatFileSize(selectedFile?.size || 0)}
                 </span>
               </div>
               <div className="preview-stage">
@@ -509,13 +510,13 @@ export const Profile = ({ onNavigate }) => {
                   <Avatar
                     className="profile-avatar preview-avatar"
                     src={previewUrl}
-                    alt="Preview avatar baru"
+                    alt={t('profile.previewAlt')}
                     data-testid="avatar-preview-image"
                   />
-                  <span className="preview-hint">Belum disimpan</span>
+                  <span className="preview-hint">{t('profile.previewUnsaved')}</span>
                 </div>
                 <p className="preview-desc">
-                  Pastikan wajah terlihat jelas di dalam lingkaran sebelum menyimpan avatar baru.
+                  {t('profile.previewDesc')}
                 </p>
               </div>
               <div className="preview-actions">
@@ -528,7 +529,7 @@ export const Profile = ({ onNavigate }) => {
                   loading={uploading}
                   disabled={uploading}
                 >
-                  {uploading ? 'Mengunggah...' : 'Simpan Avatar'}
+                  {uploading ? t('profile.uploading') : t('profile.saveAvatar')}
                 </Button>
                 <Button
                   variant="ghost"
@@ -538,13 +539,13 @@ export const Profile = ({ onNavigate }) => {
                   onClick={handleCancelPreview}
                   disabled={uploading}
                 >
-                  Batal
+                  {t('profile.cancel')}
                 </Button>
               </div>
               {uploading && (
                 <div className="avatar-uploading" role="status" data-testid="avatar-uploading">
                   <span className="upload-mini-spinner" aria-hidden="true" />
-                  Mengunggah avatar ke server...
+                  {t('profile.uploadingToServer')}
                 </div>
               )}
             </div>
@@ -555,14 +556,14 @@ export const Profile = ({ onNavigate }) => {
           <div className="profile-card-header">
             <div className="profile-card-icon" aria-hidden="true"><Icon name="idCard" size={20} /></div>
             <div>
-              <h2 id="account-card-title">Info Akun</h2>
-              <p>Identitas yang tampil di seluruh LearnHub.</p>
+              <h2 id="account-card-title">{t('profile.accountInfoTitle')}</h2>
+              <p>{t('profile.accountInfoDesc')}</p>
             </div>
           </div>
 
           {user && editing && (
             <form className="profile-edit-form" onSubmit={handleSaveProfile} noValidate data-testid="edit-profile-form">
-              <label htmlFor="profile-fullname-input">Nama lengkap</label>
+              <label htmlFor="profile-fullname-input">{t('profile.fullName')}</label>
               <input
                 id="profile-fullname-input"
                 name="fullName"
@@ -570,7 +571,7 @@ export const Profile = ({ onNavigate }) => {
                 className="profile-edit-input"
                 value={nameInput}
                 onChange={(event) => setNameInput(event.target.value)}
-                placeholder="Contoh: Budi Santoso"
+                placeholder={t('profile.namePlaceholder')}
                 autoComplete="name"
                 maxLength={60}
                 disabled={savingProfile}
@@ -592,7 +593,7 @@ export const Profile = ({ onNavigate }) => {
                   disabled={savingProfile}
                   data-testid="save-profile-btn"
                 >
-                  {savingProfile ? 'Menyimpan...' : 'Simpan Perubahan'}
+                  {savingProfile ? t('profile.saving') : t('profile.saveChanges')}
                 </Button>
                 <Button
                   type="button"
@@ -602,7 +603,7 @@ export const Profile = ({ onNavigate }) => {
                   disabled={savingProfile}
                   data-testid="cancel-profile-btn"
                 >
-                  Batal
+                  {t('profile.cancel')}
                 </Button>
               </div>
             </form>
@@ -617,34 +618,34 @@ export const Profile = ({ onNavigate }) => {
 
           <dl className="profile-info-list">
             <div>
-              <dt>Nama lengkap</dt>
-              <dd data-testid="profile-fullname-value">{user ? displayName : 'Belum masuk'}</dd>
+              <dt>{t('profile.fullName')}</dt>
+              <dd data-testid="profile-fullname-value">{user ? displayName : t('profile.notSignedIn')}</dd>
             </div>
             <div>
-              <dt>Email</dt>
-              <dd data-testid="profile-email-value">{user ? (user.email || 'Belum diatur') : 'Belum masuk'}</dd>
+              <dt>{t('profile.email')}</dt>
+              <dd data-testid="profile-email-value">{user ? (user.email || t('profile.notSet')) : t('profile.notSignedIn')}</dd>
             </div>
             <div>
-              <dt>Status akun</dt>
-              <dd>{user ? 'Tersinkron dengan server' : 'Mode tamu (lokal)'}</dd>
+              <dt>{t('profile.accountStatus')}</dt>
+              <dd>{user ? t('profile.synced') : t('profile.localGuest')}</dd>
             </div>
             <div>
-              <dt>Level</dt>
+              <dt>{t('stats.level')}</dt>
               <dd>Level {progress.level || 1}</dd>
             </div>
             <div>
-              <dt>Total XP</dt>
+              <dt>{t('stats.totalXP')}</dt>
               <dd>{formatNumber(progress.xp || 0)} XP</dd>
             </div>
             <div>
               <dt>Achievement</dt>
-              <dd>{claimedCount} diklaim</dd>
+              <dd>{t('profile.claimedCount', { count: claimedCount })}</dd>
             </div>
           </dl>
 
           <p className="profile-privacy-note">
             <Icon name="lock" size={15} />
-            <span>Hanya akun yang sedang masuk yang dapat mengubah profil, mengganti avatar, dan mengklaim pencapaian. Password tidak pernah disimpan di browser.</span>
+            <span>{t('profile.privacyNote')}</span>
           </p>
         </aside>
       </div>
@@ -652,14 +653,14 @@ export const Profile = ({ onNavigate }) => {
       {/* XP Progress Section */}
       <section className="profile-xp-section" aria-labelledby="xp-progress-title">
         <div className="profile-xp-card">
-          <h2 id="xp-progress-title" className="profile-xp-title">Progress Level</h2>
+          <h2 id="xp-progress-title" className="profile-xp-title">{t('stats.progressLevel')}</h2>
           <div className="profile-xp-header">
             <div className="profile-xp-level">
-              <span className="xp-level-label">Level Sekarang</span>
+              <span className="xp-level-label">{t('stats.currentLevel')}</span>
               <span className="xp-level-value">Level {progress.level || 1}</span>
             </div>
             <div className="profile-xp-next">
-              <span className="xp-next-label">Level Berikutnya</span>
+              <span className="xp-next-label">{t('stats.nextLevel')}</span>
               <span className="xp-next-value">Level {progress.level + 1 || 2}</span>
             </div>
           </div>
@@ -670,20 +671,20 @@ export const Profile = ({ onNavigate }) => {
             <span className="xp-current">{formatNumber(progress.xp || 0)} XP</span>
             <span className="xp-separator">/</span>
             <span className="xp-required">{formatNumber(xpToNext.required || 100)} XP</span>
-            <span className="xp-to-go">({formatNumber(xpToNext.current || 0)} XP lagi)</span>
+            <span className="xp-to-go">{t('stats.xpToGo', { xp: formatNumber(xpToNext.current || 0) })}</span>
           </div>
         </div>
       </section>
 
       {user && (
-        <section className="profile-stats-section" aria-label="Keamanan akun">
+        <section className="profile-stats-section" aria-label={t('profile.securityAria')}>
           <div className="profile-stats-header">
-            <h2><Icon name="lock" size={20} /> Keamanan Akun</h2>
-            <p className="profile-stats-subtitle">Ganti password akunmu. Password baru minimal 8 karakter.</p>
+            <h2><Icon name="lock" size={20} /> {t('profile.securityTitle')}</h2>
+            <p className="profile-stats-subtitle">{t('profile.securityDesc')}</p>
           </div>
           <form className="profile-goal-card" onSubmit={handleChangePassword}>
             <div className="profile-password-field">
-              <label className="profile-goal-label" htmlFor="current-password">Password saat ini</label>
+              <label className="profile-goal-label" htmlFor="current-password">{t('profile.currentPassword')}</label>
               <input
                 id="current-password"
                 className="profile-goal-input profile-password-input"
@@ -695,7 +696,7 @@ export const Profile = ({ onNavigate }) => {
               />
             </div>
             <div className="profile-password-field">
-              <label className="profile-goal-label" htmlFor="new-password">Password baru</label>
+              <label className="profile-goal-label" htmlFor="new-password">{t('profile.newPassword')}</label>
               <input
                 id="new-password"
                 className="profile-goal-input profile-password-input"
@@ -707,7 +708,7 @@ export const Profile = ({ onNavigate }) => {
               />
             </div>
             <div className="profile-password-field">
-              <label className="profile-goal-label" htmlFor="confirm-password">Konfirmasi password baru</label>
+              <label className="profile-goal-label" htmlFor="confirm-password">{t('profile.confirmPassword')}</label>
               <input
                 id="confirm-password"
                 className="profile-goal-input profile-password-input"
@@ -722,17 +723,17 @@ export const Profile = ({ onNavigate }) => {
             {passwordSuccess && <p className="profile-goal-hint profile-password-success" role="status">{passwordSuccess}</p>}
             <div className="profile-goal-row">
               <Button type="submit" variant="primary" size="sm" disabled={savingPassword}>
-                {savingPassword ? 'Menyimpan...' : 'Ganti Password'}
+                {savingPassword ? t('profile.saving') : t('profile.changePassword')}
               </Button>
             </div>
           </form>
 
           <form className="profile-goal-card" onSubmit={handleChangeEmail}>
             <p className="profile-stats-subtitle" style={{ margin: '0 0 8px' }}>
-              Ganti email login. Masukkan password untuk konfirmasi.
+              {t('profile.emailFormHint')}
             </p>
             <div className="profile-password-field">
-              <label className="profile-goal-label" htmlFor="new-email">Email baru</label>
+              <label className="profile-goal-label" htmlFor="new-email">{t('profile.newEmail')}</label>
               <input
                 id="new-email"
                 className="profile-goal-input profile-password-input"
@@ -744,7 +745,7 @@ export const Profile = ({ onNavigate }) => {
               />
             </div>
             <div className="profile-password-field">
-              <label className="profile-goal-label" htmlFor="email-password">Password saat ini</label>
+              <label className="profile-goal-label" htmlFor="email-password">{t('profile.currentPassword')}</label>
               <input
                 id="email-password"
                 className="profile-goal-input profile-password-input"
@@ -759,17 +760,17 @@ export const Profile = ({ onNavigate }) => {
             {emailSuccess && <p className="profile-goal-hint profile-password-success" role="status">{emailSuccess}</p>}
             <div className="profile-goal-row">
               <Button type="submit" variant="primary" size="sm" disabled={savingEmail}>
-                {savingEmail ? 'Menyimpan...' : 'Ganti Email'}
+                {savingEmail ? t('profile.saving') : t('profile.changeEmail')}
               </Button>
             </div>
           </form>
         </section>
       )}
 
-      <section className="profile-stats-section" aria-label="Backup progress">
+      <section className="profile-stats-section" aria-label={t('profile.backupAria')}>
         <div className="profile-stats-header">
-          <h2><Icon name="clipboard" size={20} /> Backup Progress</h2>
-          <p className="profile-stats-subtitle">Ekspor/impor progress lokal (JSON) sebagai cadangan</p>
+          <h2><Icon name="clipboard" size={20} /> {t('profile.backupTitle')}</h2>
+          <p className="profile-stats-subtitle">{t('profile.backupDesc')}</p>
         </div>
         <div className="profile-goal-card">
           <div className="profile-goal-row">
@@ -781,9 +782,9 @@ export const Profile = ({ onNavigate }) => {
               a.download = 'learnhub-progress.json';
               a.click();
               URL.revokeObjectURL(a.href);
-            }}>Ekspor JSON</Button>
+            }}>{t('profile.exportJson')}</Button>
             <label className="btn-like">
-              Impor JSON
+              {t('profile.importJson')}
               <input type="file" accept="application/json" style={{ display: 'none' }} onChange={async (e) => {
                 const file = e.target.files?.[0];
                 e.target.value = '';
@@ -791,26 +792,26 @@ export const Profile = ({ onNavigate }) => {
                 try {
                   const text = await file.text();
                   const parsed = JSON.parse(text);
-                  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Format tidak valid');
+                  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(t('profile.error.importInvalid'));
                   localStorage.setItem('learnhub-user-progress', JSON.stringify(parsed));
                   window.location.reload();
                 } catch (err) {
-                  alert('Gagal impor: ' + (err?.message || 'file tidak valid'));
+                  alert(t('profile.error.import', { message: err?.message || t('profile.error.fileInvalid') }));
                 }
               }} />
             </label>
           </div>
-          <p className="profile-goal-hint">Gunakan ini untuk cadangan/pindah perangkat (mode lokal/guest).</p>
+          <p className="profile-goal-hint">{t('profile.backupHint')}</p>
         </div>
       </section>
 
-      <section className="profile-stats-section" aria-label="Target harian">
+      <section className="profile-stats-section" aria-label={t('profile.dailyAria')}>
         <div className="profile-stats-header">
-          <h2><Icon name="target" size={20} /> Target Harian</h2>
-          <p className="profile-stats-subtitle">Atur target XP per hari untuk menjaga konsistensi</p>
+          <h2><Icon name="target" size={20} /> {t('profile.dailyTitle')}</h2>
+          <p className="profile-stats-subtitle">{t('profile.dailyDesc')}</p>
         </div>
         <div className="profile-goal-card">
-          <label className="profile-goal-label" htmlFor="daily-goal">Target XP / hari</label>
+          <label className="profile-goal-label" htmlFor="daily-goal">{t('profile.dailyGoal')}</label>
           <div className="profile-goal-row">
             <input
               id="daily-goal"
@@ -831,35 +832,35 @@ export const Profile = ({ onNavigate }) => {
                 setGoalDraft(String(v));
               }}
             >
-              Simpan
+              {t('profile.save')}
             </Button>
           </div>
-          <p className="profile-goal-hint">Hari ini: {formatNumber(progress?.dailyXPEarned || 0)} / {formatNumber(progress?.dailyGoal || 50)} XP</p>
+          <p className="profile-goal-hint">{t('profile.today', { current: formatNumber(progress?.dailyXPEarned || 0), goal: formatNumber(progress?.dailyGoal || 50) })}</p>
         </div>
       </section>
 
-      <section className="profile-stats-section" aria-label="Ringkasan detail">
+      <section className="profile-stats-section" aria-label={t('profile.detailAria')}>
         <div className="profile-stats-header">
-          <h2><Icon name="chart" size={20} /> Ringkasan Detail</h2>
-          <p className="profile-stats-subtitle">Progress per kategori dan modul yang paling sering dipelajari</p>
+          <h2><Icon name="chart" size={20} /> {t('profile.detailTitle')}</h2>
+          <p className="profile-stats-subtitle">{t('profile.detailDesc')}</p>
         </div>
         <div className="profile-detail-grid">
           <div className="profile-detail-card">
-            <h3>Modul paling sering dipelajari</h3>
+            <h3>{t('profile.topModule')}</h3>
             {topModuleId.id ? (
               <p className="profile-detail-main">{MODULE_NAMES[topModuleId.id] || topModuleId.id}</p>
             ) : (
-              <p className="profile-detail-main muted">Belum ada</p>
+              <p className="profile-detail-main muted">{t('profile.none')}</p>
             )}
-            <p className="profile-detail-sub">{topModuleId.id ? `${topModuleId.attempts} percobaan kuis · skor terbaik ${topModuleId.bestScore}%` : 'Mulai kuis untuk melihat statistik.'}</p>
+            <p className="profile-detail-sub">{topModuleId.id ? t('profile.topModuleSub', { attempts: topModuleId.attempts, score: topModuleId.bestScore }) : t('profile.topModuleEmpty')}</p>
           </div>
           <div className="profile-detail-card">
-            <h3>Progress per kategori</h3>
+            <h3>{t('profile.perCategory')}</h3>
             <div className="profile-cat-list">
               {categoryBreakdown.map((cat) => (
                 <div key={cat.id} className="profile-cat-row">
                   <span className="profile-cat-name">{cat.name}</span>
-                  <span className="profile-cat-meta">{cat.done}/{cat.total} selesai</span>
+                  <span className="profile-cat-meta">{t('profile.categoryDone', { done: cat.done, total: cat.total })}</span>
                   <div className="profile-cat-bar"><div className="profile-cat-fill" style={{ width: `${cat.total ? (cat.done / cat.total) * 100 : 0}%` }} /></div>
                 </div>
               ))}
@@ -869,56 +870,56 @@ export const Profile = ({ onNavigate }) => {
       </section>
 
       {/* Statistik Belajar Section */}
-      <section className="profile-stats-section" aria-label="Statistik Belajar">
+      <section className="profile-stats-section" aria-label={t('profile.statsAria')}>
         <div className="profile-stats-header">
-          <h2><Icon name="chart" size={20} /> Statistik Belajar</h2>
-          <p className="profile-stats-subtitle">Ringkasan kemajuan belajar Anda</p>
+          <h2><Icon name="chart" size={20} /> {t('profile.statsTitle')}</h2>
+          <p className="profile-stats-subtitle">{t('profile.statsDesc')}</p>
         </div>
         <div className="profile-stats-grid" role="list">
           <ProfileStatCard
-            label="Total XP"
+            label={t('stats.totalXP')}
             value={formatNumber(stats.totalXP)}
             icon="star"
             color="warning"
           />
           <ProfileStatCard
-            label="Level"
+            label={t('stats.level')}
             value={stats.level}
             icon="trophy"
             color="primary"
           />
           <ProfileStatCard
-            label="Total Soal"
+            label={t('stats.totalQuestions')}
             value={formatNumber(stats.totalQuestions)}
             icon="clipboard"
             color="success"
           />
           <ProfileStatCard
-            label="Akurasi"
+            label={t('stats.accuracy')}
             value={`${stats.accuracy}%`}
             icon="target"
             color="danger"
           />
           <ProfileStatCard
-            label="Streak Terbaik"
+            label={t('stats.bestStreak')}
             value={stats.bestStreak}
             icon="flame"
             color="pink"
           />
           <ProfileStatCard
-            label="Streak Harian"
+            label={t('stats.dailyStreak')}
             value={stats.dailyStreak}
             icon="calendar"
             color="teal"
           />
           <ProfileStatCard
-            label="Waktu Belajar"
+            label={t('stats.studyTime')}
             value={stats.totalTime}
             icon="timer"
             color="purple"
           />
           <ProfileStatCard
-            label="Pencapaian"
+            label={t('stats.achievements')}
             value={stats.achievementsCount}
             icon="medal"
             color="secondary"
