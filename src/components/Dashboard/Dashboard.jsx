@@ -1,5 +1,5 @@
 // ============ MAIN DASHBOARD ============
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useUserProgress, formatTime, formatNumber } from '../../hooks/useUserProgress';
 import { LEARNING_CATEGORIES, getCategoryById } from '../../data/learningCategories';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, DAILY_CHALLENGES, evaluateAchievement } from '../../data/gamification';
@@ -106,6 +106,25 @@ export const Dashboard = ({ onNavigate }) => {
   const category = getCategoryById(activeCategory);
   const recentActivity = progressToUse.recentActivity.slice(0, 10);
   const [query, setQuery] = useState('');
+  const [activeResult, setActiveResult] = useState(0);
+  const searchInputRef = useRef(null);
+
+  // Ctrl/Cmd+K (atau "/" di luar input) untuk fokus ke pencarian.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const tag = document.activeElement?.tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (event.key === '/' && !typing) {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Achievements are derived live from progress (same rules as the server) and
   // never from the legacy auto-unlocked `achievements` array.
@@ -221,6 +240,31 @@ export const Dashboard = ({ onNavigate }) => {
       ).slice(0, 8)
     : [];
 
+  const openSearchResult = (result) => {
+    if (!result) return;
+    setQuery('');
+    setActiveResult(0);
+    onNavigate(`lesson-${result.catId}-${result.modId}`);
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (!q) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveResult((index) => Math.min(searchResults.length - 1, index + 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveResult((index) => Math.max(0, index - 1));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      openSearchResult(searchResults[activeResult]);
+    } else if (event.key === 'Escape') {
+      setQuery('');
+      setActiveResult(0);
+      event.currentTarget.blur();
+    }
+  };
+
   const notifications = [
     achievementSummary.ready.length > 0 && { id:'ach-ready', icon:'trophy', text:`${achievementSummary.ready.length} achievement siap diklaim`, action:'achievements' },
     (progressToUse.dailyXPEarned || 0) >= (progressToUse.dailyGoal || 50) && { id:'goal', icon:'target', text:`Target harian ${progressToUse.dailyGoal || 50} XP tercapai`, action:null },
@@ -284,18 +328,44 @@ export const Dashboard = ({ onNavigate }) => {
         <div className="search-bar">
           <Icon name="search" size={18} />
           <input
+            ref={searchInputRef}
             className="search-input"
             type="search"
-            placeholder="Cari modul atau topik..."
+            placeholder="Cari modul..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Cari modul atau topik"
+            onChange={(e) => { setQuery(e.target.value); setActiveResult(0); }}
+            onKeyDown={handleSearchKeyDown}
+            aria-label="Cari modul"
+            role="combobox"
+            aria-expanded={Boolean(q)}
+            aria-controls="dashboard-search-results"
+            aria-autocomplete="list"
+            aria-activedescendant={q && searchResults[activeResult] ? `search-result-${activeResult}` : undefined}
           />
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => { setQuery(''); setActiveResult(0); searchInputRef.current?.focus(); }}
+              aria-label="Hapus pencarian"
+            >
+              <Icon name="close" size={14} />
+            </button>
+          )}
+          <kbd className="search-kbd" aria-hidden="true">Ctrl K</kbd>
         </div>
         {q && (
-          <div className="search-results">
-            {searchResults.length > 0 ? searchResults.map((r) => (
-              <button key={`${r.catId}-${r.modId}`} className="search-result-item" onClick={() => onNavigate(`lesson-${r.catId}-${r.modId}`)}>
+          <div className="search-results" id="dashboard-search-results" role="listbox" aria-label="Hasil pencarian modul">
+            {searchResults.length > 0 ? searchResults.map((r, index) => (
+              <button
+                key={`${r.catId}-${r.modId}`}
+                id={`search-result-${index}`}
+                role="option"
+                aria-selected={activeResult === index}
+                className={`search-result-item ${activeResult === index ? 'active' : ''}`}
+                onMouseEnter={() => setActiveResult(index)}
+                onClick={() => openSearchResult(r)}
+              >
                 <span className="search-result-icon"><Icon name={moduleIcon(r.modId)} size={16} /></span>
                 <span className="search-result-name">{r.name}</span>
                 <span className="search-result-cat">{r.catName}</span>

@@ -133,7 +133,7 @@ test('dashboard has no serious or critical axe violations', async () => {
 
 test('dashboard shows search, streak banner, and progress summary', async () => {
   const { ctx, page } = await openPage();
-  await page.fill('input[placeholder=\"Cari modul atau topik...\"]', 'vocab');
+  await page.fill('input[aria-label="Cari modul"]', 'vocab');
   await page.waitForSelector('.search-result-item');
   assert.ok((await page.locator('.search-result-item').count()) > 0);
   assert.ok(await page.locator('.streak-banner').isVisible());
