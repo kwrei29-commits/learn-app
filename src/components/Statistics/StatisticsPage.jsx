@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../UI/Icon';
 import { useUserProgress, formatNumber, formatTime } from '../../hooks/useUserProgress';
 import { useLanguage } from '../../context/LanguageContext';
+import { localizedModuleName } from '../../data/contentI18n';
 import './StatisticsPage.css';
 
 const StatCard = ({ label, value, icon, color }) => (
@@ -16,9 +17,10 @@ const StatCard = ({ label, value, icon, color }) => (
   </article>
 );
 
-const activityLabel = (a, t) => {
+const activityLabel = (a, t, language) => {
   const names = { multiplication:'Perkalian', division:'Pembagian', addition:'Penjumlahan', subtraction:'Pengurangan', fractions:'Pecahan', algebra:'Aljabar', vocabulary:'Vocabulary', grammar:'Grammar', tenses:'Tenses', reading:'Reading', listening:'Listening', 'computer-basics':'Dasar Komputer', networking:'Jaringan', programming:'Pemrograman', 'web-basics':'HTML & CSS', algorithms:'Algoritma', database:'Database', biology:'Biologi', physics:'Fisika', chemistry:'Kimia', 'solar-system':'Tata Surya', ecosystem:'Ekosistem', 'human-body':'Tubuh Manusia', 'energy-force':'Energi & Gaya', experiments:'Eksperimen', discoveries:'Penemuan', technology:'Teknologi', astronomy:'Astronomi', environment:'Lingkungan', 'science-facts':'Fakta Sains' };
-  const mod = names[a.moduleId || a.module] || a.moduleId || a.module || 'modul';
+  const rawId = a.moduleId || a.module;
+  const mod = localizedModuleName(rawId, names[rawId] || rawId || 'modul', language);
   if (a.type === 'lesson') return t('stats.activity.quiz', { module: mod, score: a.score, total: a.total });
   if (a.type === 'game_complete') return t('stats.activity.game', { module: mod, level: a.level });
   if (a.type === 'answer') return t('stats.activity.practice', { module: mod, result: a.correct ? t('stats.activity.correct') : t('stats.activity.wrong') });
@@ -187,7 +189,7 @@ export const StatisticsPage = ({ onNavigate }) => {
             <div key={idx} className="history-item">
               <span className={`history-dot ${a.correct === false ? 'bad' : 'good'}`} aria-hidden="true" />
               <div className="history-main">
-                <span className="history-text">{activityLabel(a, t)}</span>
+                <span className="history-text">{activityLabel(a, t, language)}</span>
                 <span className="history-time">{a.timestamp ? t('stats.timeAgo', { time: formatTime(Math.max(0, Math.floor((Date.now()-a.timestamp)/1000))) }) : ''}</span>
               </div>
               <span className="history-xp">{a.xp ? `+${a.xp} XP` : ''}</span>

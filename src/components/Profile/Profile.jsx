@@ -8,6 +8,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { api } from '../../services/api';
 import { getErrorMessage } from '../../utils/errorMessage';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
+import { localizedModuleName } from '../../data/contentI18n';
 import './Profile.css';
 
 const MAX_AVATAR_BYTES = 4 * 1024 * 1024;
@@ -35,7 +36,7 @@ const ProfileStatCard = ({ label, value, icon, color }) => (
 export const Profile = ({ onNavigate }) => {
   const { progress, loading, uploadAvatar, updateProfile: updateLocalProfile, xpToNext, stats } = useUserProgress();
   const { user, openAuth, logout, updateUser } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef(null);
 
@@ -848,7 +849,7 @@ export const Profile = ({ onNavigate }) => {
           <div className="profile-detail-card">
             <h3>{t('profile.topModule')}</h3>
             {topModuleId.id ? (
-              <p className="profile-detail-main">{MODULE_NAMES[topModuleId.id] || topModuleId.id}</p>
+              <p className="profile-detail-main">{localizedModuleName(topModuleId.id, MODULE_NAMES[topModuleId.id] || topModuleId.id, language)}</p>
             ) : (
               <p className="profile-detail-main muted">{t('profile.none')}</p>
             )}

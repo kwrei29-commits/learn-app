@@ -2,12 +2,13 @@ import { useUserProgress } from '../../hooks/useUserProgress';
 import { useLanguage } from '../../context/LanguageContext';
 import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
+import { localizedModuleName } from '../../data/contentI18n';
 import { Icon, categoryIcon, moduleIcon } from '../UI/Icon';
 import './Category.css';
 
 export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
   const { progress } = useUserProgress();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const categoryMeta = LEARNING_CATEGORIES.find(c => c.id === categoryId);
   const isMath = categoryId === 'matematika';
   const content = CATEGORY_CONTENT[categoryId];
@@ -82,7 +83,7 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
                     </span>
                   )}
                 </div>
-                <h3>{mod.name}</h3>
+                <h3>{localizedModuleName(mod.id, mod.name, language)}</h3>
                 <p>{mod.desc}</p>
                 <div className="cmc-footer">
                   <span className="cmc-score">

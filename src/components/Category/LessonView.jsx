@@ -17,6 +17,7 @@ const saveWrongBank = (moduleId, questions) => {
 };
 import { useUserProgress } from '../../hooks/useUserProgress';
 import { useLanguage } from '../../context/LanguageContext';
+import { localizedModuleName } from '../../data/contentI18n';
 import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
 import { MultiplicationDashboard } from '../Multiplication/MultiplicationDashboard';
 import { MathPractice } from './MathPractice';
@@ -54,7 +55,8 @@ export const LessonView = ({ categoryId, moduleId, onBack }) => {
 
 const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
   const { progress, recordLessonComplete } = useUserProgress();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const moduleName = localizedModuleName(moduleId, meta.name, language);
   const [tab, setTab] = useState('materi');
   const [qIndex, setQIndex] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -107,11 +109,11 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
     return (
       <div className={`lesson-view ${focusMode ? 'focus-mode' : ''}`}>
         <div className="lesson-header">
-          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {meta.name}</button>
+          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {moduleName}</button>
           <div className="lesson-title-row">
             <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
             <div>
-              <h1>{t('lesson.quizTitle', { name: meta.name })}</h1>
+              <h1>{t('lesson.quizTitle', { name: moduleName })}</h1>
               <p>{t('lesson.bestScore', { score: savedBest })}</p>
             </div>
           </div>
@@ -215,11 +217,11 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
   return (
     <div className="lesson-view">
       <div className="lesson-header">
-        <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {meta.name}</button>
+        <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {moduleName}</button>
         <div className="lesson-title-row">
           <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
           <div>
-            <h1>{meta.name}</h1>
+            <h1>{moduleName}</h1>
             <p>{meta.desc}</p>
           </div>
         </div>
