@@ -82,8 +82,8 @@ export const Leaderboard = () => {
         <h2><Icon name="trophy" size={22} /> Leaderboard</h2>
         <div className="header-actions">
           <div className="leaderboard-tabs" role="tablist" aria-label="Periode leaderboard">
-            <button className={`lb-tab ${period === 'weekly' ? 'active' : ''}`} onClick={() => setPeriod('weekly')}>Mingguan</button>
-            <button className={`lb-tab ${period === 'all' ? 'active' : ''}`} onClick={() => setPeriod('all')}>Sepanjang Waktu</button>
+            <button role="tab" aria-selected={period === 'weekly'} className={`lb-tab ${period === 'weekly' ? 'active' : ''}`} onClick={() => setPeriod('weekly')}>Mingguan</button>
+            <button role="tab" aria-selected={period === 'all'} className={`lb-tab ${period === 'all' ? 'active' : ''}`} onClick={() => setPeriod('all')}>Sepanjang Waktu</button>
           </div>
           <select value={filterMode} onChange={(e) => setFilterMode(e.target.value)} className="filter-select" aria-label="Filter mode leaderboard">
             <option value="all">Semua Mode</option>

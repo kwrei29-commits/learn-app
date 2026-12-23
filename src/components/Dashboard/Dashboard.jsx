@@ -580,7 +580,7 @@ export const Dashboard = ({ onNavigate }) => {
               : 'Pencapaian terbaru Anda'}
           </p>
         </div>
-        <div className="achievements-carousel" role="list">
+        <div className="achievements-carousel">
           {recentAchievements.length > 0 ? (
             recentAchievements.map((achievement, idx) => (
               <AchievementCard key={idx} achievement={achievement} compact />
