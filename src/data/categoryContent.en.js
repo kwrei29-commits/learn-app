@@ -107,4 +107,55 @@ Example: a falling ball → potential energy turns into kinetic energy.`,
       { q: 'A ball resting on a table has... energy', options: ['Potential', 'Kinetic', 'Electrical', 'Sound'], answer: 0, explain: 'Energy due to position = potential.' },
     ],
   },
+  'ipa:chemistry': {
+    materials: [
+      {
+        title: 'Matter and Its Changes',
+        content: `Matter is anything that has mass and occupies space.
+
+States of matter: solid, liquid, gas.
+
+Changes in matter:
+• Physical change → does not change the substance (ice melting, water boiling)
+• Chemical change → produces a new substance (burning paper, rusting iron)
+
+Signs of a chemical change: color change, gas bubbles, precipitate, or heat.`,
+        tip: 'If a new substance appears → chemical change.',
+      },
+      {
+        title: 'Atoms and Elements',
+        content: `An atom is the smallest part of matter.
+
+Parts of an atom:
+• Proton → positive charge (+)
+• Electron → negative charge (−)
+• Neutron → no charge
+
+An element is a pure substance that cannot be broken down further. Examples: oxygen (O), iron (Fe), gold (Au).`,
+        tip: 'Proton (+), Electron (−), Neutron (0).',
+      },
+    ],
+    quiz: [
+      { q: 'The part of the atom with a positive charge is...', options: ['Electron', 'Neutron', 'Proton', 'Molecule'], answer: 2, explain: 'Protons are positive.' },
+      { q: 'Ice melting is a... change', options: ['Chemical', 'Physical', 'Biological', 'Nuclear'], answer: 1, explain: 'Only the state changes, no new substance.' },
+      { q: 'A sign of chemical change is...', options: ['Only shape changes', 'A new substance forms', 'No change', 'Always freezing'], answer: 1, explain: 'Chemical change produces a new substance.' },
+      { q: 'The part of the atom with no charge is...', options: ['Proton', 'Electron', 'Neutron', 'Ion'], answer: 2, explain: 'Neutrons are neutral.' },
+      { q: 'An example of an element is...', options: ['Water', 'Oxygen', 'Salt', 'Air'], answer: 1, explain: 'Oxygen (O) is an element.' },
+      { q: 'The part of the atom with a negative charge is...', options: ['Proton', 'Neutron', 'Electron', 'Molecule'], answer: 2, explain: 'Electrons are negative.' },
+      { q: 'Rusting iron is a... change', options: ['Physical', 'Chemical', 'Biological', 'Nuclear'], answer: 1, explain: 'It forms a new substance (rust).' },
+      { q: 'Boiling water is a... change', options: ['Physical', 'Chemical', 'Biological', 'Nuclear'], answer: 0, explain: 'Only the state changes, no new substance.' },
+      { q: 'The three states of matter are...', options: ['Solid, liquid, gas', 'Hot, cold, warm', 'Hard, soft, liquid', 'Big, small, medium'], answer: 0, explain: 'Solid, liquid and gas.' },
+      { q: 'Matter is anything that...', options: ['Has mass & occupies space', 'Shines', 'Moves', 'Has color'], answer: 0, explain: 'Matter has mass and volume.' },
+      { q: 'Burning paper is a... change', options: ['Physical', 'Chemical', 'Biological', 'Nuclear'], answer: 1, explain: 'It forms new substances (ash, gas).' },
+      { q: 'The atomic nucleus consists of...', options: ['Protons & neutrons', 'Electrons only', 'Protons & electrons', 'Neutrons only'], answer: 0, explain: 'Nucleus = protons + neutrons.' },
+      { q: 'An example of a compound is...', options: ['Water (H₂O)', 'Oxygen (O)', 'Iron (Fe)', 'Gold (Au)'], answer: 0, explain: 'Water is made of H and O.' },
+      { q: 'A precipitate in a chemical reaction indicates...', options: ['Chemical change', 'Physical change', 'No change', 'Freezing'], answer: 0, explain: 'Precipitate = sign of chemical change.' },
+      { q: 'The smallest particle of an element that keeps its properties is...', options: ['Atom', 'Molecule', 'Cell', 'Electron'], answer: 0, explain: 'An atom is the smallest part of an element.' },
+      { q: 'A chemical change always produces...', options: ['A new substance', 'White color', 'Water', 'Oxygen gas'], answer: 0, explain: 'Its main sign is a new substance.' },
+      { q: 'Ice is the... state of water', options: ['Solid', 'Liquid', 'Gas', 'Plasma'], answer: 0, explain: 'Ice = solid water.' },
+      { q: 'Water vapor is the... state', options: ['Gas', 'Solid', 'Liquid', 'Frozen'], answer: 0, explain: 'Vapor = gaseous water.' },
+      { q: 'An example of a physical change is...', options: ['Ice melting', 'Burning paper', 'Rusting iron', 'Wood turning to ash'], answer: 0, explain: 'Melting ice creates no new substance.' },
+      { q: 'The number of protons determines...', options: ['The element type', 'The color', 'The table weight', 'The room temperature'], answer: 0, explain: 'Proton count defines the element.' },
+    ],
+  },
 };
