@@ -4,6 +4,7 @@ import { useUserProgress, formatTime, formatNumber } from '../../hooks/useUserPr
 import { useLanguage } from '../../context/LanguageContext';
 import { LEARNING_CATEGORIES, getCategoryById } from '../../data/learningCategories';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, DAILY_CHALLENGES, evaluateAchievement } from '../../data/gamification';
+import { localizedAchievement } from '../../data/contentI18n';
 import { useAuth } from '../../context/AuthContext';
 import { Avatar } from '../UI/Avatar';
 import { Button } from '../UI/Button';
@@ -73,7 +74,7 @@ export const Dashboard = ({ onNavigate }) => {
     levelUp,
   } = useUserProgress();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   // Create safe progress fallback immediately - must be before useEffects that reference it
   const safeProgress = progress || getDefaultProgress();
@@ -138,21 +139,21 @@ export const Dashboard = ({ onNavigate }) => {
       const evaluation = claim
         ? { progressPercent: 100, eligible: true }
         : evaluateAchievement(progressToUse, achievement);
-      return {
+      return localizedAchievement({
         ...achievement,
         progressPercent: claim ? 100 : evaluation.progressPercent,
         eligible: Boolean(claim) || evaluation.eligible,
         claimed: Boolean(claim),
         claimedAt: claim?.claimedAt ?? null,
         status: claim ? 'claimed' : (evaluation.eligible ? 'ready' : 'in_progress'),
-      };
+      }, language);
     });
     const claimed = rows
       .filter((achievement) => achievement.claimed)
       .sort((a, b) => (b.claimedAt || 0) - (a.claimedAt || 0));
     const ready = rows.filter((achievement) => achievement.status === 'ready');
     return { rows, claimed, ready };
-  }, [progressToUse]);
+  }, [progressToUse, language]);
 
   const recentAchievements = [...achievementSummary.claimed, ...achievementSummary.ready].slice(0, 3);
 

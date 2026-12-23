@@ -7,6 +7,7 @@ import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement, getXPForLevel } from '../../data/gamification';
+import { localizedAchievement } from '../../data/contentI18n';
 import './AchievementsGallery.css';
 
 const STATUS_META = {
@@ -28,7 +29,7 @@ const CATEGORY_LABELS = {
 };
 const RARITIES = ['all', 'common', 'rare', 'epic', 'legendary', 'mythic'];
 
-const buildAchievements = (progress) => {
+const buildAchievements = (progress, language) => {
   if (!progress) return [];
   const claims = Array.isArray(progress.claimedAchievements) ? progress.claimedAchievements : [];
   const claimMap = new Map(claims.map((claim) => [claim.id, claim]));
@@ -38,14 +39,14 @@ const buildAchievements = (progress) => {
     const evaluation = claim
       ? { progressPercent: 100, eligible: true }
       : evaluateAchievement(progress, achievement);
-    return {
+    return localizedAchievement({
       ...achievement,
       progressPercent: claim ? 100 : evaluation.progressPercent,
       eligible: Boolean(claim) || evaluation.eligible,
       claimed: Boolean(claim),
       claimedAt: claim?.claimedAt ?? null,
       status: claim ? 'claimed' : (evaluation.eligible ? 'ready' : 'in_progress'),
-    };
+    }, language);
   });
 };
 
@@ -63,7 +64,7 @@ export const AchievementsGallery = ({ onClose }) => {
   const [toast, setToast] = useState(null);
   const [unlock, setUnlock] = useState(null);
 
-  const achievements = useMemo(() => buildAchievements(progress), [progress]);
+  const achievements = useMemo(() => buildAchievements(progress, language), [progress, language]);
 
   // Category options come from the real achievement data, so an empty category
   // can never appear in the filter.

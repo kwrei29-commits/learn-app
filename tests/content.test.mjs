@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORY_CONTENT } from '../src/data/categoryContent.js';
+import { ACHIEVEMENTS, DAILY_CHALLENGES } from '../src/data/gamification.js';
+import { ACHIEVEMENT_I18N_EN, DAILY_CHALLENGE_I18N_EN } from '../src/data/contentI18n.js';
 
 const MIN_QUESTIONS_PER_MODULE = 15;
 
@@ -58,5 +60,18 @@ test('tidak ada soal duplikat dalam satu modul', () => {
       assert.ok(!seen.has(key), `${categoryId}/${moduleId}: soal duplikat "${item.q}"`);
       seen.add(key);
     }
+  }
+});
+
+test('semua achievement dan tantangan harian punya terjemahan Inggris', () => {
+  for (const achievement of ACHIEVEMENTS) {
+    const translation = ACHIEVEMENT_I18N_EN[achievement.id];
+    assert.ok(translation, `achievement "${achievement.id}" belum diterjemahkan`);
+    assert.ok(translation.name && translation.description, `terjemahan "${achievement.id}" tidak lengkap`);
+  }
+  for (const challenge of DAILY_CHALLENGES) {
+    const translation = DAILY_CHALLENGE_I18N_EN[challenge.id];
+    assert.ok(translation, `tantangan "${challenge.id}" belum diterjemahkan`);
+    assert.ok(translation.name && translation.description, `terjemahan "${challenge.id}" tidak lengkap`);
   }
 });

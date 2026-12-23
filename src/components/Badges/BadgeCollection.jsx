@@ -2,12 +2,13 @@ import { useMemo } from 'react';
 import { useUserProgress } from '../../hooks/useUserProgress';
 import { useLanguage } from '../../context/LanguageContext';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement } from '../../data/gamification';
+import { localizedAchievement } from '../../data/contentI18n';
 import { Icon, achievementIcon } from '../UI/Icon';
 import './BadgeCollection.css';
 
 export const BadgeCollection = ({ onClose }) => {
   const { progress, loading } = useUserProgress();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const badges = useMemo(() => {
     if (!progress) return [];
@@ -16,9 +17,9 @@ export const BadgeCollection = ({ onClose }) => {
     return ACHIEVEMENTS.map((a) => {
       const claimed = claimMap.has(a.id);
       const ev = claimed ? { progressPercent: 100, eligible: true } : evaluateAchievement(progress, a);
-      return { ...a, claimed, progressPercent: claimed ? 100 : ev.progressPercent, eligible: claimed || ev.eligible };
+      return localizedAchievement({ ...a, claimed, progressPercent: claimed ? 100 : ev.progressPercent, eligible: claimed || ev.eligible }, language);
     });
-  }, [progress]);
+  }, [progress, language]);
 
   const claimedCount = badges.filter((b) => b.claimed).length;
 

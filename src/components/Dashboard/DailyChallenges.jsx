@@ -4,6 +4,7 @@ import { Button } from '../UI/Button';
 import { useUserProgress } from '../../hooks/useUserProgress';
 import { useLanguage } from '../../context/LanguageContext';
 import { DAILY_CHALLENGES, XP_REWARDS } from '../../data/gamification';
+import { localizedDailyChallenge } from '../../data/contentI18n';
 import { formatNumber } from '../../hooks/useUserProgress';
 import { Icon, challengeIcon } from '../UI/Icon';
 import './DailyChallenges.css';
@@ -18,7 +19,7 @@ const toPercent = (current, target) => {
 };
 
 export const DailyChallenges = ({ onClose }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { 
     progress, 
     loading, 
@@ -89,9 +90,9 @@ export const DailyChallenges = ({ onClose }) => {
           break;
       }
 
-      return { ...challenge, current: Math.min(current, challenge.target), completed };
+      return localizedDailyChallenge({ ...challenge, current: Math.min(current, challenge.target), completed }, language);
     });
-  }, [progress]);
+  }, [progress, language]);
 
   const handleCompleteChallenge = (challengeId) => {
     const prog = challengeProgress.find(c => c.id === challengeId);
