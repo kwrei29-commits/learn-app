@@ -5,25 +5,26 @@ import { Icon, achievementIcon } from '../UI/Icon';
 import { AchievementUnlockOverlay } from './AchievementUnlockOverlay';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement, getXPForLevel } from '../../data/gamification';
 import './AchievementsGallery.css';
 
 const STATUS_META = {
-  in_progress: { label: 'Sedang Berjalan', icon: 'timer' },
-  ready: { label: 'Siap Diklaim', icon: 'gift' },
-  claimed: { label: 'Sudah Diklaim', icon: 'checkCircle' },
+  in_progress: { labelKey: 'ach.status.inProgress', icon: 'timer' },
+  ready: { labelKey: 'ach.status.ready', icon: 'gift' },
+  claimed: { labelKey: 'ach.status.claimed', icon: 'checkCircle' },
 };
 
 const STATUS_ORDER = { ready: 0, in_progress: 1, claimed: 2 };
 const CATEGORY_LABELS = {
-  milestone: 'Milestone',
-  accuracy: 'Akurasi',
-  streak: 'Streak',
-  level: 'Level',
-  game: 'Game',
-  table: 'Tabel',
-  daily: 'Harian',
-  special: 'Spesial',
+  milestone: 'ach.category.milestone',
+  accuracy: 'ach.category.accuracy',
+  streak: 'ach.category.streak',
+  level: 'ach.category.level',
+  game: 'ach.category.game',
+  table: 'ach.category.table',
+  daily: 'ach.category.daily',
+  special: 'ach.category.special',
 };
 const RARITIES = ['all', 'common', 'rare', 'epic', 'legendary', 'mythic'];
 
@@ -51,6 +52,7 @@ const buildAchievements = (progress) => {
 export const AchievementsGallery = ({ onClose }) => {
   const { progress, loading, claimAchievement } = useUserProgress();
   const { user, openAuth } = useAuth();
+  const { t, language } = useLanguage();
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterRarity, setFilterRarity] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
@@ -130,15 +132,15 @@ export const AchievementsGallery = ({ onClose }) => {
     }
 
     if (achievement.status === 'claimed') {
-      setToast({ type: 'info', title: 'Sudah diklaim', message: 'Reward pencapaian ini sudah masuk ke akunmu.' });
+      setToast({ type: 'info', title: t('ach.toast.alreadyTitle'), message: t('ach.toast.alreadyMsg') });
       return;
     }
 
     if (achievement.status !== 'ready') {
       setToast({
         type: 'info',
-        title: 'Belum 100%',
-        message: `Progres kamu baru ${achievement.progressPercent}%. Selesaikan dulu semua syaratnya.`,
+        title: t('ach.toast.not100Title'),
+        message: t('ach.toast.not100Msg', { percent: achievement.progressPercent }),
       });
       return;
     }
@@ -153,8 +155,8 @@ export const AchievementsGallery = ({ onClose }) => {
         if (result.alreadyClaimed) {
           setToast({
             type: 'info',
-            title: 'Sudah diklaim',
-            message: 'Reward ini sudah pernah diklaim di akunmu. Tidak ada XP tambahan.',
+            title: t('ach.toast.alreadyTitle'),
+            message: t('ach.toast.noExtraXP'),
           });
         } else {
           const rewardXP = Number(result.rewardXP ?? achievement.xpReward ?? 0);
@@ -181,8 +183,8 @@ export const AchievementsGallery = ({ onClose }) => {
       if (result?.error === 'auth_required') {
         setToast({
           type: 'info',
-          title: 'Sesi berakhir',
-          message: 'Silakan masuk kembali untuk mengklaim reward.',
+          title: t('ach.toast.sessionTitle'),
+          message: t('ach.toast.sessionMsg'),
         });
         openAuth('login', { returnTo: 'achievements' });
         return;
@@ -191,8 +193,8 @@ export const AchievementsGallery = ({ onClose }) => {
       if (result?.error === 'already_claimed') {
         setToast({
           type: 'info',
-          title: 'Sudah diklaim',
-          message: 'Reward ini sudah pernah diklaim di akunmu. Tidak ada XP tambahan.',
+          title: t('ach.toast.alreadyTitle'),
+          message: t('ach.toast.noExtraXP'),
         });
         return;
       }
@@ -200,16 +202,16 @@ export const AchievementsGallery = ({ onClose }) => {
       if (result?.error === 'not_eligible') {
         setToast({
           type: 'error',
-          title: 'Belum memenuhi syarat',
-          message: 'Server menilai progres pencapaian ini belum 100%. Coba selesaikan lebih banyak latihan.',
+          title: t('ach.toast.notEligibleTitle'),
+          message: t('ach.toast.notEligibleMsg'),
         });
         return;
       }
 
       setToast({
         type: 'error',
-        title: 'Gagal mengklaim',
-        message: result?.message || 'Terjadi kesalahan saat menghubungi server. Coba lagi.',
+        title: t('ach.toast.failTitle'),
+        message: result?.message || t('ach.toast.failMsg'),
       });
     } finally {
       setClaimingId(null);
@@ -220,7 +222,7 @@ export const AchievementsGallery = ({ onClose }) => {
     return (
       <div className="achievements-loading">
         <div className="loading-spinner"></div>
-        <p>Memuat pencapaian...</p>
+        <p>{t('ach.loading')}</p>
       </div>
     );
   }
@@ -228,7 +230,7 @@ export const AchievementsGallery = ({ onClose }) => {
   if (!progress) {
     return (
       <div className="achievements-loading">
-        <p>Memuat data...</p>
+        <p>{t('ach.loadingData')}</p>
       </div>
     );
   }
@@ -240,15 +242,15 @@ export const AchievementsGallery = ({ onClose }) => {
         <div className="header-content">
           <div className="header-icon" aria-hidden="true"><Icon name="trophy" size={26} /></div>
           <div>
-            <h1>Galeri Pencapaian</h1>
-            <p className="header-subtitle">Koleksi semua pencapaian Anda</p>
+            <h1>{t('ach.title')}</h1>
+            <p className="header-subtitle">{t('ach.subtitle')}</p>
           </div>
         </div>
 
         <div className="progress-summary">
           <div className="summary-stat">
             <span className="summary-value">{stats.claimed}</span>
-            <span className="summary-label">/ {stats.total} Diklaim</span>
+            <span className="summary-label">{t('ach.claimed', { total: stats.total })}</span>
           </div>
           <div className="summary-bar">
             <div
@@ -266,15 +268,15 @@ export const AchievementsGallery = ({ onClose }) => {
         <div className="claim-banner ready" role="status" data-testid="ready-banner">
           <span className="claim-banner-icon" aria-hidden="true"><Icon name="gift" size={22} /></span>
           <div className="claim-banner-text">
-            <strong>{stats.ready} pencapaian siap diklaim!</strong>
-            <span>Progres sudah 100%. Klaim reward XP-nya sebelum lanjut belajar.</span>
+            <strong>{t('ach.readyTitle', { count: stats.ready })}</strong>
+            <span>{t('ach.readyDesc')}</span>
           </div>
           <Button
             variant="primary"
             size="sm"
             onClick={() => setFilterStatus('ready')}
           >
-            Lihat yang siap
+            {t('ach.viewReady')}
           </Button>
         </div>
       )}
@@ -291,7 +293,7 @@ export const AchievementsGallery = ({ onClose }) => {
               className={`rarity-pill ${filterRarity === rarity ? 'active' : ''}`}
               data-rarity={rarity}
               aria-pressed={filterRarity === rarity}
-              title={`Filter ${rarityInfo.label}`}
+              title={t('ach.filterRarityTitle', { label: rarityInfo.label })}
               onClick={() => setFilterRarity((current) => (current === rarity ? 'all' : rarity))}
             >
               <span className="rarity-dot"></span>
@@ -307,24 +309,24 @@ export const AchievementsGallery = ({ onClose }) => {
       {/* Filters */}
       <div className="gallery-filters">
         <div className="filter-group">
-          <label htmlFor="category-filter">Kategori</label>
+          <label htmlFor="category-filter">{t('ach.filter.category')}</label>
           <select
             id="category-filter"
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="filter-select"
           >
-            <option value="all">Semua Kategori</option>
+            <option value="all">{t('ach.filter.allCategories')}</option>
             {categoryOptions.map((cat) => (
               <option key={cat} value={cat}>
-                {CATEGORY_LABELS[cat] || cat.charAt(0).toUpperCase() + cat.slice(1)}
+                {CATEGORY_LABELS[cat] ? t(CATEGORY_LABELS[cat]) : cat.charAt(0).toUpperCase() + cat.slice(1)}
               </option>
             ))}
           </select>
         </div>
 
         <div className="filter-group">
-          <label htmlFor="rarity-filter">Kelangkaan</label>
+          <label htmlFor="rarity-filter">{t('ach.filter.rarity')}</label>
           <select
             id="rarity-filter"
             value={filterRarity}
@@ -333,29 +335,29 @@ export const AchievementsGallery = ({ onClose }) => {
           >
             {RARITIES.map((rar) => (
               <option key={rar} value={rar}>
-                {rar === 'all' ? 'Semua Kelangkaan' : ACHIEVEMENT_RARITIES[rar]?.label || rar}
+                {rar === 'all' ? t('ach.filter.allRarities') : ACHIEVEMENT_RARITIES[rar]?.label || rar}
               </option>
             ))}
           </select>
         </div>
 
         <div className="filter-group">
-          <label htmlFor="status-filter">Status</label>
+          <label htmlFor="status-filter">{t('ach.filter.status')}</label>
           <select
             id="status-filter"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="filter-select"
           >
-            <option value="all">Semua Status</option>
-            <option value="claimed">Sudah Didapat ({stats.claimed})</option>
-            <option value="unclaimed">Belum Didapat ({stats.total - stats.claimed})</option>
-            <option value="ready">Siap Diklaim ({stats.ready})</option>
+            <option value="all">{t('ach.filter.allStatus')}</option>
+            <option value="claimed">{t('ach.filter.claimed', { count: stats.claimed })}</option>
+            <option value="unclaimed">{t('ach.filter.unclaimed', { count: stats.total - stats.claimed })}</option>
+            <option value="ready">{t('ach.filter.ready', { count: stats.ready })}</option>
           </select>
         </div>
 
         <div className="filter-group search-group">
-          <label htmlFor="search-filter">Cari</label>
+          <label htmlFor="search-filter">{t('ach.filter.search')}</label>
           <div className="search-input-wrapper">
             <span className="search-icon" aria-hidden="true"><Icon name="search" size={16} /></span>
             <input
@@ -363,7 +365,7 @@ export const AchievementsGallery = ({ onClose }) => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari pencapaian..."
+              placeholder={t('ach.filter.searchPlaceholder')}
               className="search-input"
             />
             {searchQuery && (
@@ -371,7 +373,7 @@ export const AchievementsGallery = ({ onClose }) => {
                 type="button"
                 className="search-clear"
                 onClick={() => setSearchQuery('')}
-                aria-label="Hapus pencarian"
+                aria-label={t('ach.filter.clearSearch')}
               >
                 <Icon name="close" size={15} />
               </button>
@@ -384,7 +386,7 @@ export const AchievementsGallery = ({ onClose }) => {
             variant={viewMode === 'grid' ? 'primary' : 'ghost'}
             size="sm"
             onClick={() => setViewMode('grid')}
-            aria-label="Tampilan Grid"
+            aria-label={t('ach.filter.gridView')}
             aria-pressed={viewMode === 'grid'}
           >
             <Icon name="grid" size={16} />
@@ -393,7 +395,7 @@ export const AchievementsGallery = ({ onClose }) => {
             variant={viewMode === 'list' ? 'primary' : 'ghost'}
             size="sm"
             onClick={() => setViewMode('list')}
-            aria-label="Tampilan List"
+            aria-label={t('ach.filter.listView')}
             aria-pressed={viewMode === 'list'}
           >
             <Icon name="menu" size={16} />
@@ -406,9 +408,9 @@ export const AchievementsGallery = ({ onClose }) => {
         {filteredAchievements.length === 0 ? (
           <div className="empty-state">
             <div className="empty-icon" aria-hidden="true"><Icon name="trophy" size={24} /></div>
-            <p>Tidak ada pencapaian yang cocok dengan filter</p>
+            <p>{t('ach.empty')}</p>
             <Button variant="ghost" onClick={() => { setFilterCategory('all'); setFilterRarity('all'); setFilterStatus('all'); setSearchQuery(''); }}>
-              Reset Filter
+              {t('ach.resetFilter')}
             </Button>
           </div>
         ) : (
@@ -432,7 +434,7 @@ export const AchievementsGallery = ({ onClose }) => {
 
       {onClose && (
         <Button variant="secondary" fullWidth className="close-btn" onClick={onClose}>
-          Tutup
+          {t('ach.close')}
         </Button>
       )}
 
@@ -467,7 +469,7 @@ export const AchievementsGallery = ({ onClose }) => {
             <strong>{toast.title}</strong>
             <span>{toast.message}</span>
           </div>
-          <button className="claim-toast-close" onClick={() => setToast(null)} aria-label="Tutup notifikasi">
+          <button className="claim-toast-close" onClick={() => setToast(null)} aria-label={t('ach.toastClose')}>
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -477,20 +479,21 @@ export const AchievementsGallery = ({ onClose }) => {
 };
 
 const ClaimButton = ({ achievement, isGuest, claiming, onClaim, fullWidth = false }) => {
+  const { t } = useLanguage();
   const isReady = achievement.status === 'ready';
   const isClaimed = achievement.status === 'claimed';
   const disabled = !isReady || claiming;
 
   let iconName = 'lock';
-  let label = 'Belum 100%';
+  let label = t('ach.claim.locked');
   if (isClaimed) {
     iconName = 'checkCircle';
-    label = 'Sudah Diklaim';
+    label = t('ach.claim.claimed');
   } else if (isReady) {
     iconName = isGuest ? 'login' : 'gift';
-    label = isGuest ? 'Masuk untuk Klaim' : (claiming ? 'Mengklaim...' : 'Klaim Reward');
+    label = isGuest ? t('ach.claim.login') : (claiming ? t('ach.claim.claiming') : t('ach.claim.claim'));
   } else if (achievement.progressPercent > 0) {
-    label = `${achievement.progressPercent}% — Belum Bisa Klaim`;
+    label = t('ach.claim.progress', { percent: achievement.progressPercent });
   }
 
   return (
@@ -505,8 +508,8 @@ const ClaimButton = ({ achievement, isGuest, claiming, onClaim, fullWidth = fals
       data-testid={`claim-btn-${achievement.id}`}
       data-achievement-id={achievement.id}
       data-status={achievement.status}
-      aria-label={`Klaim ${achievement.name}`}
-      title={isReady ? 'Klaim reward pencapaian' : isClaimed ? 'Reward sudah diklaim' : 'Capai 100% untuk mengklaim'}
+      aria-label={t('ach.claim.aria', { name: achievement.name })}
+      title={isReady ? t('ach.claim.titleReady') : isClaimed ? t('ach.claim.titleClaimed') : t('ach.claim.titleLocked')}
     >
       <Icon name={iconName} size={15} /> {label}
     </Button>
@@ -514,11 +517,12 @@ const ClaimButton = ({ achievement, isGuest, claiming, onClaim, fullWidth = fals
 };
 
 const StatusBadge = ({ status }) => {
+  const { t } = useLanguage();
   const meta = STATUS_META[status];
   return (
     <span className={`status-badge ${status}`} data-status={status}>
       <Icon name={meta.icon} size={13} />
-      <span>{meta.label}</span>
+      <span>{t(meta.labelKey)}</span>
     </span>
   );
 };
@@ -640,6 +644,7 @@ const AchievementCard = ({ index, viewMode, isGuest, claiming, onClick, onClaim,
 };
 
 const AchievementDetailModal = ({ achievement, isGuest, claiming, onClaim, onClose }) => {
+  const { t, language } = useLanguage();
   const rarity = ACHIEVEMENT_RARITIES[achievement.rarity];
   const isClaimed = achievement.status === 'claimed';
   const isReady = achievement.status === 'ready';
@@ -654,7 +659,7 @@ const AchievementDetailModal = ({ achievement, isGuest, claiming, onClaim, onClo
         aria-modal="true"
         aria-labelledby="achievement-title"
       >
-        <button className="modal-close" onClick={onClose} aria-label="Tutup"><Icon name="close" size={18} /></button>
+        <button className="modal-close" onClick={onClose} aria-label={t('ach.modal.close')}><Icon name="close" size={18} /></button>
 
         <div className="modal-header">
           <div className="modal-icon" aria-hidden="true">
@@ -671,19 +676,19 @@ const AchievementDetailModal = ({ achievement, isGuest, claiming, onClaim, onClo
 
           <div className="modal-stats">
             <div className="modal-stat">
-              <span className="stat-label">XP Reward</span>
+              <span className="stat-label">{t('ach.modal.xpReward')}</span>
               <span className="stat-value modal-xp"><Icon name="star" size={15} /> {formatNumber(achievement.xpReward)}</span>
             </div>
             <div className="modal-stat">
-              <span className="stat-label">Kategori</span>
-              <span className="stat-value">{achievement.category.charAt(0).toUpperCase() + achievement.category.slice(1)}</span>
+              <span className="stat-label">{t('ach.modal.category')}</span>
+              <span className="stat-value">{CATEGORY_LABELS[achievement.category] ? t(CATEGORY_LABELS[achievement.category]) : achievement.category.charAt(0).toUpperCase() + achievement.category.slice(1)}</span>
             </div>
             <div className="modal-stat">
-              <span className="stat-label">Kelangkaan</span>
+              <span className="stat-label">{t('ach.modal.rarity')}</span>
               <span className="stat-value rarity-value">{rarity.label}</span>
             </div>
             <div className="modal-stat">
-              <span className="stat-label">Status</span>
+              <span className="stat-label">{t('ach.modal.status')}</span>
               <span className="stat-value">
                 <StatusBadge status={achievement.status} />
               </span>
@@ -692,7 +697,7 @@ const AchievementDetailModal = ({ achievement, isGuest, claiming, onClaim, onClo
 
           <div className="modal-progress">
             <div className="progress-label">
-              <span>Kemajuan</span>
+              <span>{t('ach.modal.progress')}</span>
               <span>{achievement.progressPercent}%</span>
             </div>
             <div className="progress-bar">
@@ -703,20 +708,20 @@ const AchievementDetailModal = ({ achievement, isGuest, claiming, onClaim, onClo
             </div>
             <p className="progress-hint">
               {isClaimed
-                ? 'Reward pencapaian ini sudah diklaim dan tersimpan di akunmu.'
+                ? t('ach.modal.hintClaimed')
                 : isReady
-                  ? 'Semua syarat terpenuhi! Klaim reward XP-mu sekarang.'
-                  : 'Terus belajar untuk mencapai 100% dan membuka klaim reward.'}
+                  ? t('ach.modal.hintReady')
+                  : t('ach.modal.hintLocked')}
             </p>
           </div>
 
           {isClaimed && (
             <div className="modal-unlocked">
               <div className="unlocked-celebration" aria-hidden="true"><Icon name="sparkle" size={26} /></div>
-              <h3>Reward sudah diklaim!</h3>
+              <h3>{t('ach.modal.unlockedTitle')}</h3>
               <p>
-                Kamu sudah menerima <strong>{formatNumber(achievement.xpReward)} XP</strong> dari pencapaian ini.
-                {achievement.claimedAt ? ` Diklaim pada ${new Date(achievement.claimedAt).toLocaleDateString('id-ID')}.` : ''}
+                {t('ach.modal.unlockedDesc', { xp: formatNumber(achievement.xpReward) })}
+                {achievement.claimedAt ? ` ${t('ach.modal.claimedAt', { date: new Date(achievement.claimedAt).toLocaleDateString(language === 'en' ? 'en-US' : 'id-ID') })}` : ''}
               </p>
             </div>
           )}
@@ -730,10 +735,10 @@ const AchievementDetailModal = ({ achievement, isGuest, claiming, onClaim, onClo
               fullWidth
             />
             {!isGuest && !isClaimed && !isReady && (
-              <p className="claim-hint">Klaim baru aktif saat progres mencapai 100%.</p>
+              <p className="claim-hint">{t('ach.modal.claimHintLocked')}</p>
             )}
             {isGuest && isReady && (
-              <p className="claim-hint">Masuk atau daftar untuk menyimpan reward di akunmu.</p>
+              <p className="claim-hint">{t('ach.modal.claimHintGuest')}</p>
             )}
           </div>
         </div>
