@@ -441,4 +441,77 @@ Every invention is born from curiosity and repeated experiments.`,
       { q: 'The internet connects...', options: ['The whole world', 'One computer', 'Only one school', 'Only phones'], answer: 0, explain: 'The internet is a global network.' },
     ],
   },
+  'sains:technology': {
+    materials: [
+      {
+        title: 'Technology Revolution',
+        content: `Technology development:
+1. Steam engine → industrial revolution
+2. Electricity → modern era
+3. Computers → digital era
+4. Internet → global connection era
+5. AI (artificial intelligence) → automation era
+
+AI is a program that can learn from data, like voice assistants and video recommendations.`,
+        tip: 'Technology evolves from simple to smart.',
+      },
+    ],
+    quiz: [
+      { q: 'AI stands for...', options: ['Automatic Internet', 'Artificial Intelligence', 'Advanced Input', 'Auto Information'], answer: 1, explain: 'AI = Artificial Intelligence.' },
+      { q: 'The industrial revolution began with...', options: ['Computers', 'The steam engine', 'The internet', 'AI'], answer: 1, explain: 'The steam engine triggered the industrial revolution.' },
+      { q: 'An example of AI use is...', options: ['Voice assistants', 'A regular door lock', 'A candle', 'A bicycle'], answer: 0, explain: 'Voice assistants use AI.' },
+      { q: 'The internet connects...', options: ['Only one computer', 'Computers worldwide', 'Only phones', 'Only printers'], answer: 1, explain: 'The internet is a global network.' },
+      { q: 'Technology is evolving toward...', options: ['Simpler', 'Smarter & automatic', 'Slower', 'Bigger'], answer: 1, explain: 'The trend is smart & automated.' },
+      { q: 'The era after the internet is called the era of...', options: ['Global connection', 'Steam engines', 'Electricity', 'Stone'], answer: 0, explain: 'The internet is the global connection era.' },
+      { q: 'AI learns from...', options: ['Data', 'Water', 'Wind', 'Soil'], answer: 0, explain: 'AI learns from data.' },
+      { q: 'Computers bring us to the... era', options: ['Digital', 'Industrial', 'Stone', 'Steam'], answer: 0, explain: 'Computers = the digital era.' },
+      { q: 'An example of modern communication technology is...', options: ['Smartphones', 'Candles', 'Wooden wheels', 'Hoes'], answer: 0, explain: 'Phones enable modern communication.' },
+      { q: 'Automation means...', options: ['Done by automatic machines', 'Done manually', 'Not done', 'Done by animals'], answer: 0, explain: 'Automation = automatic processes.' },
+      { q: 'Electricity opened the way to the... era', options: ['Modern', 'Stone', 'Steam', 'Early farming'], answer: 0, explain: 'Electricity drove the modern era.' },
+      { q: 'YouTube video recommendations use...', options: ['AI', 'Steam engines', 'Wheels', 'Magnets'], answer: 0, explain: 'Recommendations use AI.' },
+      { q: 'Smartphones combine the functions of...', options: ['Communication, camera, computer', 'Only a phone', 'Only a camera', 'Only a calculator'], answer: 0, explain: 'Smartphones are multifunctional.' },
+      { q: 'The internet enables communication...', options: ['Fast, worldwide', 'Only locally', 'Only by letter', 'Without devices'], answer: 0, explain: 'The internet is fast global communication.' },
+      { q: 'Robots in factories are an application of...', options: ['Automation', 'Manual work', 'Tradition', 'Nature'], answer: 0, explain: 'Robots automate work.' },
+      { q: 'Artificial intelligence is also called...', options: ['AI', 'HTML', 'CSS', 'SQL'], answer: 0, explain: 'AI = Artificial Intelligence.' },
+      { q: 'An example of communication technology is...', options: ['Phones', 'Hoes', 'Candles', 'Chairs'], answer: 0, explain: 'Phones enable communication.' },
+      { q: 'The steam engine triggered...', options: ['The industrial revolution', 'The internet revolution', 'The AI era', 'The electricity era'], answer: 0, explain: 'Steam started the industrial revolution.' },
+      { q: 'AI can learn from...', options: ['Data', 'Water', 'Soil', 'Wind'], answer: 0, explain: 'AI is trained with data.' },
+    ],
+  },
+  'sains:astronomy': {
+    materials: [
+      {
+        title: 'Getting to Know the Universe',
+        content: `• Star → a giant ball of gas that emits light (the Sun)
+• Galaxy → a collection of billions of stars (the Milky Way)
+• Nebula → a cloud of gas & dust where stars are born
+• Black hole → extremely strong gravity
+• Light year → the distance light travels in 1 year (±9.46 trillion km)
+
+The universe is estimated to be ±13.8 billion years old.`,
+        tip: 'A light year measures DISTANCE, not time.',
+      },
+    ],
+    quiz: [
+      { q: 'The galaxy where Earth is located is...', options: ['Andromeda', 'The Milky Way', 'Sombrero', 'Triangulum'], answer: 1, explain: 'Earth is in the Milky Way galaxy.' },
+      { q: 'A light year measures...', options: ['Time', 'Distance', 'Temperature', 'Mass'], answer: 1, explain: 'A light year is a unit of distance.' },
+      { q: 'The nearest star to Earth is...', options: ['Sirius', 'The Sun', 'Polaris', 'Alpha Centauri'], answer: 1, explain: 'The Sun is the nearest star.' },
+      { q: 'The gas cloud where stars are born is called...', options: ['Nebula', 'Galaxy', 'Comet', 'Asteroid'], answer: 0, explain: 'Nebula = cloud of gas & dust.' },
+      { q: 'The age of the universe is estimated at...', options: ['4.5 billion years', '13.8 billion years', '1 billion years', '100 billion years'], answer: 1, explain: '±13.8 billion years.' },
+      { q: 'A star is...', options: ['A ball of gas that emits light', 'A spinning rock', 'A small planet', 'An artificial satellite'], answer: 0, explain: 'Stars are glowing balls of gas.' },
+      { q: 'The Milky Way is...', options: ['A galaxy', 'A planet', 'A star', 'A comet'], answer: 0, explain: 'The Milky Way is our galaxy.' },
+      { q: 'A black hole has...', options: ['Extremely strong gravity', 'Bright light', 'Water', 'Life'], answer: 0, explain: 'Its gravity is extremely strong.' },
+      { q: '1 light year is about...', options: ['9.46 trillion km', '1 km', '300 km', '1 million km'], answer: 0, explain: '±9.46 trillion km.' },
+      { q: 'A galaxy is a collection of...', options: ['Billions of stars', 'Several houses', 'Only planets', 'Table dust'], answer: 0, explain: 'Galaxies contain billions of stars.' },
+      { q: 'The Sun is a type of celestial body called...', options: ['Star', 'Planet', 'Comet', 'Asteroid'], answer: 0, explain: 'The Sun is a star.' },
+      { q: 'Distances between stars are often measured in...', options: ['Light years', 'Meters', 'Kilograms', 'Seconds'], answer: 0, explain: 'Light years suit huge distances.' },
+      { q: 'Planets in our solar system orbit...', options: ['The Sun', 'The Moon', 'Earth', 'Mars'], answer: 0, explain: 'The Sun is the center of the solar system.' },
+      { q: 'A nebula is...', options: ['A cloud of gas & dust', 'A planet', 'A dense star', 'A satellite'], answer: 0, explain: 'Nebula = cloud of gas and dust.' },
+      { q: 'A black hole can form from...', options: ['A collapsing star', 'A small planet', 'A comet', 'Table dust'], answer: 0, explain: 'A massive collapsing star can form a black hole.' },
+      { q: 'The Sun is a celestial body of type...', options: ['Star', 'Planet', 'Comet', 'Asteroid'], answer: 0, explain: 'The Sun is a star.' },
+      { q: 'The Milky Way is a...', options: ['Galaxy', 'Planet', 'Star', 'Comet'], answer: 0, explain: 'The Milky Way is a galaxy.' },
+      { q: 'The nearest galaxy to the Milky Way is...', options: ['Andromeda', 'Sombrero', 'Triangulum', 'The Sun'], answer: 0, explain: 'Andromeda is the nearest large galaxy.' },
+      { q: 'Star color indicates...', options: ['Its temperature', 'Its name', 'Its exact age', 'Its weight'], answer: 0, explain: 'Star color relates to temperature.' },
+    ],
+  },
 };
