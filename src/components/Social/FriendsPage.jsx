@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api';
 import { getErrorMessage } from '../../utils/errorMessage';
+import { useLanguage } from '../../context/LanguageContext';
 import { Icon } from '../UI/Icon';
 import './Social.css';
 
 const nameOf = (user) => {
   const fullName = typeof user?.fullName === 'string' ? user.fullName.trim() : '';
   const username = typeof user?.username === 'string' ? user.username.trim() : '';
-  return fullName || username || 'Pengguna';
+  return fullName || username || 'User';
 };
 
 // Pastikan field dari API selalu bertipe yang aman dirender, supaya tidak ada
@@ -23,14 +24,15 @@ const normalizeSearchUser = (user) => {
   };
 };
 
-const Avatar = ({ user, size = 40 }) => (
+const Avatar = ({ user, size = 40, onlineLabel = 'Online', offlineLabel = 'Offline' }) => (
   <div className="social-avatar" style={{ width: size, height: size }}>
     {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <span>{nameOf(user).charAt(0).toUpperCase()}</span>}
-    <span className={`presence-dot ${user?.isOnline ? 'online' : 'offline'}`} aria-label={user?.isOnline ? 'Online' : 'Offline'} />
+    <span className={`presence-dot ${user?.isOnline ? 'online' : 'offline'}`} aria-label={user?.isOnline ? onlineLabel : offlineLabel} />
   </div>
 );
 
 export const FriendsPage = ({ onClose, onNavigate }) => {
+  const { t } = useLanguage();
   const [tab, setTab] = useState('friends'); // friends | requests | search | blocked
   const [friends, setFriends] = useState([]);
   const [incoming, setIncoming] = useState([]);
@@ -50,8 +52,8 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
   const searchSeqRef = useRef(0);
 
   const setErrorNotice = useCallback((err, fallback) => {
-    setNotice({ type: 'error', text: getErrorMessage(err, fallback || 'Terjadi kesalahan.') });
-  }, []);
+    setNotice({ type: 'error', text: getErrorMessage(err, fallback || t('friends.error.generic')) });
+  }, [t]);
 
   const load = async ({ silent = false } = {}) => {
     const seq = ++loadSeqRef.current;
@@ -64,7 +66,7 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
       setOutgoing(Array.isArray(r?.outgoing) ? r.outgoing : []);
       setBlocked(Array.isArray(bl?.blocked) ? bl.blocked : []);
     } catch (e) {
-      if (seq === loadSeqRef.current && !silent) setErrorNotice(e, 'Gagal memuat data teman.');
+      if (seq === loadSeqRef.current && !silent) setErrorNotice(e, t('friends.error.load'));
     } finally {
       if (seq === loadSeqRef.current && !silent) setLoading(false);
     }
@@ -92,11 +94,11 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
       const users = Array.isArray(res?.users) ? res.users : [];
       setResults(users.map(normalizeSearchUser).filter(Boolean));
     } catch (e) {
-      if (seq === searchSeqRef.current && !silent) setErrorNotice(e, 'Gagal mencari pengguna.');
+      if (seq === searchSeqRef.current && !silent) setErrorNotice(e, t('friends.error.search'));
     } finally {
       if (seq === searchSeqRef.current && !silent) setSearching(false);
     }
-  }, [setErrorNotice]);
+  }, [setErrorNotice, t]);
 
   // Cari otomatis sambil mengetik (debounce), hanya di tab pencarian.
   useEffect(() => {
@@ -125,32 +127,32 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
   const sendRequest = async (toUserId) => {
     try {
       await api.sendFriendRequest(toUserId);
-      setNotice({ type: 'success', text: 'Permintaan pertemanan dikirim.' });
+      setNotice({ type: 'success', text: t('friends.notice.requestSent') });
       await refreshAfterAction();
-    } catch (e) { setErrorNotice(e, 'Gagal mengirim permintaan.' ); }
+    } catch (e) { setErrorNotice(e, t('friends.error.sendRequest')); }
   };
 
   const accept = async (id) => {
-    try { await api.acceptFriendRequest(id); setNotice({ type: 'success', text: 'Permintaan diterima.' }); await refreshAfterAction(); }
-    catch (e) { setErrorNotice(e, 'Gagal menerima permintaan.' ); }
+    try { await api.acceptFriendRequest(id); setNotice({ type: 'success', text: t('friends.notice.accepted') }); await refreshAfterAction(); }
+    catch (e) { setErrorNotice(e, t('friends.error.accept')); }
   };
   const decline = async (id) => {
-    try { await api.declineFriendRequest(id); setNotice({ type: 'info', text: 'Permintaan ditolak.' }); await refreshAfterAction(); }
-    catch (e) { setErrorNotice(e, 'Gagal menolak permintaan.' ); }
+    try { await api.declineFriendRequest(id); setNotice({ type: 'info', text: t('friends.notice.declined') }); await refreshAfterAction(); }
+    catch (e) { setErrorNotice(e, t('friends.error.decline')); }
   };
   const remove = async (friendId) => {
-    if (!window.confirm('Hapus teman ini?')) return;
-    try { await api.removeFriend(friendId); setNotice({ type: 'info', text: 'Teman dihapus.' }); setSelected(null); await refreshAfterAction(); }
-    catch (e) { setErrorNotice(e, 'Gagal menghapus teman.' ); }
+    if (!window.confirm(t('friends.confirm.remove'))) return;
+    try { await api.removeFriend(friendId); setNotice({ type: 'info', text: t('friends.notice.removed') }); setSelected(null); await refreshAfterAction(); }
+    catch (e) { setErrorNotice(e, t('friends.error.remove')); }
   };
   const block = async (targetId) => {
-    if (!window.confirm('Blokir pengguna ini? Pertemanan dan undangan duel yang menunggu akan dihapus.')) return;
-    try { await api.blockUser(targetId); setNotice({ type: 'info', text: 'Pengguna diblokir.' }); setSelected(null); await refreshAfterAction(); }
-    catch (e) { setErrorNotice(e, 'Gagal memblokir pengguna.'); }
+    if (!window.confirm(t('friends.confirm.block'))) return;
+    try { await api.blockUser(targetId); setNotice({ type: 'info', text: t('friends.notice.blocked') }); setSelected(null); await refreshAfterAction(); }
+    catch (e) { setErrorNotice(e, t('friends.error.block')); }
   };
   const unblock = async (targetId) => {
-    try { await api.unblockUser(targetId); setNotice({ type: 'info', text: 'Blokir dibuka.' }); await refreshAfterAction(); }
-    catch (e) { setErrorNotice(e, 'Gagal membuka blokir.'); }
+    try { await api.unblockUser(targetId); setNotice({ type: 'info', text: t('friends.notice.unblocked') }); await refreshAfterAction(); }
+    catch (e) { setErrorNotice(e, t('friends.error.unblock')); }
   };
 
   const openReport = (user) => {
@@ -166,55 +168,61 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
       const res = await api.reportUser(reportTarget.id, { reason: reportReason, details: reportDetails });
       setNotice({
         type: 'info',
-        text: res?.alreadyReported
-          ? 'Laporan untuk pengguna ini sudah dikirim sebelumnya.'
-          : 'Laporan terkirim. Terima kasih sudah membantu menjaga komunitas.',
+        text: res?.alreadyReported ? t('friends.notice.alreadyReported') : t('friends.notice.reported'),
       });
       setReportTarget(null);
       setReportDetails('');
     } catch (e) {
-      setErrorNotice(e, 'Gagal mengirim laporan.');
+      setErrorNotice(e, t('friends.error.report'));
     } finally {
       setReportSending(false);
     }
   };
 
+  const reportReasons = [
+    ['harassment', t('friends.report.harassment')],
+    ['spam', t('friends.report.spam')],
+    ['inappropriate', t('friends.report.inappropriate')],
+    ['impersonation', t('friends.report.impersonation')],
+    ['other', t('friends.report.other')],
+  ];
+
   return (
     <div className="social-page">
       <div className="social-header">
-        <button className="back-btn" onClick={onClose}><Icon name="arrowLeft" size={18} /> Kembali</button>
+        <button className="back-btn" onClick={onClose}><Icon name="arrowLeft" size={18} /> {t('common.back')}</button>
         <div className="social-title-row">
           <div>
-            <h1><Icon name="users" size={24} /> Teman</h1>
-            <p>Cari teman, kelola permintaan, dan tantang mereka ke Quiz Duel.</p>
+            <h1><Icon name="users" size={24} /> {t('friends.title')}</h1>
+            <p>{t('friends.subtitle')}</p>
           </div>
-          <button className="quiz-start-btn" onClick={() => onNavigate('duel')}><Icon name="swords" size={18} /> Buka Duel</button>
+          <button className="quiz-start-btn" onClick={() => onNavigate('duel')}><Icon name="swords" size={18} /> {t('friends.openDuel')}</button>
         </div>
       </div>
 
-      {notice && <div className={`social-notice ${notice.type}`}>{typeof notice.text === 'string' ? notice.text : 'Terjadi kesalahan.'}</div>}
+      {notice && <div className={`social-notice ${notice.type}`}>{typeof notice.text === 'string' ? notice.text : t('friends.error.generic')}</div>}
 
       <div className="social-tabs">
-        <button className={`social-tab ${tab === 'friends' ? 'active' : ''}`} onClick={() => setTab('friends')}>Teman ({friends.length})</button>
-        <button className={`social-tab ${tab === 'requests' ? 'active' : ''}`} onClick={() => setTab('requests')}>Permintaan {incoming.length > 0 ? `(${incoming.length})` : ''}</button>
-        <button className={`social-tab ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>Cari Pengguna</button>
-        <button className={`social-tab ${tab === 'blocked' ? 'active' : ''}`} onClick={() => setTab('blocked')}>Diblokir ({blocked.length})</button>
+        <button className={`social-tab ${tab === 'friends' ? 'active' : ''}`} onClick={() => setTab('friends')}>{t('friends.tab.friends', { count: friends.length })}</button>
+        <button className={`social-tab ${tab === 'requests' ? 'active' : ''}`} onClick={() => setTab('requests')}>{t('friends.tab.requests')} {incoming.length > 0 ? `(${incoming.length})` : ''}</button>
+        <button className={`social-tab ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>{t('friends.tab.search')}</button>
+        <button className={`social-tab ${tab === 'blocked' ? 'active' : ''}`} onClick={() => setTab('blocked')}>{t('friends.tab.blocked', { count: blocked.length })}</button>
       </div>
 
       {loading ? (
-        <div className="badges-loading"><div className="loading-spinner" /><p>Memuat...</p></div>
+        <div className="badges-loading"><div className="loading-spinner" /><p>{t('friends.loading')}</p></div>
       ) : (
         <>
           {tab === 'friends' && (
             <div className="social-list">
-              {friends.length === 0 ? <div className="social-empty">Belum ada teman. Cari pengguna dan kirim permintaan.</div> : friends.map((f) => (
+              {friends.length === 0 ? <div className="social-empty">{t('friends.empty.friends')}</div> : friends.map((f) => (
                 <button key={f.id} className="social-card social-card-btn" onClick={() => setSelected(f)}>
-                  <Avatar user={f} />
+                  <Avatar user={f} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
                   <div className="social-card-body">
                     <div className="social-card-name">{f.fullName || f.username}</div>
                     <div className="social-card-meta">@{f.username} • Lv {f.level} • {f.xp} XP</div>
                   </div>
-                  <span className={`social-status-pill ${f.isOnline ? 'online' : ''}`}>{f.isOnline ? 'Online' : 'Offline'}</span>
+                  <span className={`social-status-pill ${f.isOnline ? 'online' : ''}`}>{f.isOnline ? t('friends.status.online') : t('friends.status.offline')}</span>
                 </button>
               ))}
             </div>
@@ -222,15 +230,15 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
 
           {tab === 'blocked' && (
             <div className="social-list">
-              {blocked.length === 0 ? <div className="social-empty">Tidak ada pengguna yang diblokir.</div> : blocked.map((u) => (
+              {blocked.length === 0 ? <div className="social-empty">{t('friends.empty.blocked')}</div> : blocked.map((u) => (
                 <div key={u.id} className="social-card">
-                  <Avatar user={u} />
+                  <Avatar user={u} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
                   <div className="social-card-body">
                     <div className="social-card-name">{u.fullName || u.username}</div>
                     <div className="social-card-meta">@{u.username} • Lv {u.level} • {u.xp} XP</div>
                   </div>
                   <div className="social-actions">
-                    <button className="quiz-nav-btn secondary" onClick={() => unblock(u.id)}>Buka Blokir</button>
+                    <button className="quiz-nav-btn secondary" onClick={() => unblock(u.id)}>{t('friends.action.unblock')}</button>
                   </div>
                 </div>
               ))}
@@ -239,32 +247,32 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
 
           {tab === 'requests' && (
             <div className="social-requests">
-              <h3 className="social-subhead">Masuk</h3>
+              <h3 className="social-subhead">{t('friends.requests.incoming')}</h3>
               <div className="social-list">
-                {incoming.length === 0 ? <div className="social-empty">Tidak ada permintaan masuk.</div> : incoming.map((r) => (
+                {incoming.length === 0 ? <div className="social-empty">{t('friends.empty.incoming')}</div> : incoming.map((r) => (
                   <div key={r.id} className="social-card">
-                    <Avatar user={r.user} />
+                    <Avatar user={r.user} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
                     <div className="social-card-body">
                       <div className="social-card-name">{r.user.fullName || r.user.username}</div>
                       <div className="social-card-meta">@{r.user.username} • Lv {r.user.level}</div>
                     </div>
                     <div className="social-actions">
-                      <button className="quiz-nav-btn primary" onClick={() => accept(r.id)}>Terima</button>
-                      <button className="quiz-nav-btn secondary" onClick={() => decline(r.id)}>Tolak</button>
+                      <button className="quiz-nav-btn primary" onClick={() => accept(r.id)}>{t('friends.action.accept')}</button>
+                      <button className="quiz-nav-btn secondary" onClick={() => decline(r.id)}>{t('friends.action.decline')}</button>
                     </div>
                   </div>
                 ))}
               </div>
-              <h3 className="social-subhead">Terkirim</h3>
+              <h3 className="social-subhead">{t('friends.requests.outgoing')}</h3>
               <div className="social-list">
-                {outgoing.length === 0 ? <div className="social-empty">Tidak ada permintaan terkirim.</div> : outgoing.map((r) => (
+                {outgoing.length === 0 ? <div className="social-empty">{t('friends.empty.outgoing')}</div> : outgoing.map((r) => (
                   <div key={r.id} className="social-card">
-                    <Avatar user={r.user} />
+                    <Avatar user={r.user} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
                     <div className="social-card-body">
                       <div className="social-card-name">{r.user.fullName || r.user.username}</div>
-                      <div className="social-card-meta">@{r.user.username} • Menunggu respons</div>
+                      <div className="social-card-meta">@{r.user.username} • {t('friends.status.waiting')}</div>
                     </div>
-                    <span className="social-status-pill">Pending</span>
+                    <span className="social-status-pill">{t('friends.status.pending')}</span>
                   </div>
                 ))}
               </div>
@@ -274,22 +282,22 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
           {tab === 'search' && (
             <div>
               <form className="social-search" onSubmit={doSearch}>
-                <input className="social-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari username atau nama..." aria-label="Cari pengguna" />
-                <button className="quiz-nav-btn primary" type="submit" disabled={searching}>{searching ? 'Mencari...' : 'Cari'}</button>
+                <input className="social-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('friends.search.placeholder')} aria-label={t('friends.search.aria')} />
+                <button className="quiz-nav-btn primary" type="submit" disabled={searching}>{searching ? t('friends.search.searching') : t('friends.search.submit')}</button>
               </form>
               <div className="social-list">
-                {results.length === 0 ? <div className="social-empty">Cari pengguna dengan minimal 2 huruf.</div> : results.map((u) => (
+                {results.length === 0 ? <div className="social-empty">{t('friends.empty.search')}</div> : results.map((u) => (
                   <div key={u.id} className="social-card">
-                    <Avatar user={u} />
+                    <Avatar user={u} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
                     <div className="social-card-body">
-                      <div className="social-card-name">{u.fullName || u.username || 'Pengguna'}</div>
-                      <div className="social-card-meta">@{u.username || 'pengguna'} • Lv {u.level} • {u.xp} XP</div>
+                      <div className="social-card-name">{u.fullName || u.username || t('friends.userFallback')}</div>
+                      <div className="social-card-meta">@{u.username || 'user'} • Lv {u.level} • {u.xp} XP</div>
                     </div>
                     <div className="social-actions">
-                      {u.relationship === 'friend' && <span className="social-status-pill online">Teman</span>}
-                      {u.relationship === 'outgoing' && <span className="social-status-pill">Terkirim</span>}
-                      {u.relationship === 'incoming' && <button className="quiz-nav-btn primary" onClick={() => accept(u.requestId)}>Terima</button>}
-                      {u.relationship === 'none' && <button className="quiz-nav-btn primary" onClick={() => sendRequest(u.id)}>Tambah</button>}
+                      {u.relationship === 'friend' && <span className="social-status-pill online">{t('friends.status.friend')}</span>}
+                      {u.relationship === 'outgoing' && <span className="social-status-pill">{t('friends.status.sent')}</span>}
+                      {u.relationship === 'incoming' && <button className="quiz-nav-btn primary" onClick={() => accept(u.requestId)}>{t('friends.action.accept')}</button>}
+                      {u.relationship === 'none' && <button className="quiz-nav-btn primary" onClick={() => sendRequest(u.id)}>{t('friends.action.add')}</button>}
                     </div>
                   </div>
                 ))}
@@ -303,7 +311,7 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
         <div className="quiz-confirm-overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           <div className="quiz-confirm-modal social-profile-modal">
             <div className="social-profile-top">
-              <Avatar user={selected} size={64} />
+              <Avatar user={selected} size={64} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
               <div>
                 <h3>{selected.fullName || selected.username}</h3>
                 <p>@{selected.username}</p>
@@ -315,28 +323,22 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
               </div>
             </div>
             <div className="social-actions" style={{ marginTop: 18, justifyContent: 'flex-end' }}>
-              <button className="quiz-nav-btn secondary" onClick={() => remove(selected.id)}>Hapus Teman</button>
-              <button className="quiz-nav-btn secondary" onClick={() => block(selected.id)}>Blokir</button>
-              <button className="quiz-nav-btn secondary" onClick={() => openReport(selected)}>Laporkan</button>
-              <button className="quiz-nav-btn primary" onClick={() => { onNavigate(`duel-invite-${selected.id}`); }}>Tantang Duel</button>
+              <button className="quiz-nav-btn secondary" onClick={() => remove(selected.id)}>{t('friends.action.remove')}</button>
+              <button className="quiz-nav-btn secondary" onClick={() => block(selected.id)}>{t('friends.action.block')}</button>
+              <button className="quiz-nav-btn secondary" onClick={() => openReport(selected)}>{t('friends.action.report')}</button>
+              <button className="quiz-nav-btn primary" onClick={() => { onNavigate(`duel-invite-${selected.id}`); }}>{t('friends.action.challenge')}</button>
             </div>
-            <button className="quiz-nav-btn secondary" style={{ marginTop: 10, width: '100%' }} onClick={() => setSelected(null)}>Tutup</button>
+            <button className="quiz-nav-btn secondary" style={{ marginTop: 10, width: '100%' }} onClick={() => setSelected(null)}>{t('friends.action.close')}</button>
           </div>
         </div>
       )}
       {reportTarget && (
-        <div className="quiz-confirm-overlay" role="dialog" aria-modal="true" aria-label="Laporkan pengguna" onClick={(e) => { if (e.target === e.currentTarget && !reportSending) setReportTarget(null); }}>
+        <div className="quiz-confirm-overlay" role="dialog" aria-modal="true" aria-label={t('friends.action.report')} onClick={(e) => { if (e.target === e.currentTarget && !reportSending) setReportTarget(null); }}>
           <div className="quiz-confirm-modal social-profile-modal">
-            <h3>Laporkan @{reportTarget.username}</h3>
-            <p className="report-hint">Laporan dikirim ke moderasi. Pilih alasan yang paling sesuai.</p>
-            <div className="report-reasons" role="radiogroup" aria-label="Alasan laporan">
-              {[
-                ['harassment', 'Pelecehan / perundungan'],
-                ['spam', 'Spam'],
-                ['inappropriate', 'Konten tidak pantas'],
-                ['impersonation', 'Meniru orang lain'],
-                ['other', 'Lainnya'],
-              ].map(([value, label]) => (
+            <h3>{t('friends.report.title', { username: reportTarget.username })}</h3>
+            <p className="report-hint">{t('friends.report.hint')}</p>
+            <div className="report-reasons" role="radiogroup" aria-label={t('friends.report.reasons')}>
+              {reportReasons.map(([value, label]) => (
                 <label key={value} className={`report-reason ${reportReason === value ? 'active' : ''}`}>
                   <input
                     type="radio"
@@ -354,15 +356,15 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
               className="social-input report-details"
               rows={3}
               maxLength={500}
-              placeholder="Detail tambahan (opsional)"
+              placeholder={t('friends.report.details')}
               value={reportDetails}
               onChange={(e) => setReportDetails(e.target.value)}
               disabled={reportSending}
             />
             <div className="social-actions" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
-              <button className="quiz-nav-btn secondary" onClick={() => setReportTarget(null)} disabled={reportSending}>Batal</button>
+              <button className="quiz-nav-btn secondary" onClick={() => setReportTarget(null)} disabled={reportSending}>{t('friends.report.cancel')}</button>
               <button className="quiz-nav-btn primary" onClick={submitReport} disabled={reportSending}>
-                {reportSending ? 'Mengirim...' : 'Kirim Laporan'}
+                {reportSending ? t('friends.report.sending') : t('friends.report.send')}
               </button>
             </div>
           </div>
