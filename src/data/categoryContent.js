@@ -358,7 +358,12 @@ Hardware tanpa software tidak bisa digunakan.`,
           { q: 'Hardware tanpa software...', options: ['Tetap berjalan normal', 'Tidak bisa digunakan', 'Lebih cepat', 'Menjadi software'], answer: 1, explain: 'Hardware butuh software untuk berjalan.' },
           { q: 'Microsoft Word termasuk...', options: ['Hardware', 'Sistem operasi', 'Aplikasi', 'Jaringan'], answer: 2, explain: 'Word adalah aplikasi pengolah kata.' },
           { q: 'Contoh perangkat mobile dengan sistem operasi adalah...', options: ['Android', 'Motherboard', 'RAM', 'Monitor'], answer: 0, explain: 'Android adalah sistem operasi ponsel.' },
-          { q: 'Perangkat yang menyimpan data sementara saat program berjalan adalah...', options: ['RAM', 'Monitor', 'Keyboard', 'Printer'], answer: 0, explain: 'RAM menyimpan data sementara saat program berjalan.' }
+          { q: 'Perangkat yang menyimpan data sementara saat program berjalan adalah...', options: ['RAM', 'Monitor', 'Keyboard', 'Printer'], answer: 0, explain: 'RAM menyimpan data sementara saat program berjalan.' },
+          { q: 'Bit adalah...', options: ['Satuan data terkecil', 'Nama aplikasi', 'Jenis monitor', 'Bagian keyboard'], answer: 0, explain: 'Bit = 0 atau 1, satuan data terkecil.' },
+          { q: '1 byte = ... bit', options: ['8', '4', '16', '2'], answer: 0, explain: 'Satu byte terdiri dari 8 bit.' },
+          { q: 'CPU adalah singkatan dari...', options: ['Central Processing Unit', 'Computer Power Unit', 'Central Program User', 'Control Panel Unit'], answer: 0, explain: 'CPU = Central Processing Unit.' },
+          { q: 'Mouse termasuk perangkat...', options: ['Input', 'Output', 'Penyimpanan', 'Jaringan'], answer: 0, explain: 'Mouse memasukkan perintah ke komputer.' },
+          { q: 'Software dibagi menjadi...', options: ['Sistem operasi & aplikasi', 'Hardware & RAM', 'Monitor & CPU', 'Input & output'], answer: 0, explain: 'Software = sistem operasi + aplikasi.' }
         ]
       },
       networking: {
@@ -394,7 +399,12 @@ Alamat IP adalah "nomor rumah" perangkat di jaringan. Contoh: 192.168.1.1`,
           { q: 'Contoh jaringan lokal di rumah/sekolah adalah...', options: ['LAN', 'WAN', 'Internet', 'Satelit'], answer: 0, explain: 'LAN mencakup area kecil.' },
           { q: 'Perangkat untuk mengirim data dalam jaringan disebut...', options: ['Perangkat jaringan', 'Monitor', 'Speaker', 'Mouse'], answer: 0, explain: 'Router, switch, access point = perangkat jaringan.' },
           { q: 'Jaringan komputer berfungsi untuk...', options: ['Berkomunikasi & berbagi data', 'Mencetak warna', 'Menambah baterai', 'Mendinginkan komputer'], answer: 0, explain: 'Tujuan utama: komunikasi dan berbagi data.' },
-          { q: 'Kabel yang menghubungkan komputer ke jaringan disebut...', options: ['Kabel jaringan', 'Kabel charger', 'Kabel HDMI', 'Kabel audio'], answer: 0, explain: 'Kabel jaringan (LAN) menghubungkan perangkat.' }
+          { q: 'Kabel yang menghubungkan komputer ke jaringan disebut...', options: ['Kabel jaringan', 'Kabel charger', 'Kabel HDMI', 'Kabel audio'], answer: 0, explain: 'Kabel jaringan (LAN) menghubungkan perangkat.' },
+          { q: 'IP adalah singkatan dari...', options: ['Internet Protocol', 'Internal Program', 'Input Process', 'Internet Page'], answer: 0, explain: 'IP = Internet Protocol.' },
+          { q: 'Server adalah...', options: ['Komputer penyedia layanan', 'Kabel jaringan', 'Layar monitor', 'Alat cetak'], answer: 0, explain: 'Server melayani permintaan client.' },
+          { q: 'Client adalah...', options: ['Perangkat yang meminta layanan', 'Penyedia internet', 'Kabel listrik', 'Tempat menyimpan data'], answer: 0, explain: 'Client meminta, server melayani.' },
+          { q: 'HTTP dipakai untuk...', options: ['Mengakses halaman web', 'Mencetak dokumen', 'Menambah RAM', 'Menghitung angka'], answer: 0, explain: 'HTTP protokol transfer halaman web.' },
+          { q: 'Modem berfungsi untuk...', options: ['Menghubungkan ke internet', 'Menampilkan gambar', 'Menyimpan file', 'Mencetak'], answer: 0, explain: 'Modem menghubungkan perangkat ke internet.' }
         ]
       },
       programming: {
@@ -446,7 +456,12 @@ Output: 1 2 3 4 5`,
           { q: 'Kode console.log("Halo") akan...', options: ['Menampilkan Halo', 'Menghapus Halo', 'Menyimpan Halo', 'Error'], answer: 0, explain: 'console.log mencetak ke konsol.' },
           { q: 'Boolean hanya memiliki nilai...', options: ['0 dan 1', 'true dan false', 'teks', 'angka acak'], answer: 1, explain: 'Boolean = true/false.' },
           { q: 'Fungsi dalam pemrograman berguna untuk...', options: ['Mengelompokkan kode yang bisa dipakai ulang', 'Menambah warna', 'Memperbesar layar', 'Menghapus internet'], answer: 0, explain: 'Fungsi = kode yang bisa dipakai ulang.' },
-          { q: 'Nilai yang dikirim ke fungsi disebut...', options: ['Parameter/argumen', 'Variabel global', 'Loop', 'Kondisi'], answer: 0, explain: 'Argumen dikirim saat memanggil fungsi.' }
+          { q: 'Nilai yang dikirim ke fungsi disebut...', options: ['Parameter/argumen', 'Variabel global', 'Loop', 'Kondisi'], answer: 0, explain: 'Argumen dikirim saat memanggil fungsi.' },
+          { q: 'String biasanya diapit oleh...', options: ['Tanda kutip', 'Kurung kurawal', 'Titik dua', 'Tanda hubung'], answer: 0, explain: 'String ditulis di antara tanda kutip.' },
+          { q: 'Operator + pada angka berarti...', options: ['Penjumlahan', 'Penggabungan teks', 'Pengurangan', 'Pembagian'], answer: 0, explain: 'Pada angka, + menjumlahkan.' },
+          { q: 'Perulangan berjalan selama kondisi...', options: ['Bernilai benar', 'Bernilai salah', 'Kosong', 'Berhenti'], answer: 0, explain: 'Loop berlanjut selama kondisi true.' },
+          { q: 'if/else memilih berdasarkan...', options: ['Kondisi', 'Warna', 'Ukuran file', 'Nama variabel'], answer: 0, explain: 'Percabangan berdasar kondisi.' },
+          { q: 'Array digunakan untuk menyimpan...', options: ['Banyak nilai', 'Satu angka saja', 'Gambar', 'Koneksi internet'], answer: 0, explain: 'Array menyimpan kumpulan nilai.' }
         ]
       },
       'web-basics': {
@@ -506,7 +521,12 @@ CSS bisa ditulis di dalam <style> atau file terpisah.`,
           { q: 'File CSS biasanya berekstensi...', options: ['.html', '.css', '.js', '.png'], answer: 1, explain: 'Gaya ditulis di file .css.' },
           { q: 'Kegunaan <head> dalam HTML adalah...', options: ['Isi tampilan halaman', 'Informasi halaman (judul, meta)', 'Menyimpan gambar', 'Menampilkan paragraf'], answer: 1, explain: 'head berisi info halaman seperti <title>.' },
           { q: 'Elemen yang tidak butuh tag penutup adalah...', options: ['<p>', '<h1>', '<img>', '<div>'], answer: 2, explain: '<img> adalah tag kosong (self-closing).' },
-          { q: 'Atribut src pada <img> berisi...', options: ['Alamat gambar', 'Warna teks', 'Ukuran huruf', 'Judul halaman'], answer: 0, explain: 'src menunjuk lokasi gambar.' }
+          { q: 'Atribut src pada <img> berisi...', options: ['Alamat gambar', 'Warna teks', 'Ukuran huruf', 'Judul halaman'], answer: 0, explain: 'src menunjuk lokasi gambar.' },
+          { q: 'HTML singkatan dari...', options: ['HyperText Markup Language', 'High Text Machine Language', 'Hyper Tool Multi Language', 'Home Text Markup Layout'], answer: 0, explain: 'HTML = HyperText Markup Language.' },
+          { q: 'CSS singkatan dari...', options: ['Cascading Style Sheets', 'Computer Style System', 'Creative Style Source', 'Color Style Sheet'], answer: 0, explain: 'CSS = Cascading Style Sheets.' },
+          { q: 'Atribut href terdapat pada tag...', options: ['<a>', '<p>', '<h1>', '<img>'], answer: 0, explain: 'href dipakai pada tautan <a>.' },
+          { q: 'Property CSS untuk latar belakang adalah...', options: ['background', 'color', 'margin', 'padding'], answer: 0, explain: 'background mengatur latar belakang.' },
+          { q: 'File CSS dihubungkan dengan tag...', options: ['<link>', '<a>', '<img>', '<p>'], answer: 0, explain: '<link rel="stylesheet"> menghubungkan CSS.' }
         ]
       },
       algorithms: {
@@ -556,7 +576,12 @@ Contoh: "Saya lulus jika nilai ≥ 75 DAN hadir ≥ 90%."`,
           { q: 'Langkah algoritma sebaiknya...', options: ['Acak', 'Berurutan', 'Dihilangkan', 'Dirahasiakan'], answer: 1, explain: 'Urutan langkah harus logis.' },
           { q: 'Flowchart adalah...', options: ['Diagram alur algoritma', 'Jenis komputer', 'Bahasa pemrograman', 'Database'], answer: 0, explain: 'Flowchart menggambarkan alur logika.' },
           { q: '"Saya lulus jika nilai ≥ 75 DAN hadir ≥ 90%". Jika nilai 80 dan hadir 80%, saya...', options: ['Lulus', 'Tidak lulus', 'Mungkin', 'Error'], answer: 1, explain: 'Kehadiran 80% < 90% → kondisi DAN gagal.' },
-          { q: '"Saya lulus jika nilai ≥ 75 DAN hadir ≥ 90%". Jika nilai 80 dan hadir 95%, saya...', options: ['Lulus', 'Tidak lulus', 'Mungkin', 'Error'], answer: 0, explain: 'Kedua kondisi terpenuhi → lulus.' }
+          { q: '"Saya lulus jika nilai ≥ 75 DAN hadir ≥ 90%". Jika nilai 80 dan hadir 95%, saya...', options: ['Lulus', 'Tidak lulus', 'Mungkin', 'Error'], answer: 0, explain: 'Kedua kondisi terpenuhi → lulus.' },
+          { q: 'Contoh algoritma sehari-hari adalah...', options: ['Resep masakan', 'Warna cat', 'Nama jalan', 'Judul lagu'], answer: 0, explain: 'Resep = langkah berurutan.' },
+          { q: 'Mengurutkan angka disebut...', options: ['Sorting', 'Searching', 'Looping', 'Coding'], answer: 0, explain: 'Sorting = pengurutan.' },
+          { q: 'Mencari data dalam daftar disebut...', options: ['Searching', 'Sorting', 'Printing', 'Saving'], answer: 0, explain: 'Searching = pencarian.' },
+          { q: 'Urutan 3, 1, 2 diurutkan naik menjadi...', options: ['1, 2, 3', '3, 2, 1', '2, 1, 3', '1, 3, 2'], answer: 0, explain: 'Urut naik dari terkecil.' },
+          { q: 'Simbol belah ketupat pada flowchart berarti...', options: ['Keputusan', 'Proses', 'Input', 'Selesai'], answer: 0, explain: 'Belah ketupat = percabangan/keputusan.' }
         ]
       },
       database: {
@@ -596,7 +621,12 @@ Contoh tabel siswa:
           { q: 'Spreadsheet mirip dengan...', options: ['Tabel database', 'Monitor', 'Keyboard', 'Router'], answer: 0, explain: 'Baris dan kolom mirip tabel database.' },
           { q: 'Contoh data pada tabel siswa adalah...', options: ['Budi, 7A', 'Kolom', 'Primary key', 'Database'], answer: 0, explain: 'Satu baris berisi data siswa.' },
           { q: 'Relasi antar tabel biasanya memakai...', options: ['Foreign key', 'Warna', 'Ukuran huruf', 'Gambar'], answer: 0, explain: 'Foreign key menghubungkan tabel.' },
-          { q: 'Perintah SQL untuk membuat tabel adalah...', options: ['CREATE', 'SELECT', 'DELETE', 'INSERT'], answer: 0, explain: 'CREATE TABLE membuat tabel.' }
+          { q: 'Perintah SQL untuk membuat tabel adalah...', options: ['CREATE', 'SELECT', 'DELETE', 'INSERT'], answer: 0, explain: 'CREATE TABLE membuat tabel.' },
+          { q: 'SQL digunakan untuk...', options: ['Mengelola database', 'Menggambar', 'Mencetak', 'Memutar video'], answer: 0, explain: 'SQL = bahasa query database.' },
+          { q: 'Database relasional menyimpan data dalam...', options: ['Tabel', 'Gambar', 'Video', 'Lagu'], answer: 0, explain: 'Data relasional berbentuk tabel.' },
+          { q: 'Primary key tidak boleh...', options: ['Duplikat', 'Angka', 'Teks', 'Pendek'], answer: 0, explain: 'Primary key harus unik.' },
+          { q: 'SELECT * mengambil...', options: ['Semua kolom', 'Satu kolom', 'Tidak ada', 'Hanya baris pertama'], answer: 0, explain: '* berarti semua kolom.' },
+          { q: 'Perintah SQL untuk menghapus tabel adalah...', options: ['DROP TABLE', 'SELECT', 'INSERT', 'UPDATE'], answer: 0, explain: 'DROP TABLE menghapus tabel.' }
         ]
       }
     }
@@ -657,7 +687,12 @@ Sel tumbuhan punya dinding sel dan kloroplas (untuk fotosintesis), sel hewan tid
           { q: 'Dinding sel dimiliki oleh sel...', options: ['Tumbuhan', 'Hewan', 'Manusia', 'Semua sel'], answer: 0, explain: 'Sel tumbuhan punya dinding sel.' },
           { q: 'Organel tempat cairan sel berada adalah...', options: ['Sitoplasma', 'Nukleus', 'Mitokondria', 'Dinding sel'], answer: 0, explain: 'Sitoplasma = cairan tempat organel.' },
           { q: 'Urutan organisasi kehidupan yang benar...', options: ['Sel → jaringan → organ', 'Organ → sel → jaringan', 'Jaringan → sel → organ', 'Organ → jaringan → sel'], answer: 0, explain: 'Dari terkecil: sel, jaringan, organ.' },
-          { q: 'Vakuola besar umumnya dimiliki oleh sel...', options: ['Tumbuhan', 'Hewan', 'Manusia', 'Bakteri'], answer: 0, explain: 'Sel tumbuhan punya vakuola besar.' }
+          { q: 'Vakuola besar umumnya dimiliki oleh sel...', options: ['Tumbuhan', 'Hewan', 'Manusia', 'Bakteri'], answer: 0, explain: 'Sel tumbuhan punya vakuola besar.' },
+          { q: 'Klorofil berfungsi untuk...', options: ['Menyerap cahaya', 'Menyimpan air', 'Menghasilkan darah', 'Mengatur suhu'], answer: 0, explain: 'Klorofil menyerap cahaya untuk fotosintesis.' },
+          { q: 'Contoh makhluk hidup bersel satu adalah...', options: ['Bakteri', 'Manusia', 'Pohon mangga', 'Ikan'], answer: 0, explain: 'Bakteri adalah makhluk hidup bersel satu.' },
+          { q: 'Jantung termasuk tingkat organisasi...', options: ['Organ', 'Sel', 'Jaringan', 'Sistem organ'], answer: 0, explain: 'Jantung adalah organ.' },
+          { q: 'Proses bernapas pada makhluk hidup disebut...', options: ['Respirasi', 'Ekskresi', 'Reproduksi', 'Iritabilitas'], answer: 0, explain: 'Respirasi = proses bernapas.' },
+          { q: 'Tumbuhan menghasilkan makanan melalui...', options: ['Fotosintesis', 'Respirasi', 'Ekskresi', 'Reproduksi'], answer: 0, explain: 'Fotosintesis memakai cahaya, air, dan CO₂.' }
         ]
       },
       physics: {
@@ -707,7 +742,12 @@ Contoh: bola jatuh → energi potensial berubah jadi energi kinetik.`,
           { q: 'Semakin besar gaya pada benda, maka perubahan gerak...', options: ['Semakin besar', 'Semakin kecil', 'Tidak berubah', 'Hilang'], answer: 0, explain: 'Gaya besar → perubahan gerak besar.' },
           { q: 'Gesekan pada permukaan kasar lebih...', options: ['Besar', 'Kecil', 'Sama saja', 'Tidak ada'], answer: 0, explain: 'Permukaan kasar → gesekan lebih besar.' },
           { q: 'Energi tidak bisa diciptakan atau dimusnahkan adalah inti...', options: ['Hukum Kekekalan Energi', 'Hukum Newton I', 'Hukum Gravitasi', 'Hukum Ohm'], answer: 0, explain: 'Energi hanya berubah bentuk.' },
-          { q: 'Satuan energi dalam SI adalah...', options: ['Joule', 'Newton', 'Meter', 'Kilogram'], answer: 0, explain: 'Energi diukur dalam Joule (J).' }
+          { q: 'Satuan energi dalam SI adalah...', options: ['Joule', 'Newton', 'Meter', 'Kilogram'], answer: 0, explain: 'Energi diukur dalam Joule (J).' },
+          { q: 'Kecepatan adalah...', options: ['Jarak per waktu', 'Massa per volume', 'Gaya per luas', 'Waktu per jarak'], answer: 0, explain: 'Kecepatan = jarak ÷ waktu.' },
+          { q: 'Satuan waktu dalam SI adalah...', options: ['Sekon', 'Meter', 'Newton', 'Joule'], answer: 0, explain: 'Waktu diukur dalam sekon (detik).' },
+          { q: 'Massa benda diukur menggunakan...', options: ['Neraca', 'Termometer', 'Penggaris', 'Stopwatch'], answer: 0, explain: 'Neraca mengukur massa.' },
+          { q: 'Hukum Newton II dirumuskan F = ...', options: ['m × a', 'm / a', 'a / m', 'm + a'], answer: 0, explain: 'Gaya = massa × percepatan.' },
+          { q: 'Bola diam di atas meja memiliki energi...', options: ['Potensial', 'Kinetik', 'Listrik', 'Bunyi'], answer: 0, explain: 'Energi karena posisi = potensial.' }
         ]
       },
       chemistry: {
@@ -756,7 +796,12 @@ Unsur adalah zat tunggal yang tidak bisa diuraikan lagi. Contoh: oksigen (O), be
           { q: 'Inti atom terdiri dari...', options: ['Proton & neutron', 'Elektron saja', 'Proton & elektron', 'Neutron saja'], answer: 0, explain: 'Inti atom = proton + neutron.' },
           { q: 'Contoh senyawa adalah...', options: ['Air (H₂O)', 'Oksigen (O)', 'Besi (Fe)', 'Emas (Au)'], answer: 0, explain: 'Air tersusun dari H dan O.' },
           { q: 'Endapan pada reaksi kimia menandakan...', options: ['Perubahan kimia', 'Perubahan fisika', 'Tidak ada perubahan', 'Pembekuan'], answer: 0, explain: 'Endapan = ciri perubahan kimia.' },
-          { q: 'Partikel terkecil unsur yang masih memiliki sifat unsur adalah...', options: ['Atom', 'Molekul', 'Sel', 'Elektron'], answer: 0, explain: 'Atom adalah bagian terkecil unsur.' }
+          { q: 'Partikel terkecil unsur yang masih memiliki sifat unsur adalah...', options: ['Atom', 'Molekul', 'Sel', 'Elektron'], answer: 0, explain: 'Atom adalah bagian terkecil unsur.' },
+          { q: 'Perubahan kimia selalu menghasilkan...', options: ['Zat baru', 'Warna putih', 'Air', 'Gas oksigen'], answer: 0, explain: 'Ciri utamanya terbentuk zat baru.' },
+          { q: 'Es adalah wujud...', options: ['Padat', 'Cair', 'Gas', 'Plasma'], answer: 0, explain: 'Es = air berwujud padat.' },
+          { q: 'Uap air adalah wujud...', options: ['Gas', 'Padat', 'Cair', 'Beku'], answer: 0, explain: 'Uap = wujud gas dari air.' },
+          { q: 'Contoh perubahan fisika adalah...', options: ['Es mencair', 'Kertas terbakar', 'Besi berkarat', 'Kayu menjadi abu'], answer: 0, explain: 'Es mencair tidak menghasilkan zat baru.' },
+          { q: 'Jumlah proton menentukan...', options: ['Jenis unsur', 'Warna zat', 'Berat meja', 'Suhu ruangan'], answer: 0, explain: 'Jumlah proton menentukan unsur.' }
         ]
       },
       'solar-system': {
@@ -795,7 +840,12 @@ Matahari adalah bintang, sumber energi utama.`,
           { q: 'Planet berwarna biru kehijauan adalah...', options: ['Uranus', 'Mars', 'Venus', 'Jupiter'], answer: 0, explain: 'Uranus tampak biru kehijauan.' },
           { q: 'Jumlah planet di tata surya adalah...', options: ['7', '8', '9', '10'], answer: 1, explain: 'Ada 8 planet.' },
           { q: 'Benda langit yang mengelilingi planet disebut...', options: ['Satelit', 'Bintang', 'Galaksi', 'Nebula'], answer: 0, explain: 'Satelit mengorbit planet.' },
-          { q: 'Planet yang dikenal sebagai "planet biru" adalah...', options: ['Bumi', 'Mars', 'Venus', 'Merkurius'], answer: 0, explain: 'Bumi tampak biru karena lautan.' }
+          { q: 'Planet yang dikenal sebagai "planet biru" adalah...', options: ['Bumi', 'Mars', 'Venus', 'Merkurius'], answer: 0, explain: 'Bumi tampak biru karena lautan.' },
+          { q: 'Matahari menjadi sumber energi utama karena...', options: ['Menghasilkan cahaya & panas', 'Berwarna kuning', 'Paling besar', 'Dekat Bumi'], answer: 0, explain: 'Matahari memancarkan cahaya dan panas.' },
+          { q: 'Bumi bergerak mengelilingi...', options: ['Matahari', 'Bulan', 'Mars', 'Jupiter'], answer: 0, explain: 'Bumi mengorbit Matahari.' },
+          { q: 'Komet tersusun dari...', options: ['Es dan debu', 'Besi dan air', 'Emas', 'Gas oksigen saja'], answer: 0, explain: 'Komet = bola es dan debu.' },
+          { q: 'Asteroid banyak berada di antara orbit...', options: ['Mars dan Jupiter', 'Bumi dan Mars', 'Venus dan Bumi', 'Saturnus dan Uranus'], answer: 0, explain: 'Sabuk asteroid ada antara Mars dan Jupiter.' },
+          { q: 'Venus menjadi planet terpanas karena...', options: ['Efek rumah kaca', 'Lebih dekat Matahari dari Merkurius', 'Punya api', 'Banyak gunung'], answer: 0, explain: 'Atmosfer tebal menahan panas.' }
         ]
       },
       ecosystem: {
@@ -847,7 +897,12 @@ Jika ular hilang, tikus meledak jumlahnya dan padi berkurang. Ini menunjukkan ke
           { q: 'Ketidakseimbangan ekosistem bisa terjadi jika...', options: ['Satu komponen hilang', 'Semua komponen ada', 'Air cukup', 'Tumbuhan tumbuh'], answer: 0, explain: 'Hilangnya satu komponen mengganggu keseimbangan.' },
           { q: 'Ekosistem adalah hubungan makhluk hidup dengan...', options: ['Lingkungannya', 'Komputernya', 'Gurunya', 'Bukunya'], answer: 0, explain: 'Ekosistem = makhluk hidup + lingkungan.' },
           { q: 'Tikus pada rantai "Padi → Tikus → Ular" memakan...', options: ['Padi', 'Ular', 'Elang', 'Jamur'], answer: 0, explain: 'Tikus makan padi (produsen).' },
-          { q: 'Pada rantai "Padi → Tikus → Ular", ular adalah...', options: ['Produsen', 'Konsumen I', 'Konsumen II', 'Pengurai'], answer: 2, explain: 'Ular memakan tikus = konsumen II.' }
+          { q: 'Pada rantai "Padi → Tikus → Ular", ular adalah...', options: ['Produsen', 'Konsumen I', 'Konsumen II', 'Pengurai'], answer: 2, explain: 'Ular memakan tikus = konsumen II.' },
+          { q: 'Contoh komponen biotik adalah...', options: ['Tumbuhan', 'Air', 'Tanah', 'Cahaya'], answer: 0, explain: 'Tumbuhan adalah komponen hidup.' },
+          { q: 'Energi pada rantai makanan berasal dari...', options: ['Matahari', 'Bulan', 'Angin', 'Tanah'], answer: 0, explain: 'Matahari sumber energi utama.' },
+          { q: 'Predator puncak pada rantai "Padi → Tikus → Ular → Elang" adalah...', options: ['Elang', 'Tikus', 'Padi', 'Ular'], answer: 0, explain: 'Elang berada di ujung rantai.' },
+          { q: 'Jika padi habis dimakan tikus, maka ular...', options: ['Kekurangan makanan', 'Bertambah banyak', 'Tidak terpengaruh', 'Menjadi produsen'], answer: 0, explain: 'Ular makan tikus; tikus bergantung pada padi.' },
+          { q: 'Ekosistem seimbang jika...', options: ['Semua komponen saling mendukung', 'Hanya hewan yang ada', 'Hanya tumbuhan yang ada', 'Tidak ada pengurai'], answer: 0, explain: 'Keseimbangan butuh semua komponen.' }
         ]
       },
       'human-body': {
@@ -896,7 +951,12 @@ Kita menghirup O₂ dan mengeluarkan CO₂.`,
           { q: 'Pertukaran O₂ dan CO₂ terjadi di...', options: ['Alveolus', 'Kerongkongan', 'Lambung', 'Mulut'], answer: 0, explain: 'Alveolus tempat pertukaran gas.' },
           { q: 'Organ yang memompa darah ke seluruh tubuh adalah...', options: ['Jantung', 'Paru-paru', 'Lambung', 'Ginjal'], answer: 0, explain: 'Jantung memompa darah.' },
           { q: 'Ginjal berfungsi untuk...', options: ['Menyaring darah & membentuk urin', 'Mencerna makanan', 'Menghirup udara', 'Memompa darah'], answer: 0, explain: 'Ginjal menyaring zat sisa menjadi urin.' },
-          { q: 'Enzim di lambung yang mencerna protein adalah...', options: ['Pepsin', 'Amilase', 'Lipase', 'Ptialin'], answer: 0, explain: 'Pepsin memecah protein.' }
+          { q: 'Enzim di lambung yang mencerna protein adalah...', options: ['Pepsin', 'Amilase', 'Lipase', 'Ptialin'], answer: 0, explain: 'Pepsin memecah protein.' },
+          { q: 'Organ pernapasan utama manusia adalah...', options: ['Paru-paru', 'Jantung', 'Lambung', 'Ginjal'], answer: 0, explain: 'Paru-paru tempat pertukaran gas.' },
+          { q: 'Hati menghasilkan...', options: ['Empedu', 'Oksigen', 'Urin', 'Ludah'], answer: 0, explain: 'Empedu membantu mencerna lemak.' },
+          { q: 'Pencernaan makanan dimulai di...', options: ['Mulut', 'Lambung', 'Usus halus', 'Kerongkongan'], answer: 0, explain: 'Mulut: mengunyah dan mencerna awal.' },
+          { q: 'Kulit berfungsi sebagai...', options: ['Pelindung tubuh', 'Pompa darah', 'Pencerna makanan', 'Penghasil oksigen'], answer: 0, explain: 'Kulit melindungi dari luar.' },
+          { q: 'Otot yang membuat kita bergerak disebut...', options: ['Otot rangka', 'Otot jantung', 'Otot polos', 'Otot mata'], answer: 0, explain: 'Otot rangka melekat pada tulang.' }
         ]
       },
       'energy-force': {
@@ -936,7 +996,12 @@ Menghemat energi = menjaga lingkungan.`,
           { q: 'Membiarkan lampu menyala saat tidak dipakai adalah...', options: ['Pemborosan energi', 'Penghematan', 'Energi terbarukan', 'Efisiensi'], answer: 0, explain: 'Itu pemborosan listrik.' },
           { q: 'Energi panas dari dalam bumi disebut...', options: ['Geotermal', 'Surya', 'Angin', 'Biomassa'], answer: 0, explain: 'Panas bumi = energi geotermal.' },
           { q: 'Bensin berasal dari...', options: ['Minyak bumi', 'Angin', 'Matahari', 'Air'], answer: 0, explain: 'Bensin diolah dari minyak bumi.' },
-          { q: 'Sumber energi terbesar bagi Bumi adalah...', options: ['Matahari', 'Bulan', 'Batu bara', 'Angin'], answer: 0, explain: 'Matahari sumber energi utama.' }
+          { q: 'Sumber energi terbesar bagi Bumi adalah...', options: ['Matahari', 'Bulan', 'Batu bara', 'Angin'], answer: 0, explain: 'Matahari sumber energi utama.' },
+          { q: 'PLTA adalah singkatan dari...', options: ['Pembangkit Listrik Tenaga Air', 'Pembangkit Lampu Tenaga Angin', 'Penghemat Listrik Tenaga Air', 'Pusat Listrik Tata Air'], answer: 0, explain: 'PLTA = Pembangkit Listrik Tenaga Air.' },
+          { q: 'Lampu yang tidak dipakai sebaiknya...', options: ['Dimatikan', 'Dinyalakan', 'Dibiarkan', 'Ditambah'], answer: 0, explain: 'Mematikan lampu menghemat energi.' },
+          { q: 'Energi angin dimanfaatkan oleh...', options: ['Kincir angin', 'Panel surya', 'Bendungan', 'Tungku'], answer: 0, explain: 'Kincir angin mengubah angin menjadi energi.' },
+          { q: 'Gas alam termasuk sumber energi...', options: ['Tak terbarukan', 'Terbarukan', 'Abadi', 'Gratis'], answer: 0, explain: 'Gas alam bisa habis.' },
+          { q: 'Panel surya dipasang di atap untuk...', options: ['Menangkap cahaya matahari', 'Menahan hujan', 'Menyimpan air', 'Memantulkan angin'], answer: 0, explain: 'Panel surya menangkap sinar matahari.' }
         ]
       }
     }
@@ -1003,7 +1068,11 @@ Penjelasan: garam membuat air lebih padat (massa jenis naik), sehingga telur ter
           { q: 'Reaksi asam + basa menghasilkan...', options: ['Garam & air (netralisasi)', 'Api', 'Es', 'Besi'], answer: 0, explain: 'Netralisasi menghasilkan garam dan air.' },
           { q: 'Reaksi asam + basa disebut...', options: ['Netralisasi', 'Oksidasi', 'Pembekuan', 'Penguapan'], answer: 0, explain: 'Asam dan basa saling menetralkan.' },
           { q: 'Bahan alami pengganti pewarna makanan adalah...', options: ['Kunyit', 'Batu', 'Pasir', 'Kaca'], answer: 0, explain: 'Kunyit memberi warna kuning alami.' },
-          { q: 'Setelah eksperimen selesai, alat dan bahan sebaiknya...', options: ['Dibersihkan & disimpan', 'Ditinggal berantakan', 'Dibuang sembarangan', 'Disembunyikan'], answer: 0, explain: 'Rapikan dan bersihkan setelah percobaan.' }
+          { q: 'Setelah eksperimen selesai, alat dan bahan sebaiknya...', options: ['Dibersihkan & disimpan', 'Ditinggal berantakan', 'Dibuang sembarangan', 'Disembunyikan'], answer: 0, explain: 'Rapikan dan bersihkan setelah percobaan.' },
+          { q: 'Percobaan sebaiknya diulang untuk...', options: ['Memastikan hasil konsisten', 'Membuang waktu', 'Menambah kotoran', 'Mengubah tujuan'], answer: 0, explain: 'Pengulangan meningkatkan kepercayaan hasil.' },
+          { q: 'Variabel yang sengaja diubah disebut...', options: ['Variabel bebas', 'Variabel terikat', 'Variabel kontrol', 'Konstanta'], answer: 0, explain: 'Variabel bebas = yang diubah peneliti.' },
+          { q: 'Hasil pengamatan sebaiknya...', options: ['Dicatat', 'Dilupakan', 'Ditebak', 'Dibuang'], answer: 0, explain: 'Pencatatan membuat data bisa dianalisis.' },
+          { q: 'Semakin banyak garam, telur semakin...', options: ['Mudah mengapung', 'Cepat tenggelam', 'Berat', 'Hilang'], answer: 0, explain: 'Air garam lebih padat sehingga telur terdorong naik.' }
         ]
       },
       discoveries: {
@@ -1039,7 +1108,11 @@ Setiap penemuan lahir dari rasa ingin tahu dan percobaan berulang.`,
           { q: 'Sikap penting seorang penemu adalah...', options: ['Pantang menyerah', 'Cepat bosan', 'Takut gagal', 'Malas mencoba'], answer: 0, explain: 'Penemuan butuh ketekunan.' },
           { q: 'Penemu teori gravitasi adalah...', options: ['Isaac Newton', 'Edison', 'Bell', 'Fleming'], answer: 0, explain: 'Newton merumuskan hukum gravitasi.' },
           { q: 'Albert Einstein dikenal karena...', options: ['Teori relativitas', 'Bola lampu', 'Telepon', 'Penisilin'], answer: 0, explain: 'Einstein terkenal dengan teori relativitas.' },
-          { q: 'Nikola Tesla banyak berkontribusi pada...', options: ['Listrik', 'Telepon', 'Antibiotik', 'Roda'], answer: 0, explain: 'Tesla mengembangkan sistem arus bolak-balik.' }
+          { q: 'Nikola Tesla banyak berkontribusi pada...', options: ['Listrik', 'Telepon', 'Antibiotik', 'Roda'], answer: 0, explain: 'Tesla mengembangkan sistem arus bolak-balik.' },
+          { q: 'Isaac Newton merumuskan...', options: ['Hukum gravitasi', 'Bola lampu', 'Telepon', 'Penisilin'], answer: 0, explain: 'Newton terkenal dengan hukum gravitasi.' },
+          { q: 'Albert Einstein dikenal dengan...', options: ['Teori relativitas', 'Bola lampu', 'Telepon', 'Penisilin'], answer: 0, explain: 'Relativitas adalah kontribusi utama Einstein.' },
+          { q: 'Penisilin bermanfaat untuk...', options: ['Mengobati infeksi bakteri', 'Menerangi rumah', 'Menghubungkan internet', 'Memutar roda'], answer: 0, explain: 'Penisilin antibiotik pertama.' },
+          { q: 'Internet menghubungkan...', options: ['Seluruh dunia', 'Satu komputer', 'Hanya satu sekolah', 'Hanya telepon'], answer: 0, explain: 'Internet = jaringan global.' }
         ]
       },
       technology: {
@@ -1075,7 +1148,11 @@ AI adalah program yang bisa belajar dari data, seperti asisten suara dan rekomen
           { q: 'Rekomendasi video di YouTube memakai...', options: ['AI', 'Mesin uap', 'Roda', 'Magnet'], answer: 0, explain: 'Rekomendasi memakai AI.' },
           { q: 'Ponsel pintar menggabungkan fungsi...', options: ['Komunikasi, kamera, komputer', 'Hanya telepon', 'Hanya kamera', 'Hanya kalkulator'], answer: 0, explain: 'Ponsel pintar multifungsi.' },
           { q: 'Internet memungkinkan komunikasi...', options: ['Cepat ke seluruh dunia', 'Hanya lokal', 'Hanya lewat surat', 'Tanpa perangkat'], answer: 0, explain: 'Internet = komunikasi global cepat.' },
-          { q: 'Robot di pabrik termasuk penerapan...', options: ['Otomatisasi', 'Manual', 'Tradisional', 'Alami'], answer: 0, explain: 'Robot mengotomatiskan pekerjaan.' }
+          { q: 'Robot di pabrik termasuk penerapan...', options: ['Otomatisasi', 'Manual', 'Tradisional', 'Alami'], answer: 0, explain: 'Robot mengotomatiskan pekerjaan.' },
+          { q: 'Kecerdasan buatan disebut juga...', options: ['AI', 'HTML', 'CSS', 'SQL'], answer: 0, explain: 'AI = Artificial Intelligence.' },
+          { q: 'Contoh teknologi komunikasi adalah...', options: ['Ponsel', 'Cangkul', 'Lilin', 'Kursi'], answer: 0, explain: 'Ponsel memungkinkan komunikasi.' },
+          { q: 'Mesin uap memicu...', options: ['Revolusi industri', 'Revolusi internet', 'Era AI', 'Era listrik'], answer: 0, explain: 'Mesin uap memulai revolusi industri.' },
+          { q: 'AI dapat belajar dari...', options: ['Data', 'Air', 'Tanah', 'Angin'], answer: 0, explain: 'AI dilatih dengan data.' }
         ]
       },
       astronomy: {
@@ -1110,7 +1187,11 @@ Alam semesta diperkirakan berusia ±13,8 miliar tahun.`,
           { q: 'Satuan jarak antar bintang sering memakai...', options: ['Tahun cahaya', 'Meter', 'Kilogram', 'Detik'], answer: 0, explain: 'Tahun cahaya untuk jarak sangat besar.' },
           { q: 'Planet di tata surya kita mengelilingi...', options: ['Matahari', 'Bulan', 'Bumi', 'Mars'], answer: 0, explain: 'Matahari menjadi pusat tata surya.' },
           { q: 'Nebula adalah...', options: ['Awan gas & debu', 'Planet', 'Bintang padat', 'Satelit'], answer: 0, explain: 'Nebula = awan gas dan debu.' },
-          { q: 'Lubang hitam dapat terbentuk dari...', options: ['Bintang yang runtuh', 'Planet kecil', 'Komet', 'Debu meja'], answer: 0, explain: 'Bintang masif yang runtuh bisa membentuk lubang hitam.' }
+          { q: 'Lubang hitam dapat terbentuk dari...', options: ['Bintang yang runtuh', 'Planet kecil', 'Komet', 'Debu meja'], answer: 0, explain: 'Bintang masif yang runtuh bisa membentuk lubang hitam.' },
+          { q: 'Matahari termasuk benda langit...', options: ['Bintang', 'Planet', 'Komet', 'Asteroid'], answer: 0, explain: 'Matahari adalah bintang.' },
+          { q: 'Bima Sakti termasuk...', options: ['Galaksi', 'Planet', 'Bintang', 'Komet'], answer: 0, explain: 'Bima Sakti adalah galaksi.' },
+          { q: 'Galaksi terdekat dari Bima Sakti adalah...', options: ['Andromeda', 'Sombrero', 'Triangulum', 'Matahari'], answer: 0, explain: 'Andromeda galaksi besar terdekat.' },
+          { q: 'Warna bintang menunjukkan...', options: ['Suhunya', 'Namanya', 'Umur pasti', 'Beratnya'], answer: 0, explain: 'Warna bintang berkaitan dengan suhu.' }
         ]
       },
       environment: {
@@ -1151,7 +1232,11 @@ Cara menjaga:
           { q: 'Sampah plastik sebaiknya...', options: ['Didaur ulang', 'Dibuang ke sungai', 'Dibakar sembarangan', 'Dibuang ke laut'], answer: 0, explain: 'Daur ulang lebih ramah lingkungan.' },
           { q: 'Menebang hutan sembarangan dapat menyebabkan...', options: ['Banjir & erosi', 'Udara bersih', 'Tanah subur', 'Hujan teratur'], answer: 0, explain: 'Hutan gundul → banjir dan erosi.' },
           { q: 'Membuang sampah ke sungai menyebabkan...', options: ['Banjir & pencemaran', 'Air bersih', 'Ikan bertambah', 'Sungai jernih'], answer: 0, explain: 'Sampah menyumbat aliran dan mencemari air.' },
-          { q: 'Polusi suara berasal dari...', options: ['Deru kendaraan & mesin', 'Pohon rindang', 'Air jernih', 'Udara segar'], answer: 0, explain: 'Suara bising kendaraan/mesin = polusi suara.' }
+          { q: 'Polusi suara berasal dari...', options: ['Deru kendaraan & mesin', 'Pohon rindang', 'Air jernih', 'Udara segar'], answer: 0, explain: 'Suara bising kendaraan/mesin = polusi suara.' },
+          { q: 'Sampah organik dapat dijadikan...', options: ['Kompos', 'Besi', 'Plastik', 'Kaca'], answer: 0, explain: 'Sampah organik diolah menjadi kompos.' },
+          { q: 'Mengurangi plastik sekali pakai termasuk...', options: ['Reduce', 'Reuse', 'Recycle', 'Replace'], answer: 0, explain: 'Reduce = mengurangi pemakaian.' },
+          { q: 'Pohon menghasilkan...', options: ['Oksigen', 'Plastik', 'Bensin', 'Besi'], answer: 0, explain: 'Pohon menghasilkan oksigen.' },
+          { q: 'Pencemaran udara dapat menyebabkan...', options: ['Gangguan pernapasan', 'Penglihatan tajam', 'Tubuh kuat', 'Air bersih'], answer: 0, explain: 'Udara kotor mengganggu pernapasan.' }
         ]
       },
       'science-facts': {
@@ -1185,7 +1270,11 @@ Cara menjaga:
           { q: 'Madu tidak basi karena...', options: ['Kadar air rendah & sifat antibakteri', 'Berasal dari tumbuhan', 'Berwarna kuning', 'Manis'], answer: 0, explain: 'Kandungannya menghambat mikroba.' },
           { q: 'Hewan tercepat di darat adalah...', options: ['Cheetah', 'Kuda', 'Kucing', 'Gajah'], answer: 0, explain: 'Cheetah bisa berlari sangat cepat.' },
           { q: 'Jumlah tulang manusia dewasa adalah...', options: ['206', '100', '300', '500'], answer: 0, explain: 'Orang dewasa punya 206 tulang.' },
-          { q: 'Planet terbesar di tata surya adalah...', options: ['Jupiter', 'Bumi', 'Mars', 'Venus'], answer: 0, explain: 'Jupiter planet terbesar.' }
+          { q: 'Planet terbesar di tata surya adalah...', options: ['Jupiter', 'Bumi', 'Mars', 'Venus'], answer: 0, explain: 'Jupiter planet terbesar.' },
+          { q: 'Kecepatan cahaya kira-kira...', options: ['300.000 km/detik', '300 km/jam', '3.000 km/menit', '30 km/detik'], answer: 0, explain: 'Cahaya ±300.000 km per detik.' },
+          { q: 'Hewan terbesar di Bumi adalah...', options: ['Paus biru', 'Gajah', 'Paus orca', 'Hiu'], answer: 0, explain: 'Paus biru hewan terbesar.' },
+          { q: 'Gunung tertinggi di dunia adalah...', options: ['Everest', 'Semeru', 'Fuji', 'Kilimanjaro'], answer: 0, explain: 'Everest ±8.848 m.' },
+          { q: 'Oksigen diperlukan manusia untuk...', options: ['Bernapas', 'Melihat warna', 'Mendengar', 'Menyentuh'], answer: 0, explain: 'Oksigen dipakai untuk respirasi.' }
         ]
       }
     }
