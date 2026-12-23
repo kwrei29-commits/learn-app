@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card } from '../UI/Card';
 import { Button } from '../UI/Button';
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import { DAILY_CHALLENGES, XP_REWARDS } from '../../data/gamification';
 import { formatNumber } from '../../hooks/useUserProgress';
 import { Icon, challengeIcon } from '../UI/Icon';
@@ -17,6 +18,7 @@ const toPercent = (current, target) => {
 };
 
 export const DailyChallenges = ({ onClose }) => {
+  const { t } = useLanguage();
   const { 
     progress, 
     loading, 
@@ -115,7 +117,7 @@ export const DailyChallenges = ({ onClose }) => {
     return (
       <div className="daily-challenges-loading">
         <div className="loading-spinner"></div>
-        <p>Memuat tantangan harian...</p>
+        <p>{t('daily.loading')}</p>
       </div>
     );
   }
@@ -123,7 +125,7 @@ export const DailyChallenges = ({ onClose }) => {
   if (!progress) {
     return (
       <div className="daily-challenges-loading">
-        <p>Memuat data...</p>
+        <p>{t('daily.loadingData')}</p>
       </div>
     );
   }
@@ -135,8 +137,8 @@ export const DailyChallenges = ({ onClose }) => {
         <div className="daily-title-section">
           <span className="daily-icon" aria-hidden="true"><Icon name="calendar" size={28} /></span>
           <div>
-            <h2>Tantangan Harian</h2>
-            <p className="daily-subtitle">Selesaikan tantangan untuk mendapatkan XP bonus!</p>
+            <h2>{t('daily.title')}</h2>
+            <p className="daily-subtitle">{t('daily.subtitle')}</p>
           </div>
         </div>
         
@@ -144,7 +146,7 @@ export const DailyChallenges = ({ onClose }) => {
           <div className="daily-streak">
             <Icon name="flame" size={20} className="streak-fire" />
             <span className="streak-value">{dailyData?.streak || 0}</span>
-            <span className="streak-label">Hari Berturut-turut</span>
+            <span className="streak-label">{t('daily.streakLabel')}</span>
           </div>
           <div className="daily-progress-ring">
             <svg width="60" height="60" viewBox="0 0 60 60">
@@ -174,8 +176,8 @@ export const DailyChallenges = ({ onClose }) => {
         <div className="daily-login-bonus">
           <span className="bonus-icon" aria-hidden="true"><Icon name="gift" size={22} /></span>
           <div className="bonus-content">
-            <strong>Bonus Login Harian!</strong>
-            <span>Streak {dailyData.streak} hari • +{formatNumber(dailyData.bonus + XP_REWARDS.daily_login)} XP</span>
+            <strong>{t('daily.loginBonus')}</strong>
+            <span>{t('daily.loginBonusLine', { streak: dailyData.streak, xp: formatNumber(dailyData.bonus + XP_REWARDS.daily_login) })}</span>
           </div>
           <div className="bonus-xp">+{formatNumber(dailyData.bonus + XP_REWARDS.daily_login)} XP</div>
         </div>
@@ -198,17 +200,17 @@ export const DailyChallenges = ({ onClose }) => {
       {allCompleted && challengeProgress.length > 0 && (
         <div className="all-complete">
           <span className="celebration-icon" aria-hidden="true"><Icon name="trophy" size={40} /></span>
-          <h3>Semua Tantangan Selesai!</h3>
-          <p>Kamu telah menyelesaikan semua tantangan hari ini</p>
+          <h3>{t('daily.allDoneTitle')}</h3>
+          <p>{t('daily.allDoneDesc')}</p>
           <div className="total-reward">
-            Total reward: <strong>+{formatNumber(totalXPEarned + (dailyData?.bonus || 0) + XP_REWARDS.daily_login)} XP</strong>
+            {t('daily.totalReward')} <strong>+{formatNumber(totalXPEarned + (dailyData?.bonus || 0) + XP_REWARDS.daily_login)} XP</strong>
           </div>
         </div>
       )}
 
       {onClose && (
         <Button variant="secondary" fullWidth className="close-btn" onClick={onClose}>
-          Tutup
+          {t('daily.close')}
         </Button>
       )}
     </div>
@@ -216,21 +218,12 @@ export const DailyChallenges = ({ onClose }) => {
 };
 
 const ChallengeCard = ({ challenge, index, onComplete, isCompleting }) => {
+  const { t } = useLanguage();
   const isComplete = challenge.completed;
   const percentage = isComplete ? 100 : toPercent(challenge.current, challenge.target);
   const canComplete = !isComplete && challenge.current >= challenge.target;
 
-  const getTypeLabel = (type) => {
-    const labels = {
-      practice: 'Latihan',
-      accuracy: 'Akurasi',
-      streak: 'Streak',
-      game: 'Game',
-      vocab: 'Vocab',
-      table: 'Tabel'
-    };
-    return labels[type] || 'Tantangan';
-  };
+  const getTypeLabel = (type) => t(`daily.type.${type}`);
 
   return (
     <Card 
@@ -273,15 +266,15 @@ const ChallengeCard = ({ challenge, index, onComplete, isCompleting }) => {
         
         {isComplete ? (
           <Button variant="success" size="sm" disabled className="complete-btn">
-            <Icon name="check" size={14} strokeWidth={2.6} /> Selesai
+            <Icon name="check" size={14} strokeWidth={2.6} /> {t('daily.done')}
           </Button>
         ) : canComplete ? (
           <Button variant="primary" size="sm" onClick={onComplete} className="claim-btn">
-            Klaim Reward
+            {t('daily.claim')}
           </Button>
         ) : (
           <Button variant="ghost" size="sm" disabled className="in-progress-btn">
-            {percentage > 0 ? 'Dalam Proses' : 'Mulai'}
+            {percentage > 0 ? t('daily.inProgress') : t('daily.start')}
           </Button>
         )}
       </div>
