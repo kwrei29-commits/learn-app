@@ -199,4 +199,58 @@ The Sun is a star, the main source of energy.`,
       { q: 'Venus is the hottest planet because...', options: ['The greenhouse effect', 'It is closer to the Sun than Mercury', 'It has fire', 'It has many mountains'], answer: 0, explain: 'A thick atmosphere traps heat.' },
     ],
   },
+  'ipa:ecosystem': {
+    materials: [
+      {
+        title: 'Ecosystem Components',
+        content: `Ecosystem = the relationship between living things and their environment.
+
+Components:
+• Biotic (living) → plants, animals, humans
+• Abiotic (non-living) → water, soil, air, light
+
+Roles in an ecosystem:
+• Producer → plants (make food)
+• Consumer → animals (eat)
+• Decomposer → bacteria/fungi (break down remains)`,
+        tip: 'Producer = plants, Consumer = animals, Decomposer = fungi/bacteria.',
+      },
+      {
+        title: 'Food Chain',
+        content: `A food chain shows the flow of energy from producers to consumers.
+
+Example: Rice → Mouse → Snake → Eagle
+
+• Rice = producer
+• Mouse = consumer I
+• Snake = consumer II
+• Eagle = top consumer
+
+If snakes disappear, mice explode in number and rice decreases. This shows ecosystem balance.`,
+        tip: 'The arrow means "is eaten by".',
+      },
+    ],
+    quiz: [
+      { q: 'Plants in an ecosystem act as...', options: ['Consumer', 'Producer', 'Decomposer', 'Predator'], answer: 1, explain: 'Plants make their own food = producers.' },
+      { q: 'An example of a decomposer is...', options: ['Rice', 'Fungus', 'Snake', 'Eagle'], answer: 1, explain: 'Fungi break down remains.' },
+      { q: 'Non-living components are called...', options: ['Biotic', 'Abiotic', 'Producer', 'Consumer'], answer: 1, explain: 'Abiotic = non-living (water, soil, air).' },
+      { q: 'In "Rice → Mouse → Snake", the mouse is...', options: ['Producer', 'Consumer I', 'Consumer II', 'Decomposer'], answer: 1, explain: 'The mouse eats the producer = consumer I.' },
+      { q: 'If snakes disappear from the food chain...', options: ['Rice increases', 'Mice decrease', 'Mice increase', 'No effect'], answer: 2, explain: 'Predator gone → mice increase.' },
+      { q: 'Living components of an ecosystem are called...', options: ['Biotic', 'Abiotic', 'Producer', 'Decomposer'], answer: 0, explain: 'Biotic = living components.' },
+      { q: 'In "Rice → Mouse → Snake → Eagle", the eagle is...', options: ['Producer', 'Consumer I', 'Consumer II', 'Top consumer'], answer: 3, explain: 'The eagle is at the end of the chain.' },
+      { q: 'An example of an abiotic component is...', options: ['Water', 'Fungus', 'Snake', 'Rice'], answer: 0, explain: 'Water is a non-living component.' },
+      { q: 'Energy flow in a food chain starts from...', options: ['Producer', 'Consumer', 'Decomposer', 'Eagle'], answer: 0, explain: 'Energy enters through producers.' },
+      { q: 'The arrow in a food chain means...', options: ['Eaten by', 'Eats', 'Lives with', 'Friends with'], answer: 0, explain: 'The arrow shows "eaten by".' },
+      { q: 'Bacteria and fungi act as...', options: ['Producer', 'Consumer', 'Decomposer', 'Predator'], answer: 2, explain: 'They break down remains.' },
+      { q: 'An ecosystem can become unbalanced if...', options: ['One component disappears', 'All components exist', 'Water is enough', 'Plants grow'], answer: 0, explain: 'Losing a component disrupts balance.' },
+      { q: 'An ecosystem is the relationship between living things and...', options: ['Their environment', 'Their computer', 'Their teacher', 'Their book'], answer: 0, explain: 'Ecosystem = living things + environment.' },
+      { q: 'In "Rice → Mouse → Snake", the mouse eats...', options: ['Rice', 'Snake', 'Eagle', 'Fungus'], answer: 0, explain: 'The mouse eats rice (producer).' },
+      { q: 'In "Rice → Mouse → Snake", the snake is...', options: ['Producer', 'Consumer I', 'Consumer II', 'Decomposer'], answer: 2, explain: 'The snake eats the mouse = consumer II.' },
+      { q: 'An example of a biotic component is...', options: ['Plants', 'Water', 'Soil', 'Light'], answer: 0, explain: 'Plants are living components.' },
+      { q: 'Energy in a food chain comes from...', options: ['The Sun', 'The Moon', 'Wind', 'Soil'], answer: 0, explain: 'The Sun is the main energy source.' },
+      { q: 'The top predator in "Rice → Mouse → Snake → Eagle" is...', options: ['Eagle', 'Mouse', 'Rice', 'Snake'], answer: 0, explain: 'The eagle is at the end of the chain.' },
+      { q: 'If mice eat all the rice, then snakes...', options: ['Lack food', 'Increase', 'Are unaffected', 'Become producers'], answer: 0, explain: 'Snakes eat mice, which depend on rice.' },
+      { q: 'An ecosystem is balanced if...', options: ['All components support each other', 'Only animals exist', 'Only plants exist', 'There are no decomposers'], answer: 0, explain: 'Balance needs all components.' },
+    ],
+  },
 };
