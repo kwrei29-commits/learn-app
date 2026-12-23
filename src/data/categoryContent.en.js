@@ -55,4 +55,56 @@ Plant cells have a cell wall and chloroplasts (for photosynthesis); animal cells
       { q: 'Plants make food through...', options: ['Photosynthesis', 'Respiration', 'Excretion', 'Reproduction'], answer: 0, explain: 'Photosynthesis uses light, water and CO₂.' },
     ],
   },
+  'ipa:physics': {
+    materials: [
+      {
+        title: 'Force and Motion',
+        content: `Force is a push or pull that affects an object's motion.
+
+Types of force:
+• Muscle force → from human muscles
+• Friction → between two surfaces
+• Magnetic force → attraction/repulsion of magnets
+• Gravity → Earth's downward pull
+
+Newton's First Law: an object at rest stays at rest, and a moving object keeps moving, unless a force acts on it.`,
+        tip: 'The bigger the force, the faster the change in motion.',
+      },
+      {
+        title: 'Energy and Its Changes',
+        content: `Energy is the ability to do work. Energy cannot be created or destroyed, only transformed (Law of Conservation of Energy).
+
+Forms of energy:
+• Kinetic energy → energy of motion
+• Potential energy → energy due to position
+• Heat energy → from friction/fire
+• Electrical energy → from electron flow
+
+Example: a falling ball → potential energy turns into kinetic energy.`,
+        tip: 'Remember: energy changes form, it never disappears.',
+      },
+    ],
+    quiz: [
+      { q: 'The force that pulls objects downward is...', options: ['Muscle force', 'Friction', 'Gravity', 'Magnetic force'], answer: 2, explain: "Gravity pulls toward Earth's center." },
+      { q: 'The energy of a moving object is called...', options: ['Potential energy', 'Kinetic energy', 'Heat energy', 'Electrical energy'], answer: 1, explain: 'Kinetic = energy of motion.' },
+      { q: 'The Law of Conservation of Energy states energy...', options: ['Can be destroyed', 'Only changes form', 'Can be created', 'Always disappears'], answer: 1, explain: 'Energy changes form, it is not lost.' },
+      { q: 'The force that appears when two surfaces touch is...', options: ['Gravity', 'Magnet', 'Friction', 'Electric'], answer: 2, explain: 'Friction happens between surfaces.' },
+      { q: 'A ball falls from a height: potential energy turns into...', options: ['Kinetic energy', 'Chemical energy', 'Sound energy', 'Light energy'], answer: 0, explain: 'Potential → kinetic as it falls.' },
+      { q: "Newton's First Law says an object at rest will...", options: ['Stay at rest without a force', 'Move immediately', 'Change mass', 'Disappear'], answer: 0, explain: 'Without a force, it stays at rest.' },
+      { q: 'Magnetic force is produced by...', options: ['Magnets', 'Water', 'Light', 'Wind'], answer: 0, explain: 'Magnets attract/repel certain metals.' },
+      { q: 'An example of muscle force is...', options: ['Pushing a table', 'Rusting iron', 'Boiling water', 'A lit lamp'], answer: 0, explain: 'Pushing uses muscle force.' },
+      { q: 'The SI unit of force is...', options: ['Newton', 'Meter', 'Kilogram', 'Second'], answer: 0, explain: 'Force is measured in Newtons (N).' },
+      { q: 'Heat energy is also called...', options: ['Thermal energy', 'Kinetic energy', 'Electrical energy', 'Potential energy'], answer: 0, explain: 'Heat = thermal energy.' },
+      { q: 'Electrical energy comes from...', options: ['Electron flow', 'Object motion', 'Object position', 'Friction'], answer: 0, explain: 'Electricity = electron flow.' },
+      { q: 'The bigger the force on an object, the change in motion is...', options: ['Bigger', 'Smaller', 'Unchanged', 'Lost'], answer: 0, explain: 'Big force → big change in motion.' },
+      { q: 'Friction on a rough surface is...', options: ['Bigger', 'Smaller', 'The same', 'None'], answer: 0, explain: 'Rough surface → more friction.' },
+      { q: 'Energy cannot be created or destroyed is the core of...', options: ['The Law of Conservation of Energy', "Newton's First Law", 'The Law of Gravity', "Ohm's Law"], answer: 0, explain: 'Energy only changes form.' },
+      { q: 'The SI unit of energy is...', options: ['Joule', 'Newton', 'Meter', 'Kilogram'], answer: 0, explain: 'Energy is measured in Joules (J).' },
+      { q: 'Speed is...', options: ['Distance per time', 'Mass per volume', 'Force per area', 'Time per distance'], answer: 0, explain: 'Speed = distance ÷ time.' },
+      { q: 'The SI unit of time is...', options: ['Second', 'Meter', 'Newton', 'Joule'], answer: 0, explain: 'Time is measured in seconds.' },
+      { q: 'Mass is measured with...', options: ['A balance', 'A thermometer', 'A ruler', 'A stopwatch'], answer: 0, explain: 'A balance measures mass.' },
+      { q: "Newton's Second Law is F = ...", options: ['m × a', 'm / a', 'a / m', 'm + a'], answer: 0, explain: 'Force = mass × acceleration.' },
+      { q: 'A ball resting on a table has... energy', options: ['Potential', 'Kinetic', 'Electrical', 'Sound'], answer: 0, explain: 'Energy due to position = potential.' },
+    ],
+  },
 };
