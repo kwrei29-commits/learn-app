@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORY_CONTENT } from '../../data/categoryContent';
+import { localizedModule } from '../../data/contentI18n';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
@@ -39,16 +40,17 @@ const makeMathPool = (categoryId) => {
   return pool;
 };
 
-const buildQuestionPool = (categoryId) => {
+const buildQuestionPool = (categoryId, language = 'id') => {
   if (categoryId === 'mixed') {
     // Latihan bebas: gabungkan soal dari semua kategori yang tersedia.
-    return LEARNING_CATEGORIES.flatMap((c) => buildQuestionPool(c.id));
+    return LEARNING_CATEGORIES.flatMap((c) => buildQuestionPool(c.id, language));
   }
   if (categoryId === 'matematika') return makeMathPool(categoryId);
   const cat = CATEGORY_CONTENT[categoryId];
   if (!cat?.modules) return [];
   const pool = [];
-  Object.entries(cat.modules).forEach(([moduleId, mod]) => {
+  Object.entries(cat.modules).forEach(([moduleId, rawMod]) => {
+    const mod = localizedModule(categoryId, moduleId, rawMod, language);
     (mod.quiz || []).forEach((q, idx) => {
       if (!q || !Array.isArray(q.options) || typeof q.answer !== 'number') return;
       pool.push({
@@ -76,11 +78,11 @@ const formatTime = (s) => {
 export const QuizChallenge = ({ onClose }) => {
   const { user, openAuth } = useAuth();
   const { claimQuizChallenge } = useUserProgress();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const availableCategories = useMemo(() => {
     const list = LEARNING_CATEGORIES.map((c) => {
-      const pool = buildQuestionPool(c.id);
+      const pool = buildQuestionPool(c.id, language);
       return { ...c, poolCount: pool.length };
     }).filter((c) => c.poolCount > 0);
     const mixedCount = list.reduce((sum, c) => sum + c.poolCount, 0);
@@ -89,7 +91,7 @@ export const QuizChallenge = ({ onClose }) => {
       { id: 'mixed', name: 'Campuran', color: '#8b5cf6', poolCount: mixedCount },
       ...list,
     ];
-  }, []);
+  }, [language]);
 
   const [categoryId, setCategoryId] = useState(availableCategories[0]?.id || 'matematika');
   const [difficulty, setDifficulty] = useState('easy');
@@ -121,7 +123,7 @@ export const QuizChallenge = ({ onClose }) => {
   useEffect(() => { totalTimeRef.current = totalTime; }, [totalTime]);
 
   const selectedCategory = availableCategories.find((c) => c.id === categoryId) || availableCategories[0];
-  const pool = useMemo(() => buildQuestionPool(categoryId), [categoryId]);
+  const pool = useMemo(() => buildQuestionPool(categoryId, language), [categoryId, language]);
   const diff = DIFFICULTIES[difficulty];
   const actualCount = Math.min(diff.count, pool.length);
 

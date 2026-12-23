@@ -1,6 +1,8 @@
 // English display names for module content. Materials and quiz text are still
 // authored in Indonesian, so this only localizes the module titles shown in
 // navigation, lesson headers, statistics and the profile summary.
+import { MODULE_CONTENT_EN } from './categoryContent.en.js';
+
 export const MODULE_NAMES_EN = {
   multiplication: 'Multiplication',
   division: 'Division',
@@ -37,6 +39,21 @@ export const MODULE_NAMES_EN = {
 export const localizedModuleName = (moduleId, fallback, language) => (
   language === 'en' ? MODULE_NAMES_EN[moduleId] || fallback : fallback
 );
+
+// Returns the module with its English overlay applied when available. Fields
+// without a translation fall back to the Indonesian source.
+export const localizedModule = (categoryId, moduleId, fallback, language) => {
+  if (!fallback || language !== 'en') return fallback;
+  const overlay = MODULE_CONTENT_EN[`${categoryId}:${moduleId}`];
+  if (!overlay) return fallback;
+  return {
+    ...fallback,
+    name: overlay.name || fallback.name,
+    desc: overlay.desc || fallback.desc,
+    materials: overlay.materials || fallback.materials,
+    quiz: overlay.quiz || fallback.quiz,
+  };
+};
 
 // English display text for achievement and daily-challenge content.
 export const ACHIEVEMENT_I18N_EN = {

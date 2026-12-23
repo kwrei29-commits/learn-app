@@ -17,7 +17,7 @@ const saveWrongBank = (moduleId, questions) => {
 };
 import { useUserProgress } from '../../hooks/useUserProgress';
 import { useLanguage } from '../../context/LanguageContext';
-import { localizedModuleName } from '../../data/contentI18n';
+import { localizedModuleName, localizedModule } from '../../data/contentI18n';
 import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
 import { MultiplicationDashboard } from '../Multiplication/MultiplicationDashboard';
 import { MathPractice } from './MathPractice';
@@ -56,20 +56,21 @@ export const LessonView = ({ categoryId, moduleId, onBack }) => {
 const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
   const { progress, recordLessonComplete } = useUserProgress();
   const { t, language } = useLanguage();
-  const moduleName = localizedModuleName(moduleId, meta.name, language);
+  const localized = localizedModule(categoryId, moduleId, meta, language);
+  const moduleName = localizedModuleName(moduleId, localized.name, language);
   const [tab, setTab] = useState('materi');
   const [qIndex, setQIndex] = useState(0);
   const [selected, setSelected] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const [result, setResult] = useState(null);
-  const [activeQuiz, setActiveQuiz] = useState(meta.quiz || []);
+  const [activeQuiz, setActiveQuiz] = useState(localized.quiz || []);
   const [savedWrong, setSavedWrong] = useState(() => loadWrongBank(moduleId));
   const [focusMode, setFocusMode] = useState(false);
 
   const quiz = activeQuiz;
-  const allQuiz = meta.quiz || [];
-  const materials = meta.materials || [];
+  const allQuiz = localized.quiz || [];
+  const materials = localized.materials || [];
   const savedBest = progress?.modules?.[moduleId]?.quiz?.bestScore || 0;
   const wrongQuestions = quiz.filter((_, i) => answers[i] && !answers[i].correct);
 
@@ -222,7 +223,7 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
           <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
           <div>
             <h1>{moduleName}</h1>
-            <p>{meta.desc}</p>
+            <p>{localized.desc}</p>
           </div>
         </div>
         <div className="lesson-tabs">

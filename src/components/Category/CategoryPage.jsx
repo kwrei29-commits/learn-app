@@ -2,7 +2,7 @@ import { useUserProgress } from '../../hooks/useUserProgress';
 import { useLanguage } from '../../context/LanguageContext';
 import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
-import { localizedModuleName } from '../../data/contentI18n';
+import { localizedModuleName, localizedModule } from '../../data/contentI18n';
 import { Icon, categoryIcon, moduleIcon } from '../UI/Icon';
 import './Category.css';
 
@@ -65,6 +65,7 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
         <div className="category-module-grid">
           {modules.map((mod) => {
             const modProgress = progress?.modules?.[mod.id];
+            const localized = localizedModule(categoryId, mod.id, mod, language);
             const bestScore = modProgress?.quiz?.bestScore || 0;
             const done = bestScore >= 70;
             return (
@@ -83,8 +84,8 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
                     </span>
                   )}
                 </div>
-                <h3>{localizedModuleName(mod.id, mod.name, language)}</h3>
-                <p>{mod.desc}</p>
+                <h3>{localizedModuleName(mod.id, localized.name, language)}</h3>
+                <p>{localized.desc}</p>
                 <div className="cmc-footer">
                   <span className="cmc-score">
                     {modProgress?.quiz?.attempts

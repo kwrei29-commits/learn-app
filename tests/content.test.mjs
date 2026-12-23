@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { CATEGORY_CONTENT } from '../src/data/categoryContent.js';
 import { ACHIEVEMENTS, DAILY_CHALLENGES } from '../src/data/gamification.js';
 import { ACHIEVEMENT_I18N_EN, DAILY_CHALLENGE_I18N_EN } from '../src/data/contentI18n.js';
+import { MODULE_CONTENT_EN } from '../src/data/categoryContent.en.js';
 
 const MIN_QUESTIONS_PER_MODULE = 15;
 
@@ -73,5 +74,24 @@ test('semua achievement dan tantangan harian punya terjemahan Inggris', () => {
     const translation = DAILY_CHALLENGE_I18N_EN[challenge.id];
     assert.ok(translation, `tantangan "${challenge.id}" belum diterjemahkan`);
     assert.ok(translation.name && translation.description, `terjemahan "${challenge.id}" tidak lengkap`);
+  }
+});
+
+test('overlay konten Inggris cocok dengan modul aslinya', () => {
+  for (const [key, overlay] of Object.entries(MODULE_CONTENT_EN)) {
+    const [categoryId, moduleId] = key.split(':');
+    const source = CATEGORY_CONTENT[categoryId]?.modules?.[moduleId];
+    assert.ok(source, `overlay "${key}" tidak punya modul asal`);
+    if (overlay.quiz) {
+      assert.equal(overlay.quiz.length, source.quiz.length, `jumlah soal "${key}" berbeda`);
+      overlay.quiz.forEach((item, i) => {
+        assert.equal(item.answer, source.quiz[i].answer, `jawaban benar "${key}" #${i + 1} berubah posisi`);
+        assert.equal(item.options.length, 4, `"${key}" #${i + 1} harus 4 opsi`);
+        assert.ok(item.explain, `"${key}" #${i + 1} tanpa penjelasan`);
+      });
+    }
+    if (overlay.materials) {
+      assert.equal(overlay.materials.length, source.materials.length, `jumlah materi "${key}" berbeda`);
+    }
   }
 });
