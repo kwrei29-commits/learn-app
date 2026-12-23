@@ -39,7 +39,7 @@ export const touchPresence = async (db, userId) => {
 export const searchUsers = async (db, userId, q) => {
   const term = String(q || '').trim().toLowerCase();
   if (term.length < 2) return { users: [] };
-  const like = `%${term.replace(/%/g, '')}%`;
+  const like = `%${term.replace(/[%_\\]/g, '')}%`;
   const rows = await db.all(
     `SELECT u.id, u.username, u.full_name, u.avatar_url, u.xp, p.last_seen_at
      FROM users u

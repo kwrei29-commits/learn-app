@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Card } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
 import { Icon } from '../../components/UI/Icon';
@@ -19,6 +19,25 @@ export const InteractiveTable = ({
   const [quizQuestion, setQuizQuestion] = useState(null);
   const [quizAnswer, setQuizAnswer] = useState('');
   const [quizFeedback, setQuizFeedback] = useState(null);
+  const advanceTimerRef = useRef(null);
+
+  const clearAdvanceTimer = () => {
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearAdvanceTimer(), []);
+
+  const switchMode = (nextMode) => {
+    if (nextMode === mode) return;
+    clearAdvanceTimer();
+    setQuizQuestion(null);
+    setQuizAnswer('');
+    setQuizFeedback(null);
+    setMode(nextMode);
+  };
 
   const maxSize = showFull ? 50 : viewSize;
 
@@ -51,7 +70,9 @@ export const InteractiveTable = ({
     const isCorrect = userAnswer === quizQuestion.answer;
     setQuizFeedback({ isCorrect, correctAnswer: quizQuestion.answer });
     if (isCorrect) {
-      setTimeout(() => {
+      clearAdvanceTimer();
+      advanceTimerRef.current = setTimeout(() => {
+        advanceTimerRef.current = null;
         setQuizQuestion(null);
         clearHighlight();
       }, 1500);
@@ -59,6 +80,7 @@ export const InteractiveTable = ({
   };
 
   const generateQuizQuestion = () => {
+    clearAdvanceTimer();
     const row = Math.floor(Math.random() * maxSize) + 1;
     const col = Math.floor(Math.random() * maxSize) + 1;
     setQuizQuestion({ row, col, answer: row * col });
@@ -79,7 +101,7 @@ export const InteractiveTable = ({
             <button
               key={tab.id}
               className={`mode-tab ${mode === tab.id ? 'active' : ''}`}
-              onClick={() => setMode(tab.id)}
+              onClick={() => switchMode(tab.id)}
             >
               <Icon name={tab.icon} size={16} />
               <span>{tab.label}</span>
