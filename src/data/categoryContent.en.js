@@ -591,4 +591,96 @@ How to help:
       { q: 'Humans need oxygen to...', options: ['Breathe', 'See colors', 'Hear', 'Touch'], answer: 0, explain: 'Oxygen is used for respiration.' },
     ],
   },
+  'informatika:computer-basics': {
+    materials: [
+      {
+        title: 'What Is a Computer?',
+        content: `A computer is a machine that takes input, processes data, produces output, and stores information.
+
+The computer work cycle:
+1. Input → keyboard, mouse, camera
+2. Process → the CPU handles data
+3. Output → monitor, speaker, printer
+4. Storage → HDD, SSD, flash drive
+
+A computer only runs the instructions (programs) humans give it.`,
+        tip: 'Remember: Input → Process → Output → Store.',
+      },
+      {
+        title: 'Hardware and Software',
+        content: `Hardware = the physical parts you can touch.
+• CPU (the computer's brain)
+• RAM (temporary memory)
+• Motherboard (main board)
+• Monitor, keyboard, mouse
+
+Software = programs that run the hardware.
+• Operating systems (Windows, Linux, macOS, Android)
+• Applications (browser, editor, games)
+
+Hardware cannot be used without software.`,
+        tip: 'Hardware = things, Software = instructions.',
+      },
+    ],
+    quiz: [
+      { q: 'The part called the computer "brain" is...', options: ['RAM', 'CPU', 'Monitor', 'Keyboard'], answer: 1, explain: 'The CPU processes all instructions.' },
+      { q: 'Which is hardware?', options: ['Windows', 'Microsoft Word', 'RAM', 'Google Chrome'], answer: 2, explain: 'RAM is a physical component.' },
+      { q: 'The correct computer work order is...', options: ['Output → Input → Process', 'Input → Process → Output', 'Process → Output → Input', 'Store → Process → Input'], answer: 1, explain: 'Input is processed, then output is produced.' },
+      { q: 'Software that manages hardware is called...', options: ['An application', 'An operating system', 'Firmware', 'A driver'], answer: 1, explain: 'The OS manages hardware and apps.' },
+      { q: 'An example of an operating system is...', options: ['Photoshop', 'Linux', 'Chrome', 'Excel'], answer: 1, explain: 'Linux is an operating system.' },
+      { q: 'RAM is...', options: ['Software', 'Hardware', 'An operating system', 'An application'], answer: 1, explain: 'RAM is a physical component.' },
+      { q: 'The main function of the CPU is...', options: ['Displaying images', 'Processing instructions', 'Storing files permanently', 'Printing documents'], answer: 1, explain: 'The CPU executes program instructions.' },
+      { q: 'Temporary memory that disappears when the computer turns off is...', options: ['SSD', 'HDD', 'RAM', 'Flash drive'], answer: 2, explain: 'RAM is volatile.' },
+      { q: 'An input device is...', options: ['Monitor', 'Printer', 'Keyboard', 'Speaker'], answer: 2, explain: 'The keyboard enters data.' },
+      { q: 'An output device is...', options: ['Mouse', 'Monitor', 'Keyboard', 'Scanner'], answer: 1, explain: 'The monitor shows output.' },
+      { q: 'An example of permanent storage is...', options: ['RAM', 'SSD', 'CPU', 'Cache'], answer: 1, explain: 'SSD stores data permanently.' },
+      { q: 'Hardware without software...', options: ['Works normally', 'Cannot be used', 'Is faster', 'Becomes software'], answer: 1, explain: 'Hardware needs software to run.' },
+      { q: 'Microsoft Word is...', options: ['Hardware', 'An operating system', 'An application', 'A network'], answer: 2, explain: 'Word is a word processor app.' },
+      { q: 'An example of a mobile device with an OS is...', options: ['Android', 'Motherboard', 'RAM', 'Monitor'], answer: 0, explain: 'Android is a phone operating system.' },
+      { q: 'The device that stores data temporarily while a program runs is...', options: ['RAM', 'Monitor', 'Keyboard', 'Printer'], answer: 0, explain: 'RAM holds temporary data.' },
+      { q: 'A bit is...', options: ['The smallest data unit', 'An app name', 'A monitor type', 'A keyboard part'], answer: 0, explain: 'A bit is 0 or 1.' },
+      { q: '1 byte = ... bits', options: ['8', '4', '16', '2'], answer: 0, explain: 'One byte is 8 bits.' },
+      { q: 'CPU stands for...', options: ['Central Processing Unit', 'Computer Power Unit', 'Central Program User', 'Control Panel Unit'], answer: 0, explain: 'CPU = Central Processing Unit.' },
+      { q: 'A mouse is a... device', options: ['Input', 'Output', 'Storage', 'Network'], answer: 0, explain: 'The mouse sends commands to the computer.' },
+      { q: 'Software is divided into...', options: ['Operating systems & applications', 'Hardware & RAM', 'Monitors & CPUs', 'Input & output'], answer: 0, explain: 'Software = OS + applications.' },
+    ],
+  },
+  'informatika:networking': {
+    materials: [
+      {
+        title: 'Networking Basics',
+        content: `A computer network connects devices so they can communicate and share data.
+
+Types of networks:
+• LAN (Local Area Network) → a small network, e.g. school/home
+• WAN (Wide Area Network) → a wide network, e.g. the internet
+• WLAN → wireless network (Wi-Fi)
+
+An IP address is a device's "house number" on a network. Example: 192.168.1.1`,
+        tip: 'LAN = local, WAN = wide. The internet is the biggest WAN.',
+      },
+    ],
+    quiz: [
+      { q: 'LAN stands for...', options: ['Large Area Network', 'Local Area Network', 'Long Access Network', 'Link Area Node'], answer: 1, explain: 'LAN = Local Area Network.' },
+      { q: 'The internet is a... network', options: ['LAN', 'WAN', 'PAN', 'MAN'], answer: 1, explain: 'The internet is a WAN.' },
+      { q: 'An IP address works as...', options: ['A username', 'A device identity number on a network', 'A Wi-Fi password', 'A cable type'], answer: 1, explain: 'IP identifies devices on a network.' },
+      { q: 'Wi-Fi is a... network', options: ['Wired', 'Wireless', 'Satellite', 'Fiber optic'], answer: 1, explain: 'Wi-Fi = WLAN = wireless.' },
+      { q: 'An example of an IP address is...', options: ['www.google.com', '192.168.1.1', 'user@mail.com', 'C:/folder'], answer: 1, explain: 'IP addresses are dotted numbers.' },
+      { q: 'WAN stands for...', options: ['Wireless Area Network', 'Wide Area Network', 'Web Area Node', 'Wired Access Network'], answer: 1, explain: 'WAN = Wide Area Network.' },
+      { q: 'The device that connects a network to the internet is called...', options: ['Router', 'Printer', 'Monitor', 'Keyboard'], answer: 0, explain: 'A router directs data between networks.' },
+      { q: 'Wi-Fi uses... as its medium', options: ['Copper cable', 'Radio waves', 'Fiber optic', 'Water'], answer: 1, explain: 'Wi-Fi is wireless via radio waves.' },
+      { q: 'Internet speed is usually measured in...', options: ['Mbps', 'Kg', 'Lux', 'Hz'], answer: 0, explain: 'Mbps = megabits per second.' },
+      { q: '"www.example.com" is a...', options: ['IP address', 'Domain name', 'MAC address', 'Phone number'], answer: 1, explain: 'It is a domain name, resolved by DNS to an IP.' },
+      { q: 'DNS works to...', options: ['Translate domain names to IP', 'Delete files', 'Add RAM', 'Print documents'], answer: 0, explain: 'DNS = the internet phone book.' },
+      { q: 'An example of a local network at home/school is...', options: ['LAN', 'WAN', 'Internet', 'Satellite'], answer: 0, explain: 'LAN covers a small area.' },
+      { q: 'A device that sends data on a network is called...', options: ['Network device', 'Monitor', 'Speaker', 'Mouse'], answer: 0, explain: 'Routers, switches and access points are network devices.' },
+      { q: 'A computer network is used to...', options: ['Communicate & share data', 'Print colors', 'Add battery', 'Cool the computer'], answer: 0, explain: 'Its main purpose is communication and sharing.' },
+      { q: 'The cable connecting a computer to a network is called...', options: ['Network cable', 'Charger cable', 'HDMI cable', 'Audio cable'], answer: 0, explain: 'LAN cables connect devices.' },
+      { q: 'IP stands for...', options: ['Internet Protocol', 'Internal Program', 'Input Process', 'Internet Page'], answer: 0, explain: 'IP = Internet Protocol.' },
+      { q: 'A server is...', options: ['A computer providing services', 'A network cable', 'A monitor screen', 'A printer'], answer: 0, explain: 'Servers answer client requests.' },
+      { q: 'A client is...', options: ['A device requesting services', 'An internet provider', 'A power cable', 'A data storage place'], answer: 0, explain: 'The client asks, the server serves.' },
+      { q: 'HTTP is used to...', options: ['Access web pages', 'Print documents', 'Add RAM', 'Calculate numbers'], answer: 0, explain: 'HTTP transfers web pages.' },
+      { q: 'A modem works to...', options: ['Connect to the internet', 'Show images', 'Store files', 'Print'], answer: 0, explain: 'A modem connects devices to the internet.' },
+    ],
+  },
 };
