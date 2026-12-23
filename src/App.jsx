@@ -4,8 +4,10 @@ import { Dashboard } from './components/Dashboard/Dashboard';
 import { useAuth } from './context/AuthContext';
 import { LEARNING_CATEGORIES } from './data/learningCategories';
 import { usePushNotifications } from './hooks/usePushNotifications';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useLanguage } from './context/LanguageContext';
 import { api } from './services/api';
+import { flushPendingProgress } from './services/progressSync';
 import './styles/index.css';
 
 // Secondary views are split into their own chunks so the first paint only
@@ -79,6 +81,12 @@ function App() {
   const [showInstall, setShowInstall] = useState(false);
   const seenNotifRef = useRef(null);
   const isDark = theme === 'dark' || (theme === 'system' && systemDark);
+  const isOnline = useOnlineStatus();
+
+  // Saat koneksi kembali, kirim ulang progres yang tertunda.
+  useEffect(() => {
+    if (isOnline) flushPendingProgress();
+  }, [isOnline]);
 
   // Push notifications untuk daily challenge.
   // The hook auto-initializes when `user` logs in; here we only toggle the schedule.
@@ -358,6 +366,11 @@ function App() {
   return (
     <div className="app">
       <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
+      {!isOnline && (
+        <div className="offline-banner" role="status" aria-live="polite">
+          <span>Kamu sedang offline. Progres tetap tersimpan di perangkat ini dan akan disinkronkan saat online kembali.</span>
+        </div>
+      )}
       {showInstall && (
         <div className="install-banner" role="status" aria-live="polite">
           <span>Install LearnHub untuk akses lebih cepat & offline.</span>

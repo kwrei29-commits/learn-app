@@ -487,6 +487,9 @@ export const translate = (language, key, vars = {}) => {
   return template.replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? String(vars[name]) : match));
 };
 
+// Dipakai test untuk memastikan semua bahasa punya kunci yang sama.
+export const getTranslationKeys = (language) => Object.keys(STRINGS[language] || {});
+
 export const readLanguage = () => {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);

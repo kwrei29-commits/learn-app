@@ -1387,9 +1387,11 @@
   animation: achievementFade 180ms ease-out;
 }
 
+/* Animate position only: fading text through opacity would momentarily lower
+   its contrast and fail accessibility checks. */
 @keyframes achievementFade {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
