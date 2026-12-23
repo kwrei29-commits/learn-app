@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../UI/Icon';
 import { useUserProgress, formatNumber, formatTime } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import './StatisticsPage.css';
 
 const StatCard = ({ label, value, icon, color }) => (
@@ -15,16 +16,17 @@ const StatCard = ({ label, value, icon, color }) => (
   </article>
 );
 
-const activityLabel = (a) => {
+const activityLabel = (a, t) => {
   const names = { multiplication:'Perkalian', division:'Pembagian', addition:'Penjumlahan', subtraction:'Pengurangan', fractions:'Pecahan', algebra:'Aljabar', vocabulary:'Vocabulary', grammar:'Grammar', tenses:'Tenses', reading:'Reading', listening:'Listening', 'computer-basics':'Dasar Komputer', networking:'Jaringan', programming:'Pemrograman', 'web-basics':'HTML & CSS', algorithms:'Algoritma', database:'Database', biology:'Biologi', physics:'Fisika', chemistry:'Kimia', 'solar-system':'Tata Surya', ecosystem:'Ekosistem', 'human-body':'Tubuh Manusia', 'energy-force':'Energi & Gaya', experiments:'Eksperimen', discoveries:'Penemuan', technology:'Teknologi', astronomy:'Astronomi', environment:'Lingkungan', 'science-facts':'Fakta Sains' };
   const mod = names[a.moduleId || a.module] || a.moduleId || a.module || 'modul';
-  if (a.type === 'lesson') return `Kuis ${mod} (${a.score}/${a.total})`;
-  if (a.type === 'game_complete') return `Game ${mod} level ${a.level}`;
-  if (a.type === 'answer') return `Latihan ${mod} (${a.correct ? 'benar' : 'salah'})`;
-  return `Aktivitas ${mod}`;
+  if (a.type === 'lesson') return t('stats.activity.quiz', { module: mod, score: a.score, total: a.total });
+  if (a.type === 'game_complete') return t('stats.activity.game', { module: mod, level: a.level });
+  if (a.type === 'answer') return t('stats.activity.practice', { module: mod, result: a.correct ? t('stats.activity.correct') : t('stats.activity.wrong') });
+  return t('stats.activity.generic', { module: mod });
 };
 
 export const StatisticsPage = ({ onNavigate }) => {
+  const { t, language } = useLanguage();
   const { progress, loading, stats, xpToNext } = useUserProgress();
   const [filter, setFilter] = useState('all');
 
@@ -32,7 +34,7 @@ export const StatisticsPage = ({ onNavigate }) => {
     return (
       <div className="statistics-page loading">
         <div className="loading-spinner"></div>
-        <p>Memuat statistik...</p>
+        <p>{t('stats.loading')}</p>
       </div>
     );
   }
@@ -40,7 +42,7 @@ export const StatisticsPage = ({ onNavigate }) => {
   if (!progress) {
     return (
       <div className="statistics-page loading">
-        <p>Data statistik tidak tersedia.</p>
+        <p>{t('stats.unavailable')}</p>
       </div>
     );
   }
@@ -54,25 +56,25 @@ export const StatisticsPage = ({ onNavigate }) => {
           className="statistics-back-btn"
           onClick={() => onNavigate('dashboard')}
         >
-          <Icon name="chevronLeft" size={16} /> Kembali ke Dashboard
+          <Icon name="chevronLeft" size={16} /> {t('stats.back')}
         </button>
         <div className="statistics-title-block">
-          <h1>Statistik Belajar</h1>
-          <p className="statistics-subtitle">Lihat perkembangan dan pencapaian belajarmu.</p>
+          <h1>{t('stats.title')}</h1>
+          <p className="statistics-subtitle">{t('stats.subtitle')}</p>
         </div>
       </header>
 
       {/* XP Progress Section */}
       <section className="statistics-xp-section" aria-labelledby="xp-progress-title">
         <div className="statistics-xp-card">
-          <h2 id="xp-progress-title" className="statistics-xp-title">Progress Level</h2>
+          <h2 id="xp-progress-title" className="statistics-xp-title">{t('stats.progressLevel')}</h2>
           <div className="statistics-xp-header">
             <div className="statistics-xp-level">
-              <span className="xp-level-label">Level Sekarang</span>
+              <span className="xp-level-label">{t('stats.currentLevel')}</span>
               <span className="xp-level-value">Level {progress.level || 1}</span>
             </div>
             <div className="statistics-xp-next">
-              <span className="xp-next-label">Level Berikutnya</span>
+              <span className="xp-next-label">{t('stats.nextLevel')}</span>
               <span className="xp-next-value">Level {progress.level + 1 || 2}</span>
             </div>
           </div>
@@ -83,62 +85,62 @@ export const StatisticsPage = ({ onNavigate }) => {
             <span className="xp-current">{formatNumber(progress.xp || 0)} XP</span>
             <span className="xp-separator">/</span>
             <span className="xp-required">{formatNumber(xpToNext.required || 100)} XP</span>
-            <span className="xp-to-go">({formatNumber(xpToNext.current || 0)} XP lagi)</span>
+            <span className="xp-to-go">{t('stats.xpToGo', { xp: formatNumber(xpToNext.current || 0) })}</span>
           </div>
         </div>
       </section>
 
       {/* Statistik Belajar Grid */}
-      <section className="statistics-stats-section" aria-label="Statistik Belajar">
+      <section className="statistics-stats-section" aria-label={t('stats.summaryAria')}>
         <div className="statistics-stats-header">
-          <h2><Icon name="chart" size={20} /> Ringkasan Statistik</h2>
-          <p className="statistics-stats-subtitle">Kemajuan belajar Anda sejauh ini</p>
+          <h2><Icon name="chart" size={20} /> {t('stats.summaryTitle')}</h2>
+          <p className="statistics-stats-subtitle">{t('stats.summarySubtitle')}</p>
         </div>
         <div className="statistics-stats-grid" role="list">
           <StatCard
-            label="Total XP"
+            label={t('stats.totalXP')}
             value={formatNumber(stats.totalXP)}
             icon="star"
             color="warning"
           />
           <StatCard
-            label="Level"
+            label={t('stats.level')}
             value={stats.level}
             icon="trophy"
             color="primary"
           />
           <StatCard
-            label="Total Soal"
+            label={t('stats.totalQuestions')}
             value={formatNumber(stats.totalQuestions)}
             icon="clipboard"
             color="success"
           />
           <StatCard
-            label="Akurasi"
+            label={t('stats.accuracy')}
             value={`${stats.accuracy}%`}
             icon="target"
             color="danger"
           />
           <StatCard
-            label="Streak Terbaik"
+            label={t('stats.bestStreak')}
             value={stats.bestStreak}
             icon="flame"
             color="pink"
           />
           <StatCard
-            label="Streak Harian"
+            label={t('stats.dailyStreak')}
             value={stats.dailyStreak}
             icon="calendar"
             color="teal"
           />
           <StatCard
-            label="Waktu Belajar"
+            label={t('stats.studyTime')}
             value={stats.totalTime}
             icon="timer"
             color="purple"
           />
           <StatCard
-            label="Pencapaian"
+            label={t('stats.achievements')}
             value={stats.achievementsCount}
             icon="medal"
             color="secondary"
@@ -146,10 +148,10 @@ export const StatisticsPage = ({ onNavigate }) => {
         </div>
       </section>
 
-      <section className="statistics-stats-section" aria-label="Aktivitas 7 hari">
+      <section className="statistics-stats-section" aria-label={t('stats.weekAria')}>
         <div className="statistics-stats-header">
-          <h2><Icon name="calendar" size={20} /> Aktivitas 7 Hari</h2>
-          <p className="statistics-stats-subtitle">Hari belajar dalam 7 hari terakhir</p>
+          <h2><Icon name="calendar" size={20} /> {t('stats.weekTitle')}</h2>
+          <p className="statistics-stats-subtitle">{t('stats.weekSubtitle')}</p>
         </div>
         <div className="week-calendar">
           {Array.from({ length: 7 }, (_, i) => {
@@ -159,7 +161,7 @@ export const StatisticsPage = ({ onNavigate }) => {
             const isToday = i === 6;
             return (
               <div key={key} className={`week-day ${active ? 'active' : ''} ${isToday ? 'today' : ''}`}>
-                <span className="week-day-label">{d.toLocaleDateString('id-ID', { weekday: 'short' })}</span>
+                <span className="week-day-label">{d.toLocaleDateString(language === 'en' ? 'en-US' : 'id-ID', { weekday: 'short' })}</span>
                 <span className="week-day-num">{d.getDate()}</span>
                 <span className="week-day-dot" aria-hidden="true">{active ? '●' : '○'}</span>
               </div>
@@ -168,15 +170,15 @@ export const StatisticsPage = ({ onNavigate }) => {
         </div>
       </section>
 
-      <section className="statistics-stats-section" aria-label="Riwayat belajar">
+      <section className="statistics-stats-section" aria-label={t('stats.historyAria')}>
         <div className="statistics-stats-header">
-          <h2><Icon name="clock" size={20} /> Riwayat Belajar</h2>
-          <p className="statistics-stats-subtitle">Aktivitas terbaru (bisa difilter)</p>
+          <h2><Icon name="clock" size={20} /> {t('stats.historyTitle')}</h2>
+          <p className="statistics-stats-subtitle">{t('stats.historySubtitle')}</p>
         </div>
         <div className="history-filters">
           {['all','lesson','game_complete','answer'].map((f) => (
             <button key={f} className={`history-filter ${filter===f ? 'active' : ''}`} onClick={() => setFilter(f)}>
-              {f==='all'?'Semua':f==='lesson'?'Kuis':f==='game_complete'?'Game':'Latihan'}
+              {f==='all'?t('stats.filter.all'):f==='lesson'?t('stats.filter.lesson'):f==='game_complete'?t('stats.filter.game'):t('stats.filter.answer')}
             </button>
           ))}
         </div>
@@ -185,14 +187,14 @@ export const StatisticsPage = ({ onNavigate }) => {
             <div key={idx} className="history-item">
               <span className={`history-dot ${a.correct === false ? 'bad' : 'good'}`} aria-hidden="true" />
               <div className="history-main">
-                <span className="history-text">{activityLabel(a)}</span>
-                <span className="history-time">{a.timestamp ? `${formatTime(Math.max(0, Math.floor((Date.now()-a.timestamp)/1000)))} lalu` : ''}</span>
+                <span className="history-text">{activityLabel(a, t)}</span>
+                <span className="history-time">{a.timestamp ? t('stats.timeAgo', { time: formatTime(Math.max(0, Math.floor((Date.now()-a.timestamp)/1000))) }) : ''}</span>
               </div>
               <span className="history-xp">{a.xp ? `+${a.xp} XP` : ''}</span>
             </div>
           ))}
           {((progress.recentActivity || []).filter((a) => filter==='all' || a.type===filter).length === 0) && (
-            <p className="search-empty">Belum ada riwayat untuk filter ini.</p>
+            <p className="search-empty">{t('stats.emptyHistory')}</p>
           )}
         </div>
       </section>
