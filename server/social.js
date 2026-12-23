@@ -44,10 +44,13 @@ export const searchUsers = async (db, userId, q) => {
     `SELECT u.id, u.username, u.full_name, u.avatar_url, u.xp, p.last_seen_at
      FROM users u
      LEFT JOIN user_presence p ON p.user_id = u.id
-     WHERE u.id != ? AND (LOWER(u.username) LIKE ? OR LOWER(u.full_name) LIKE ?)
+     WHERE u.id != ? AND NOT EXISTS (
+       SELECT 1 FROM user_blocks ub
+       WHERE (ub.blocker_id = ? AND ub.blocked_id = u.id) OR (ub.blocker_id = u.id AND ub.blocked_id = ?)
+     ) AND (LOWER(u.username) LIKE ? OR LOWER(u.full_name) LIKE ?)
      ORDER BY (CASE WHEN p.last_seen_at IS NULL THEN 0 ELSE p.last_seen_at END) DESC
      LIMIT ?`,
-    [userId, like, like, MAX_USERNAME_SEARCH]
+    [userId, userId, userId, like, like, MAX_USERNAME_SEARCH]
   );
   // annotate relationship
   const out = [];
@@ -114,6 +117,7 @@ export const sendFriendRequest = async (db, userId, toUserId) => {
   if (!toUserId || toUserId === userId) throw httpError(400, 'invalid_target', 'Target tidak valid.');
   const target = await db.get('SELECT id FROM users WHERE id = ?', [toUserId]);
   if (!target) throw httpError(404, 'user_not_found', 'Pengguna tidak ditemukan.');
+  if (await isBlockedBetween(db, userId, toUserId)) throw httpError(403, 'blocked', 'Tidak dapat mengirim permintaan pertemanan.');
   const [a, b] = normalizePair(userId, toUserId);
   const existingFriend = await db.get('SELECT 1 as ok FROM friendships WHERE user_a = ? AND user_b = ?', [a, b]);
   if (existingFriend) throw httpError(409, 'already_friends', 'Kalian sudah berteman.');
@@ -159,6 +163,46 @@ export const removeFriend = async (db, userId, friendId) => {
   const [a, b] = normalizePair(userId, friendId);
   await db.run('DELETE FROM friendships WHERE user_a = ? AND user_b = ?', [a, b]);
   return { ok: true };
+};
+
+// ---------- BLOCKING ----------
+
+const isBlockedBetween = async (db, a, b) => Boolean(await db.get(
+  'SELECT 1 FROM user_blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?)',
+  [a, b, b, a]
+));
+
+export const blockUser = async (db, userId, targetId) => {
+  if (!targetId || targetId === userId) throw httpError(400, 'invalid_target', 'Target tidak valid.');
+  const target = await db.get('SELECT id FROM users WHERE id = ?', [targetId]);
+  if (!target) throw httpError(404, 'user_not_found', 'Pengguna tidak ditemukan.');
+  const [a, b] = normalizePair(userId, targetId);
+  const t = now();
+  await db.transaction(async (tx) => {
+    await tx.run('INSERT OR REPLACE INTO user_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)', [userId, targetId, t]);
+    // Blocking also ends the friendship and any pending request/duel between them.
+    await tx.run('DELETE FROM friendships WHERE user_a = ? AND user_b = ?', [a, b]);
+    await tx.run('DELETE FROM friend_requests WHERE (from_user_id = ? AND to_user_id = ?) OR (from_user_id = ? AND to_user_id = ?)', [userId, targetId, targetId, userId]);
+    await tx.run("DELETE FROM duels WHERE status = 'pending' AND ((challenger_id = ? AND opponent_id = ?) OR (challenger_id = ? AND opponent_id = ?))", [userId, targetId, targetId, userId]);
+  });
+  return { ok: true };
+};
+
+export const unblockUser = async (db, userId, targetId) => {
+  await db.run('DELETE FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?', [userId, targetId]);
+  return { ok: true };
+};
+
+export const listBlockedUsers = async (db, userId) => {
+  const rows = await db.all(
+    `SELECT u.id, u.username, u.full_name, u.avatar_url, u.xp, ub.created_at
+     FROM user_blocks ub
+     JOIN users u ON u.id = ub.blocked_id
+     WHERE ub.blocker_id = ?
+     ORDER BY ub.created_at DESC`,
+    [userId]
+  );
+  return { blocked: rows.map((row) => ({ ...toPublicUser(row), blockedAt: Number(row.created_at) })) };
 };
 
 // ---------- DUEL ----------
@@ -320,6 +364,7 @@ export const createDuelInvite = async (db, userId, input = {}) => {
   const difficulty = String(input.difficulty || 'easy').trim().toLowerCase();
   if (!opponentId || opponentId === userId) throw httpError(400, 'invalid_target', 'Lawan tidak valid.');
   if (!DIFFICULTY.has(difficulty)) throw httpError(400, 'invalid_difficulty', 'Kesulitan tidak valid.');
+  if (await isBlockedBetween(db, userId, opponentId)) throw httpError(403, 'blocked', 'Tidak dapat menantang pengguna ini.');
   const [a, b] = normalizePair(userId, opponentId);
   const friend = await db.get('SELECT 1 as ok FROM friendships WHERE user_a = ? AND user_b = ?', [a, b]);
   if (!friend) throw httpError(403, 'not_friend', 'Hanya bisa menantang teman.');

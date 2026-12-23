@@ -31,10 +31,11 @@ const Avatar = ({ user, size = 40 }) => (
 );
 
 export const FriendsPage = ({ onClose, onNavigate }) => {
-  const [tab, setTab] = useState('friends'); // friends | requests | search
+  const [tab, setTab] = useState('friends'); // friends | requests | search | blocked
   const [friends, setFriends] = useState([]);
   const [incoming, setIncoming] = useState([]);
   const [outgoing, setOutgoing] = useState([]);
+  const [blocked, setBlocked] = useState([]);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -52,11 +53,12 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
     const seq = ++loadSeqRef.current;
     if (!silent) setLoading(true);
     try {
-      const [f, r] = await Promise.all([api.listFriends(), api.listFriendRequests()]);
+      const [f, r, bl] = await Promise.all([api.listFriends(), api.listFriendRequests(), api.listBlockedUsers()]);
       if (seq !== loadSeqRef.current) return;
       setFriends(Array.isArray(f?.friends) ? f.friends : []);
       setIncoming(Array.isArray(r?.incoming) ? r.incoming : []);
       setOutgoing(Array.isArray(r?.outgoing) ? r.outgoing : []);
+      setBlocked(Array.isArray(bl?.blocked) ? bl.blocked : []);
     } catch (e) {
       if (seq === loadSeqRef.current && !silent) setErrorNotice(e, 'Gagal memuat data teman.');
     } finally {
@@ -137,6 +139,15 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
     try { await api.removeFriend(friendId); setNotice({ type: 'info', text: 'Teman dihapus.' }); setSelected(null); await refreshAfterAction(); }
     catch (e) { setErrorNotice(e, 'Gagal menghapus teman.' ); }
   };
+  const block = async (targetId) => {
+    if (!window.confirm('Blokir pengguna ini? Pertemanan dan undangan duel yang menunggu akan dihapus.')) return;
+    try { await api.blockUser(targetId); setNotice({ type: 'info', text: 'Pengguna diblokir.' }); setSelected(null); await refreshAfterAction(); }
+    catch (e) { setErrorNotice(e, 'Gagal memblokir pengguna.'); }
+  };
+  const unblock = async (targetId) => {
+    try { await api.unblockUser(targetId); setNotice({ type: 'info', text: 'Blokir dibuka.' }); await refreshAfterAction(); }
+    catch (e) { setErrorNotice(e, 'Gagal membuka blokir.'); }
+  };
 
   return (
     <div className="social-page">
@@ -157,6 +168,7 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
         <button className={`social-tab ${tab === 'friends' ? 'active' : ''}`} onClick={() => setTab('friends')}>Teman ({friends.length})</button>
         <button className={`social-tab ${tab === 'requests' ? 'active' : ''}`} onClick={() => setTab('requests')}>Permintaan {incoming.length > 0 ? `(${incoming.length})` : ''}</button>
         <button className={`social-tab ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>Cari Pengguna</button>
+        <button className={`social-tab ${tab === 'blocked' ? 'active' : ''}`} onClick={() => setTab('blocked')}>Diblokir ({blocked.length})</button>
       </div>
 
       {loading ? (
@@ -174,6 +186,23 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
                   </div>
                   <span className={`social-status-pill ${f.isOnline ? 'online' : ''}`}>{f.isOnline ? 'Online' : 'Offline'}</span>
                 </button>
+              ))}
+            </div>
+          )}
+
+          {tab === 'blocked' && (
+            <div className="social-list">
+              {blocked.length === 0 ? <div className="social-empty">Tidak ada pengguna yang diblokir.</div> : blocked.map((u) => (
+                <div key={u.id} className="social-card">
+                  <Avatar user={u} />
+                  <div className="social-card-body">
+                    <div className="social-card-name">{u.fullName || u.username}</div>
+                    <div className="social-card-meta">@{u.username} • Lv {u.level} • {u.xp} XP</div>
+                  </div>
+                  <div className="social-actions">
+                    <button className="quiz-nav-btn secondary" onClick={() => unblock(u.id)}>Buka Blokir</button>
+                  </div>
+                </div>
               ))}
             </div>
           )}
@@ -257,6 +286,7 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
             </div>
             <div className="social-actions" style={{ marginTop: 18, justifyContent: 'flex-end' }}>
               <button className="quiz-nav-btn secondary" onClick={() => remove(selected.id)}>Hapus Teman</button>
+              <button className="quiz-nav-btn secondary" onClick={() => block(selected.id)}>Blokir</button>
               <button className="quiz-nav-btn primary" onClick={() => { onNavigate(`duel-invite-${selected.id}`); }}>Tantang Duel</button>
             </div>
             <button className="quiz-nav-btn secondary" style={{ marginTop: 10, width: '100%' }} onClick={() => setSelected(null)}>Tutup</button>

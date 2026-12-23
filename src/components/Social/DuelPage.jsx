@@ -45,6 +45,8 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   const [activeDuelId, setActiveDuelId] = useState(() => (initialDuelId && !isInviteRoute(initialDuelId) ? initialDuelId : null));
   const [duelState, setDuelState] = useState(null);
   const [answering, setAnswering] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const [rematching, setRematching] = useState(false);
   const [nowMs, setNowMs] = useState(0);
   const [showVS, setShowVS] = useState(false);
   const pollRef = useRef(null);
@@ -136,6 +138,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   const openDuel = (id) => {
     setDuelState(null);
     lastStatusRef.current = null;
+    setShowReview(false);
     setActiveDuelId(id);
   };
 
@@ -216,8 +219,23 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
     setDuelState(null);
     setNotice(null);
     setShowVS(false);
+    setShowReview(false);
     lastStatusRef.current = null;
     loadLobby();
+  };
+
+  const rematch = async () => {
+    if (!duel || !opp?.userId || rematching) return;
+    setRematching(true);
+    try {
+      const res = await api.createDuel({ opponentId: opp.userId, categoryId: duel.categoryId, difficulty: duel.difficulty });
+      setNotice({ type: 'success', text: 'Tantangan duel baru dikirim.' });
+      openDuel(res.duelId);
+    } catch (e) {
+      setErrorNotice(setNotice, e, 'Gagal mengirim tantangan ulang.');
+    } finally {
+      setRematching(false);
+    }
   };
 
   const renderLobby = () => (
@@ -402,8 +420,40 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
             </div>
             <div className="quiz-result-actions">
               <button className="quiz-nav-btn secondary" onClick={backToLobby}>Kembali ke Lobby</button>
-              <button className="quiz-nav-btn primary" onClick={() => onNavigate('friends')}>Lihat Teman</button>
+              <button className="quiz-nav-btn primary" onClick={rematch} disabled={rematching || !opp?.userId}>
+                <Icon name="swords" size={16} /> {rematching ? 'Mengirim...' : 'Tantang Lagi'}
+              </button>
+              <button className="quiz-nav-btn secondary" onClick={() => setShowReview((value) => !value)}>
+                <Icon name="clipboard" size={16} /> {showReview ? 'Tutup Review' : 'Review Jawaban'}
+              </button>
             </div>
+          </div>
+        )}
+
+        {finished && showReview && (
+          <div className="duel-review">
+            <h3><Icon name="clipboard" size={18} /> Review Jawaban</h3>
+            {questions.length === 0 ? (
+              <p className="social-empty">Belum ada soal untuk direview.</p>
+            ) : questions.map((q) => {
+              const myIndex = q.selectedIndex;
+              const myText = myIndex === null || myIndex === undefined ? 'Tidak dijawab' : q.options[myIndex];
+              const correctText = q.correctIndex === null || q.correctIndex === undefined ? '-' : q.options[q.correctIndex];
+              return (
+                <div key={q.index} className={`duel-review-item ${q.isCorrect ? 'correct' : 'wrong'}`}>
+                  <div className="duel-review-head">
+                    <span className="duel-review-num">Soal {q.index + 1}</span>
+                    <span className={`duel-review-status ${q.isCorrect ? 'correct' : 'wrong'}`}>
+                      {q.isCorrect ? 'Benar' : myIndex === null || myIndex === undefined ? 'Kosong' : 'Salah'}
+                    </span>
+                  </div>
+                  <p className="duel-review-prompt">{q.prompt}</p>
+                  <p className="duel-review-line">Jawabanmu: <strong>{myText}</strong></p>
+                  <p className="duel-review-line">Jawaban benar: <strong>{correctText}</strong></p>
+                  {q.explanation && <p className="duel-review-note">{q.explanation}</p>}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

@@ -19,6 +19,9 @@ import {
   acceptFriendRequest,
   declineFriendRequest,
   removeFriend,
+  blockUser,
+  unblockUser,
+  listBlockedUsers,
   createDuelInvite,
   acceptDuel,
   rejectDuel,
@@ -441,6 +444,21 @@ export const handleApi = async (req, res, url) => {
       const user = await getAuthUser(db, req);
       if (!user) return json(res, 401, { error: 'unauthorized' });
       return json(res, 200, await removeFriend(db, user.id, decodeURIComponent(removeFriendMatch[1])));
+    }
+
+    if (pathname === '/api/users/blocked' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      return json(res, 200, await listBlockedUsers(db, user.id));
+    }
+
+    const blockMatch = pathname.match(/^\/api\/users\/([^/]+)\/block$/);
+    if (blockMatch) {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized' });
+      const targetId = decodeURIComponent(blockMatch[1]);
+      if (method === 'POST') return json(res, 200, await blockUser(db, user.id, targetId));
+      if (method === 'DELETE') return json(res, 200, await unblockUser(db, user.id, targetId));
     }
 
     // ---------- DUELS ----------

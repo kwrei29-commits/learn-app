@@ -1180,3 +1180,90 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Duel review ---------- */
+.duel-review {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.duel-review h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.duel-review-item {
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+}
+
+.duel-review-item.correct { border-left-color: var(--color-success); }
+.duel-review-item.wrong { border-left-color: var(--color-danger); }
+
+.duel-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.duel-review-num {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.duel-review-status {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+
+.duel-review-status.correct {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, var(--bg-card));
+}
+
+.duel-review-status.wrong {
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--bg-card));
+}
+
+.duel-review-prompt {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.duel-review-line {
+  margin: 2px 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.duel-review-line strong { color: var(--text-primary); }
+
+.duel-review-note {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  font-style: italic;
+}
