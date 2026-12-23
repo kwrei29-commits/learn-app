@@ -100,6 +100,14 @@ export const AchievementUnlockOverlay = ({ achievement, rewardXP = 0, levelBefor
           ))}
         </div>
 
+        {!reduceMotion && (
+          <div className="ach-unlock-confetti" aria-hidden="true">
+            {Array.from({ length: 18 }).map((_, i) => (
+              <span key={i} className="ach-confetti" style={{ '--i': i }} />
+            ))}
+          </div>
+        )}
+
         <p className="ach-unlock-kicker">ACHIEVEMENT UNLOCKED!</p>
 
         <div className="ach-unlock-badge" style={{ '--rarity-color': rarityMeta.color }}>

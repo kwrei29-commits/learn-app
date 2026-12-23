@@ -23,6 +23,17 @@
   overflow: hidden;
   animation: achModalIn 360ms cubic-bezier(.2,.9,.2,1);
 }
+
+/* Kilau yang menyapu modal sekali saat muncul. */
+.ach-unlock-modal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.28) 45%, transparent 60%);
+  transform: translateX(-130%);
+  animation: achShimmer 1400ms ease-out 280ms;
+}
 .ach-unlock-mute {
   position: absolute;
   top: 14px;
@@ -69,7 +80,7 @@
   position: relative;
   z-index: 2;
   box-shadow: 0 10px 30px color-mix(in srgb, var(--rarity-color) 28%, transparent);
-  animation: achBadgeIn 700ms cubic-bezier(.2,.9,.2,1);
+  animation: achBadgeIn 700ms cubic-bezier(.2,.9,.2,1), achBadgePulse 2400ms ease-in-out 700ms infinite;
 }
 .ach-unlock-ring {
   position: absolute;
@@ -90,6 +101,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-warning) 12%, var(--bg-secondary));
   border: 1px solid color-mix(in srgb, var(--color-warning) 28%, var(--border-light));
+  animation: achPop 420ms cubic-bezier(.2,.9,.2,1) 260ms backwards;
 }
 .ach-unlock-reward-label { font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; }
 .ach-unlock-reward-xp { font-size: 1.2rem; font-weight: 800; color: #d59a1d; font-variant-numeric: tabular-nums; }
@@ -97,7 +109,7 @@
 .ach-unlock-xpbar-labels { display:flex; justify-content:space-between; gap:10px; font-size:0.74rem; font-weight:700; color:var(--text-tertiary); margin-bottom:8px; }
 .ach-unlock-xpbar-track { height: 10px; background: var(--bg-tertiary); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-light); }
 .ach-unlock-xpbar-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--color-primary), #b07cff); transition: width 120ms linear; }
-.ach-unlock-levelup { margin-top: 8px; font-size: 0.78rem; font-weight: 800; color: var(--color-primary); text-align: center; }
+.ach-unlock-levelup { margin-top: 8px; font-size: 0.78rem; font-weight: 800; color: var(--color-primary); text-align: center; animation: achPop 420ms cubic-bezier(.2,.9,.2,1) 900ms backwards; }
 .ach-unlock-close {
   margin-top: 22px;
   min-width: 160px;
@@ -136,6 +148,9 @@
 .ach-particle:nth-child(4n) { background: #f2c45a; }
 
 @keyframes achOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes achShimmer { to { transform: translateX(130%); } }
+@keyframes achPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+@keyframes achBadgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
 @keyframes achModalIn { from { opacity: 0; transform: translateY(12px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes achBadgeIn {
   0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
@@ -147,6 +162,34 @@
   0% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--i) * (360deg / var(--n)))) translateY(0) scale(0.4); }
   15% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--i) * (360deg / var(--n)))) translateY(-150px) scale(1); }
+}
+
+/* Falling confetti layered over the radial burst. */
+.ach-unlock-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ach-confetti {
+  position: absolute;
+  top: -14px;
+  left: calc(4% + (var(--i) * 5.2%));
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: hsl(calc(var(--i) * 47), 85%, 62%);
+  opacity: 0;
+  animation: achConfettiFall 2200ms ease-in forwards;
+  animation-delay: calc(120ms + var(--i) * 45ms);
+}
+.ach-confetti:nth-child(3n) { width: 10px; height: 10px; border-radius: 999px; }
+.ach-confetti:nth-child(4n) { width: 6px; height: 14px; }
+
+@keyframes achConfettiFall {
+  0% { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(420px) rotate(calc(var(--i) * 40deg)); }
 }
 
 /* rarity tuning */
@@ -168,5 +211,7 @@
   .ach-unlock-badge-inner { width: 84px; height: 84px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ach-unlock-overlay, .ach-unlock-modal, .ach-unlock-badge-inner, .ach-unlock-ring, .ach-particle { animation: none !important; transition: none !important; }
+  .ach-unlock-overlay, .ach-unlock-modal, .ach-unlock-badge-inner, .ach-unlock-ring, .ach-particle,
+  .ach-confetti, .ach-unlock-reward, .ach-unlock-levelup { animation: none !important; transition: none !important; }
+  .ach-unlock-modal::after { display: none; }
 }
