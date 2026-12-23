@@ -27,6 +27,11 @@ export const DailyChallenges = ({ onClose }) => {
   const [dailyData, setDailyData] = useState(null);
   const [showCompleteAnimation, setShowCompleteAnimation] = useState(null);
   const loginCheckedRef = useRef(false);
+  const completeTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (completeTimerRef.current) clearTimeout(completeTimerRef.current);
+  }, []);
 
   // Run the daily login reward check once per mount; calling it again whenever
   // progress changes would return bonus 0 and overwrite the banner.
@@ -93,8 +98,12 @@ export const DailyChallenges = ({ onClose }) => {
     // completeDailyChallenge stores the completion and grants the challenge XP.
     completeDailyChallenge(challengeId);
     setShowCompleteAnimation(challengeId);
-    
-    setTimeout(() => setShowCompleteAnimation(null), 2000);
+
+    if (completeTimerRef.current) clearTimeout(completeTimerRef.current);
+    completeTimerRef.current = setTimeout(() => {
+      completeTimerRef.current = null;
+      setShowCompleteAnimation(null);
+    }, 2000);
   };
 
   const allCompleted = challengeProgress.every(c => c.completed);

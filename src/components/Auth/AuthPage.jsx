@@ -1,4 +1,4 @@
-import { useEffect, useState, memo } from 'react';
+import { useEffect, useRef, useState, memo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { Button } from '../UI/Button';
@@ -135,6 +135,11 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+  }, []);
 
   // Reset secrets/errors whenever the user switches between Login and Create Account.
   useEffect(() => {
@@ -156,7 +161,9 @@ export const AuthPage = memo(({ onSuccess, onCancel }) => {
     setConfirm('');
     setSuccess(mode === 'register' ? t('auth.successRegister') : t('auth.successLogin'));
     // Delay sebentar biar user baca success message
-    setTimeout(() => {
+    if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    redirectTimerRef.current = setTimeout(() => {
+      redirectTimerRef.current = null;
       onSuccess?.(destination);
     }, 800);
   };
