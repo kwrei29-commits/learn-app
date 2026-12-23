@@ -186,7 +186,7 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
     return (
       <div className="lesson-view">
         <div className="lesson-header">
-          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
+          <button className="back-btn" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
           <div className="lesson-title-row">
             <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
             <div>
@@ -249,7 +249,7 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
   return (
     <div className="lesson-view">
       <div className="lesson-header">
-        <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
+        <button className="back-btn" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
         <div className="lesson-title-row">
           <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
           <div>

@@ -29,7 +29,7 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
   return (
     <div className="category-page" data-category={categoryId} style={{ '--cat-color': meta.color || 'var(--color-primary)' }}>
       <div className="category-hero">
-        <button className="category-back" onClick={onBack} aria-label={t('category.backAria')}>
+        <button className="back-btn" onClick={onBack} aria-label={t('category.backAria')}>
           <Icon name="chevronLeft" size={16} /> {t('category.dashboard')}
         </button>
         <div className="category-hero-content">

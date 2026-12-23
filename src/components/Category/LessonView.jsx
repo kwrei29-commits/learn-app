@@ -36,7 +36,7 @@ export const LessonView = ({ categoryId, moduleId, onBack }) => {
         <div className="lesson-empty">
           <span className="lesson-empty-icon" aria-hidden="true"><Icon name="inbox" size={40} /></span>
           <h2>{t('lesson.notFound')}</h2>
-          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
+          <button className="back-btn" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
         </div>
       </div>
     );
@@ -109,7 +109,7 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
     return (
       <div className={`lesson-view ${focusMode ? 'focus-mode' : ''}`}>
         <div className="lesson-header">
-          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {moduleName}</button>
+          <button className="back-btn" onClick={onBack}><Icon name="chevronLeft" size={16} /> {moduleName}</button>
           <div className="lesson-title-row">
             <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
             <div>
