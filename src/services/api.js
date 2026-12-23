@@ -95,6 +95,7 @@ export const api = {
   putProgress: (snapshot) => request('/api/progress', { method: 'PUT', body: { snapshot } }),
   claimAchievement: (achievementId) => request(`/api/achievements/${encodeURIComponent(achievementId)}/claim`, { method: 'POST', body: {} }),
   claimQuizReward: (payload) => request('/api/quiz/claim', { method: 'POST', body: payload }),
+  changePassword: (payload) => request('/api/auth/password', { method: 'POST', body: payload }),
   uploadAvatar: (file) => uploadRequest('/api/profile/avatar', file),
 
   // social / duel

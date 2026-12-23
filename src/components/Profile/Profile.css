@@ -939,6 +939,11 @@
 .profile-goal-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 .profile-goal-input { width:140px; padding:10px 12px; border:1px solid var(--border-medium); border-radius:var(--radius-md); background:var(--bg-secondary); color:var(--text-primary); font:inherit; }
 .profile-goal-hint { margin:10px 0 0; font-size:0.78rem; color:var(--text-secondary); }
+
+.profile-password-field { margin-bottom: 12px; }
+.profile-password-input { width: 100%; }
+.profile-password-error { color: var(--color-danger); }
+.profile-password-success { color: var(--color-success); }
 .profile-detail-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
 .profile-detail-card { background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-xl); padding:16px 18px; box-shadow:var(--shadow-xs); }
 .profile-detail-card h3 { margin:0 0 10px; font-size:0.9rem; color:var(--text-primary); }

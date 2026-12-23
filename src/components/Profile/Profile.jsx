@@ -51,6 +51,13 @@ export const Profile = ({ onNavigate }) => {
   const [loggingOut, setLoggingOut] = useState(false);
   const [goalDraft, setGoalDraft] = useState(null);
 
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+
   const userId = user?.id || null;
   const accountName = user ? (user.fullName || user.username || '') : '';
 
@@ -61,6 +68,11 @@ export const Profile = ({ onNavigate }) => {
     setProfileError('');
     setProfileSuccess('');
     setLoggingOut(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordError('');
+    setPasswordSuccess('');
   }, [userId]);
 
   // Revoke any object URL when leaving the page so previews never leak memory.
@@ -222,6 +234,37 @@ export const Profile = ({ onNavigate }) => {
       onNavigate?.('dashboard');
     } finally {
       setLoggingOut(false);
+    }
+  };
+
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
+    if (!user || savingPassword) return;
+    setPasswordError('');
+    setPasswordSuccess('');
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError('Semua kolom password wajib diisi.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordError('Password baru minimal 8 karakter.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Konfirmasi password tidak cocok.');
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await api.changePassword({ currentPassword, newPassword });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordSuccess('Password berhasil diganti. Gunakan password baru saat login berikutnya.');
+    } catch (err) {
+      setPasswordError(getErrorMessage(err, 'Gagal mengganti password. Periksa koneksi lalu coba lagi.'));
+    } finally {
+      setSavingPassword(false);
     }
   };
 
@@ -593,6 +636,60 @@ export const Profile = ({ onNavigate }) => {
           </div>
         </div>
       </section>
+
+      {user && (
+        <section className="profile-stats-section" aria-label="Keamanan akun">
+          <div className="profile-stats-header">
+            <h2><Icon name="lock" size={20} /> Keamanan Akun</h2>
+            <p className="profile-stats-subtitle">Ganti password akunmu. Password baru minimal 8 karakter.</p>
+          </div>
+          <form className="profile-goal-card" onSubmit={handleChangePassword}>
+            <div className="profile-password-field">
+              <label className="profile-goal-label" htmlFor="current-password">Password saat ini</label>
+              <input
+                id="current-password"
+                className="profile-goal-input profile-password-input"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                disabled={savingPassword}
+              />
+            </div>
+            <div className="profile-password-field">
+              <label className="profile-goal-label" htmlFor="new-password">Password baru</label>
+              <input
+                id="new-password"
+                className="profile-goal-input profile-password-input"
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                disabled={savingPassword}
+              />
+            </div>
+            <div className="profile-password-field">
+              <label className="profile-goal-label" htmlFor="confirm-password">Konfirmasi password baru</label>
+              <input
+                id="confirm-password"
+                className="profile-goal-input profile-password-input"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={savingPassword}
+              />
+            </div>
+            {passwordError && <p className="profile-goal-hint profile-password-error" role="alert">{passwordError}</p>}
+            {passwordSuccess && <p className="profile-goal-hint profile-password-success" role="status">{passwordSuccess}</p>}
+            <div className="profile-goal-row">
+              <Button type="submit" variant="primary" size="sm" disabled={savingPassword}>
+                {savingPassword ? 'Menyimpan...' : 'Ganti Password'}
+              </Button>
+            </div>
+          </form>
+        </section>
+      )}
 
       <section className="profile-stats-section" aria-label="Backup progress">
         <div className="profile-stats-header">

@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api/auth/password", "destination": "/api/auth/me?__path=/api/auth/password" },
     { "source": "/api/users/:path*", "destination": "/api/social?__path=/api/users/:path*" },
     { "source": "/api/friends/:path*", "destination": "/api/social?__path=/api/friends/:path*" },
     { "source": "/api/duels/:path*", "destination": "/api/social?__path=/api/duels/:path*" },

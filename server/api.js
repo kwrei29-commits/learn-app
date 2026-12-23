@@ -234,6 +234,30 @@ export const handleApi = async (req, res, url) => {
       return json(res, 200, { authenticated: true, ...state });
     }
 
+    if (pathname === '/api/auth/password' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      const body = await readJsonBody(req);
+      const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+      if (!currentPassword || !newPassword) {
+        return json(res, 400, { error: 'invalid_input', message: 'Password lama dan password baru wajib diisi.' });
+      }
+      if (!verifyPassword(currentPassword, user.password_salt, user.password_hash)) {
+        return json(res, 400, { error: 'invalid_current_password', message: 'Password lama tidak sesuai.' });
+      }
+      if (!validatePassword(newPassword)) {
+        return json(res, 400, { error: 'invalid_password', message: 'Password baru harus 8-128 karakter.' });
+      }
+      if (newPassword === currentPassword) {
+        return json(res, 400, { error: 'same_password', message: 'Password baru harus berbeda dari password lama.' });
+      }
+      const { salt, hash } = hashPassword(newPassword);
+      await db.run('UPDATE users SET password_hash = ?, password_salt = ?, updated_at = ? WHERE id = ?',
+        [hash, salt, Date.now(), user.id]);
+      return json(res, 200, { ok: true });
+    }
+
     // ---------- PROFILE ----------
     if (pathname === '/api/profile' && method === 'PATCH') {
       const user = await getAuthUser(db, req);
