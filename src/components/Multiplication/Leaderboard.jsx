@@ -36,8 +36,22 @@ export const Leaderboard = () => {
     return true;
   });
 
+  // Satu baris per pemain: ambil skor terbaiknya, lalu urutkan menurun.
+  const rankedScores = (() => {
+    const best = new Map();
+    for (const entry of filteredScores) {
+      const key = (entry.username || 'Anonim').trim().toLowerCase();
+      const previous = best.get(key);
+      if (!previous || (Number(entry.score) || 0) > (Number(previous.score) || 0)) best.set(key, entry);
+    }
+    return [...best.values()].sort((a, b) =>
+      (Number(b.score) || 0) - (Number(a.score) || 0) ||
+      (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0)
+    );
+  })();
+
   const myName = (username || '').trim().toLowerCase();
-  const myRank = myName ? filteredScores.findIndex((s) => (s.username || '').trim().toLowerCase() === myName) + 1 : 0;
+  const myRank = myName ? rankedScores.findIndex((s) => (s.username || '').trim().toLowerCase() === myName) + 1 : 0;
 
   const handleSaveName = () => {
     if (username.trim()) {
@@ -110,10 +124,10 @@ export const Leaderboard = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredScores.length === 0 ? (
+              {rankedScores.length === 0 ? (
                 <tr><td colSpan="6" className="empty">{period === 'weekly' ? 'Belum ada skor minggu ini. Coba lihat "Sepanjang Waktu".' : 'Belum ada skor. Main dulu!'}</td></tr>
               ) : (
-                filteredScores.map((score, index) => (
+                rankedScores.map((score, index) => (
                   <tr key={score.id} className={`${index < 3 ? 'top-3' : ''} ${myName && (score.username || '').trim().toLowerCase() === myName ? 'is-me' : ''}`}>
                     <td className={`rank ${index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : ''}`}>
                       {index === 0 && <Icon name="trophy" size={18} />}
@@ -148,7 +162,7 @@ export const Leaderboard = () => {
         </div>
       )}
 
-      <Modal isOpen={showNameModal} onClose={handleSaveName} title="Nama Pemain" size="sm" closeOnOverlay={false} showCloseButton={false}>
+      <Modal isOpen={showNameModal} onClose={() => setShowNameModal(false)} title="Nama Pemain" size="sm">
         <p style={{marginBottom: '16px'}}>Masukkan nama untuk leaderboard:</p>
         <input
           type="text"
@@ -162,6 +176,7 @@ export const Leaderboard = () => {
         />
         <div className="modal-actions">
           <Button variant="primary" onClick={handleSaveName} fullWidth>Simpan</Button>
+          <Button variant="ghost" onClick={() => setShowNameModal(false)} fullWidth>Nanti</Button>
         </div>
       </Modal>
     </div>
@@ -169,6 +184,13 @@ export const Leaderboard = () => {
 };
 
 const Modal = ({ isOpen, onClose, title, size = 'md', closeOnOverlay = true, showCloseButton = true, children }) => {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (

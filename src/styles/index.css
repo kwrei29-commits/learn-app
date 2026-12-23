@@ -491,6 +491,38 @@ p { color: var(--text-secondary); }
   .main-content { padding: 32px 0; }
 }
 
+/* ============ ERROR BOUNDARY ============ */
+.error-boundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg-primary);
+}
+
+.error-boundary-card {
+  width: min(100%, 440px);
+  text-align: center;
+  padding: 32px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.error-boundary-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+  color: var(--text-primary);
+}
+
+.error-boundary-card p {
+  margin: 0 0 20px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
 /* ============ SHARED BACK BUTTON ============ */
 .back-btn {
   display: inline-flex;

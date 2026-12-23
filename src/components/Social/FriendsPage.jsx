@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api';
 import { getErrorMessage } from '../../utils/errorMessage';
 import { Icon } from '../UI/Icon';
@@ -44,9 +44,9 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
   const loadSeqRef = useRef(0);
   const searchSeqRef = useRef(0);
 
-  const setErrorNotice = (err, fallback) => {
-    setNotice({ type: 'error', text: getErrorMessage(err) || fallback || 'Terjadi kesalahan.' });
-  };
+  const setErrorNotice = useCallback((err, fallback) => {
+    setNotice({ type: 'error', text: getErrorMessage(err, fallback || 'Terjadi kesalahan.') });
+  }, []);
 
   const load = async ({ silent = false } = {}) => {
     const seq = ++loadSeqRef.current;
@@ -70,7 +70,7 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
     return () => clearInterval(id);
   }, []);
 
-  const runSearch = async (rawQuery, { silent = false } = {}) => {
+  const runSearch = useCallback(async (rawQuery, { silent = false } = {}) => {
     const term = String(rawQuery ?? '').trim();
     if (term.length < 2) {
       searchSeqRef.current += 1;
@@ -90,7 +90,20 @@ export const FriendsPage = ({ onClose, onNavigate }) => {
     } finally {
       if (seq === searchSeqRef.current && !silent) setSearching(false);
     }
-  };
+  }, [setErrorNotice]);
+
+  // Cari otomatis sambil mengetik (debounce), hanya di tab pencarian.
+  useEffect(() => {
+    if (tab !== 'search') return undefined;
+    const term = query.trim();
+    if (term.length < 2) {
+      searchSeqRef.current += 1;
+      setResults([]);
+      return undefined;
+    }
+    const timer = setTimeout(() => { runSearch(term, { silent: true }); }, 350);
+    return () => clearTimeout(timer);
+  }, [query, tab, runSearch]);
 
   const doSearch = (e) => {
     e?.preventDefault();
