@@ -106,7 +106,7 @@
   border: none;
   border-radius: var(--radius-full);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--text-inverse);
   font: inherit;
   font-size: 0.94rem;
   font-weight: 800;
