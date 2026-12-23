@@ -3,6 +3,7 @@ import { Card } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
 import { Modal } from '../../components/UI/Modal';
 import { Icon } from '../../components/UI/Icon';
+import { useLanguage } from '../../context/LanguageContext';
 import './PracticeMode.css';
 
 export const PracticeMode = ({ 
@@ -18,6 +19,7 @@ export const PracticeMode = ({
   newQuestion,
   reset 
 }) => {
+  const { t } = useLanguage();
   const [showHint, setShowHint] = useState(false);
   const [answered, setAnswered] = useState(false);
 
@@ -44,7 +46,7 @@ export const PracticeMode = ({
       <Card variant="elevated" padding="lg" className="question-card">
         <div className="question-header">
           <div className="streak-display">
-            <span className="streak-label">Streak: </span>
+            <span className="streak-label">{t('practice.streak')} </span>
             <span className={`streak-value ${correctStreak > 0 ? 'active' : ''}`}>
               <Icon name="flame" size={16} /> {correctStreak}
             </span>
@@ -52,12 +54,12 @@ export const PracticeMode = ({
             {correctStreak >= 10 && <span className="streak-rocket" aria-hidden="true"><Icon name="rocket" size={18} /></span>}
           </div>
           <div className="accuracy-display">
-            Akurasi: <strong>{accuracy}%</strong>
+            {t('practice.accuracy')} <strong>{accuracy}%</strong>
           </div>
         </div>
 
         <div className="question-display">
-          <span className="question-text">{question?.question || 'Memuat...'}</span>
+          <span className="question-text">{question?.question || t('practice.loading')}</span>
         </div>
 
         <div className="options-grid">
@@ -79,15 +81,15 @@ export const PracticeMode = ({
             {feedback.isCorrect ? (
               <>
                 <span className="feedback-icon" aria-hidden="true"><Icon name="checkCircle" size={20} /></span>
-                <span className="feedback-text">Benar! +1 poin</span>
+                <span className="feedback-text">{t('practice.correct')}</span>
                 {feedback.selectedAnswer === question.answer && (Date.now() - feedback.time) < 3000 && (
-                  <span className="feedback-bonus"><Icon name="bolt" size={14} /> Cepat! +5 bonus</span>
+                  <span className="feedback-bonus"><Icon name="bolt" size={14} /> {t('practice.fastBonus')}</span>
                 )}
               </>
             ) : (
               <>
                 <span className="feedback-icon" aria-hidden="true"><Icon name="close" size={20} /></span>
-                <span className="feedback-text">Salah! Jawaban: {feedback.correctAnswer}</span>
+                <span className="feedback-text">{t('practice.wrong', { answer: feedback.correctAnswer })}</span>
               </>
             )}
           </div>
@@ -101,12 +103,12 @@ export const PracticeMode = ({
           )}
           {answered && !feedback?.isCorrect && (
             <Button variant="primary" size="lg" onClick={newQuestion} fullWidth>
-              Coba Lagi <Icon name="arrowRight" size={16} />
+              {t('practice.tryAgain')} <Icon name="arrowRight" size={16} />
             </Button>
           )}
           {!answered && (
             <Button variant="ghost" size="lg" onClick={() => setShowHint(true)} fullWidth>
-              <Icon name="bulb" size={16} /> Lihat Petunjuk
+              <Icon name="bulb" size={16} /> {t('practice.showHint')}
             </Button>
           )}
         </div>
@@ -114,25 +116,25 @@ export const PracticeMode = ({
 
       <Card variant="default" padding="md" className="progress-card">
         <div className="progress-header">
-          <h3>Kemajuan Hari Ini</h3>
-          <Button variant="ghost" size="sm" onClick={reset}>Reset</Button>
+          <h3>{t('practice.progressTitle')}</h3>
+          <Button variant="ghost" size="sm" onClick={reset}>{t('practice.reset')}</Button>
         </div>
         <div className="progress-stats">
           <div className="stat">
             <span className="stat-value">{score}</span>
-            <span className="stat-label">Benar</span>
+            <span className="stat-label">{t('practice.correctStat')}</span>
           </div>
           <div className="stat">
             <span className="stat-value">{totalQuestions - score}</span>
-            <span className="stat-label">Salah</span>
+            <span className="stat-label">{t('practice.wrongStat')}</span>
           </div>
           <div className="stat">
             <span className="stat-value">{totalQuestions}</span>
-            <span className="stat-label">Total</span>
+            <span className="stat-label">{t('practice.totalStat')}</span>
           </div>
           <div className="stat">
             <span className="stat-value">{bestStreak}</span>
-            <span className="stat-label">Best Streak</span>
+            <span className="stat-label">{t('practice.bestStreakStat')}</span>
           </div>
         </div>
         <div className="progress-bar">
@@ -146,37 +148,37 @@ export const PracticeMode = ({
       <Modal 
         isOpen={showHint} 
         onClose={() => setShowHint(false)}
-        title="Petunjuk Perkalian"
+        title={t('practice.hintTitle')}
         size="md"
       >
         <div className="hints-content">
           <div className="hint-item">
             <span className="hint-pattern">× 10</span>
-            <span className="hint-tip">Tambahkan 0 di belakang (7 × 10 = 70)</span>
+            <span className="hint-tip">{t('practice.hint.ten')}</span>
           </div>
           <div className="hint-item">
             <span className="hint-pattern">× 5</span>
-            <span className="hint-tip">× 10 lalu bagi 2 (6 × 5 = 30)</span>
+            <span className="hint-tip">{t('practice.hint.five')}</span>
           </div>
           <div className="hint-item">
             <span className="hint-pattern">× 9</span>
-            <span className="hint-tip">× 10 kurangi angka (9 × 7 = 63)</span>
+            <span className="hint-tip">{t('practice.hint.nine')}</span>
           </div>
           <div className="hint-item">
             <span className="hint-pattern">× 11</span>
-            <span className="hint-tip">Ulangi angka 2x untuk 1-9 (11 × 3 = 33)</span>
+            <span className="hint-tip">{t('practice.hint.eleven')}</span>
           </div>
           <div className="hint-item">
             <span className="hint-pattern">× 12</span>
-            <span className="hint-tip">× 10 + × 2 (12 × 4 = 48)</span>
+            <span className="hint-tip">{t('practice.hint.twelve')}</span>
           </div>
           <div className="hint-item">
             <span className="hint-pattern">× 15</span>
-            <span className="hint-tip">× 10 + × 5 (15 × 4 = 60)</span>
+            <span className="hint-tip">{t('practice.hint.fifteen')}</span>
           </div>
           <div className="hint-item">
             <span className="hint-pattern">Kuadrat</span>
-            <span className="hint-tip">12²=144, 15²=225, 20²=400, 25²=625</span>
+            <span className="hint-tip">{t('practice.hint.square')}</span>
           </div>
         </div>
       </Modal>

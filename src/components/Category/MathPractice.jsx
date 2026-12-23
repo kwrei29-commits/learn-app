@@ -16,6 +16,7 @@ const saveWrongBank = (moduleId, questions) => {
   } catch { /* ignore */ }
 };
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import { Icon, moduleIcon } from '../UI/Icon';
 import './LessonView.css';
 
@@ -120,6 +121,7 @@ const buildOptions = (question) => {
 
 export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
   const { recordLessonComplete } = useUserProgress();
+  const { t } = useLanguage();
   const [level, setLevel] = useState(1);
   const [questions, setQuestions] = useState([]);
   const [qIndex, setQIndex] = useState(0);
@@ -184,7 +186,7 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
     return (
       <div className="lesson-view">
         <div className="lesson-header">
-          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
           <div className="lesson-title-row">
             <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
             <div>
@@ -194,16 +196,16 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
           </div>
         </div>
         <div className="level-picker">
-          <h2>Pilih Tingkat Kesulitan</h2>
+          <h2>{t('math.levelTitle')}</h2>
           <div className="level-picker-grid">
             {[1, 2, 3, 4].map(l => (
               <button key={l} className="level-pick-card" onClick={() => start(l)}>
-                <span className="lpc-num">Level {l}</span>
+                <span className="lpc-num">{t('math.level', { n: l })}</span>
                 <span className="lpc-desc">
-                  {['Pemula', 'Mudah', 'Sedang', 'Sulit'][l - 1]}
+                  {[t('math.levelName.beginner'), t('math.levelName.easy'), t('math.levelName.medium'), t('math.levelName.hard')][l - 1]}
                 </span>
                 <span className="lpc-range">
-                  {moduleId === 'fractions' ? 'Pecahan' : `Angka s.d. ${[10, 20, 50, 100][l - 1]}`}
+                  {moduleId === 'fractions' ? t('math.fraction') : t('math.numbersUpTo', { max: [10, 20, 50, 100][l - 1] })}
                 </span>
               </button>
             ))}
@@ -220,22 +222,22 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
           <span className={`result-emoji ${result.passed ? 'pass' : 'fail'}`} aria-hidden="true">
             <Icon name={result.passed ? 'trophy' : 'flame'} size={44} />
           </span>
-          <h2>{result.passed ? 'Lulus!' : 'Coba Lagi'}</h2>
-          <p className="result-sub">Skor: <strong>{score}/{questions.length}</strong> ({result.percentage}%)</p>
+          <h2>{result.passed ? t('math.passed') : t('math.tryAgain')}</h2>
+          <p className="result-sub">{t('math.score')} <strong>{score}/{questions.length}</strong> ({result.percentage}%)</p>
           <div className="result-bar">
             <div className="result-bar-fill" style={{ width: `${result.percentage}%` }} />
           </div>
           <div className="result-xp" role="status" aria-live="polite">+{result.xp} XP</div>
           <div className="result-actions">
             {wrongAnswers.length > 0 && (
-              <button className="btn-primary" onClick={() => start(level, wrongAnswers)}><Icon name="refresh" size={16} /> Ulangi Soal Salah ({wrongAnswers.length})</button>
+              <button className="btn-primary" onClick={() => start(level, wrongAnswers)}><Icon name="refresh" size={16} /> {t('lesson.retryWrong', { count: wrongAnswers.length })}</button>
             )}
             {wrongAnswers.length === 0 && savedWrong.length > 0 && (
-              <button className="btn-primary" onClick={() => start(level, savedWrong)}><Icon name="refresh" size={16} /> Latihan Soal Salah Tersimpan ({savedWrong.length})</button>
+              <button className="btn-primary" onClick={() => start(level, savedWrong)}><Icon name="refresh" size={16} /> {t('lesson.practiceSaved', { count: savedWrong.length })}</button>
             )}
-            <button className={(wrongAnswers.length > 0 || (wrongAnswers.length === 0 && savedWrong.length > 0)) ? 'btn-outline' : 'btn-primary'} onClick={() => start(level)}><Icon name="refresh" size={16} /> Ulangi</button>
-            <button className="btn-outline" onClick={() => setStarted(false)}>Ganti Level</button>
-            <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+            <button className={(wrongAnswers.length > 0 || (wrongAnswers.length === 0 && savedWrong.length > 0)) ? 'btn-outline' : 'btn-primary'} onClick={() => start(level)}><Icon name="refresh" size={16} /> {t('math.retry')}</button>
+            <button className="btn-outline" onClick={() => setStarted(false)}>{t('math.changeLevel')}</button>
+            <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
           </div>
         </div>
       </div>
@@ -247,18 +249,18 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
   return (
     <div className="lesson-view">
       <div className="lesson-header">
-        <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+        <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
         <div className="lesson-title-row">
           <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
           <div>
             <h1>{meta.name}</h1>
-            <p>Level {level} • Skor: {score}</p>
+            <p>{t('math.levelScore', { level, score })}</p>
           </div>
         </div>
       </div>
       <div className="quiz-box">
         <div className="quiz-progress-row">
-          <span>Soal {qIndex + 1} dari {TOTAL}</span>
+          <span>{t('lesson.questionOf', { n: qIndex + 1, total: TOTAL })}</span>
           <div className="quiz-progress-bar">
             <div className="quiz-progress-fill" style={{ width: `${(qIndex / TOTAL) * 100}%` }} />
           </div>
@@ -284,15 +286,15 @@ export const MathPractice = ({ moduleId, meta, categoryId, onBack }) => {
           <div className={`quiz-feedback ${selected === String(q.answer) ? 'correct' : 'wrong'}`}>
             <strong>
               {selected === String(q.answer)
-                ? <><Icon name="checkCircle" size={16} /> Benar!</>
-                : <><Icon name="close" size={16} /> Belum tepat</>}
+                ? <><Icon name="checkCircle" size={16} /> {t('lesson.feedback.correct')}</>
+                : <><Icon name="close" size={16} /> {t('lesson.feedback.wrong')}</>}
             </strong>
-            <span>Jawaban benar: {q.answer}</span>
+            <span>{t('math.correctAnswer', { answer: q.answer })}</span>
           </div>
         )}
         {selected !== null && (
           <button className="btn-primary quiz-next" onClick={handleNext}>
-            {qIndex + 1 < TOTAL ? 'Soal Berikutnya' : 'Lihat Hasil'} <Icon name="arrowRight" size={16} />
+            {qIndex + 1 < TOTAL ? t('lesson.nextQuestion') : t('lesson.seeResult')} <Icon name="arrowRight" size={16} />
           </button>
         )}
       </div>

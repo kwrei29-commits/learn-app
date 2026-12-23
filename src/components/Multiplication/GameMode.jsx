@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
 import { Modal } from '../../components/UI/Modal';
+import { useLanguage } from '../../context/LanguageContext';
 import { GAME_LEVELS, ACHIEVEMENTS } from '../../data/multiplication';
 import { Icon, achievementIcon } from '../UI/Icon';
 import './GameMode.css';
@@ -23,6 +24,7 @@ export const GameMode = ({
   resetGame, 
   startGame: _startGame 
 }) => {
+  const { t } = useLanguage();
   const [showLevelComplete, setShowLevelComplete] = useState(false);
   const [showGameOver, setShowGameOver] = useState(false);
   const [earnedAchievements, setEarnedAchievements] = useState([]);
@@ -79,19 +81,19 @@ export const GameMode = ({
     <div className="game-mode">
       <div className="game-header">
         <div className="level-info">
-          <span className="level-badge">Level {level.level}: {level.name}</span>
-          <span className="level-range">Angka 1-{level.range}</span>
+          <span className="level-badge">{t('game.levelBadge', { level: level.level, name: level.name })}</span>
+          <span className="level-range">{t('game.range', { range: level.range })}</span>
         </div>
         <div className="game-stats">
-          <div className="stat stat-lives" aria-label={`Nyawa tersisa ${lives}`}>
+          <div className="stat stat-lives" aria-label={t('game.livesLeftAria', { lives })}>
             <span className="stat-icon" aria-hidden="true"><Icon name="heart" size={17} /></span>
-            <span className="stat-value" aria-label={`${lives} nyawa`}>{lives}</span>
+            <span className="stat-value" aria-label={t('game.livesAria', { lives })}>{lives}</span>
           </div>
-          <div className="stat stat-score" aria-label={`Skor ${score}`}>
+          <div className="stat stat-score" aria-label={t('game.scoreAria', { score })}>
             <span className="stat-icon" aria-hidden="true"><Icon name="star" size={17} /></span>
             <span className="stat-value">{score}</span>
           </div>
-          <div className={`stat stat-time ${timeLeft <= 3 ? 'urgent' : ''}`} aria-label={`Waktu tersisa ${timeLeft} detik`}>
+          <div className={`stat stat-time ${timeLeft <= 3 ? 'urgent' : ''}`} aria-label={t('game.timeLeftAria', { seconds: timeLeft })}>
             <span className="stat-icon" aria-hidden="true"><Icon name="timer" size={17} /></span>
             <span className="stat-value">{timeLeft}s</span>
           </div>
@@ -131,7 +133,7 @@ export const GameMode = ({
       {currentQuestion && !isGameOver && !isLevelComplete && (
         <Card variant="elevated" padding="xl" className="question-card">
           <div className="question-display">
-            <span className="question-number">Soal {currentQuestionIndex + 1}</span>
+            <span className="question-number">{t('game.question', { n: currentQuestionIndex + 1 })}</span>
             <div className="question-math">
               <span className="math-part">{currentQuestion.a}</span>
               <span className="math-operator">×</span>
@@ -158,15 +160,15 @@ export const GameMode = ({
               {feedback.isCorrect ? (
                 <>
                   <span className="feedback-emoji" aria-hidden="true"><Icon name="checkCircle" size={18} /></span>
-                  <span>Benar! +{10 + (feedback.isFast ? 5 : 0)} poin</span>
+                  <span>{t('game.feedback.correct', { points: 10 + (feedback.isFast ? 5 : 0) })}</span>
                   {feedback.isFast && (
-                    <span className="fast-bonus"><Icon name="bolt" size={14} /> Cepat! +5 bonus</span>
+                    <span className="fast-bonus"><Icon name="bolt" size={14} /> {t('game.feedback.fast')}</span>
                   )}
                 </>
               ) : (
                 <>
                   <span className="feedback-emoji" aria-hidden="true"><Icon name="close" size={18} /></span>
-                  <span>Salah! {currentQuestion.a} × {currentQuestion.b} = {feedback.correctAnswer}</span>
+                  <span>{t('game.feedback.wrong', { a: currentQuestion.a, b: currentQuestion.b, answer: feedback.correctAnswer })}</span>
                 </>
               )}
             </div>
@@ -177,31 +179,31 @@ export const GameMode = ({
       <Modal isOpen={showLevelComplete} onClose={() => {}} title="" size="lg" closeOnOverlay={false} showCloseButton={false}>
         <div className="modal-content level-complete-modal">
           <div className="celebration" aria-hidden="true"><Icon name="trophy" size={44} /></div>
-          <h2>Level {level.level} Selesai!</h2>
+          <h2>{t('game.levelComplete', { level: level.level })}</h2>
           <p className="level-name">{level.name}</p>
           
           <div className="results-summary">
             <div className="result-item">
               <span className="result-value">{score}</span>
-              <span className="result-label">Total Skor</span>
+              <span className="result-label">{t('game.totalScore')}</span>
             </div>
             <div className="result-item">
               <span className="result-value">{lives}</span>
-              <span className="result-label">Nyawa Tersisa</span>
+              <span className="result-label">{t('game.livesLeft')}</span>
             </div>
             <div className="result-item">
               <span className="result-value">{elapsedTime}s</span>
-              <span className="result-label">Waktu</span>
+              <span className="result-label">{t('game.time')}</span>
             </div>
             <div className="result-item">
               <span className="result-value">100%</span>
-              <span className="result-label">Akurasi</span>
+              <span className="result-label">{t('game.accuracy')}</span>
             </div>
           </div>
 
           {earnedAchievements.length > 0 && (
             <div className="achievements-earned">
-              <h4><Icon name="trophy" size={16} /> Achievement Terbuka!</h4>
+              <h4><Icon name="trophy" size={16} /> {t('game.achievementsEarned')}</h4>
               <div className="achievements-list">
                 {earnedAchievements.map((ach) => (
                   <div key={ach.id} className="achievement-item">
@@ -222,15 +224,15 @@ export const GameMode = ({
           <div className="modal-actions">
             {level.level < GAME_LEVELS.length ? (
               <Button variant="primary" size="lg" onClick={() => { setShowLevelComplete(false); nextLevel(); }} fullWidth>
-                Level Selanjutnya <Icon name="arrowRight" size={16} />
+                {t('game.nextLevel')} <Icon name="arrowRight" size={16} />
               </Button>
             ) : (
               <Button variant="success" size="lg" onClick={() => { setShowLevelComplete(false); resetGame(); }} fullWidth>
-                <Icon name="check" size={16} /> Kembali ke Menu
+                <Icon name="check" size={16} /> {t('game.backToMenu')}
               </Button>
             )}
             <Button variant="ghost" size="md" onClick={() => { setShowLevelComplete(false); resetGame(); }} fullWidth>
-              Ulangi Level
+              {t('game.retryLevel')}
             </Button>
           </div>
         </div>
@@ -239,20 +241,20 @@ export const GameMode = ({
       <Modal isOpen={showGameOver} onClose={() => {}} title="" size="md" closeOnOverlay={false} showCloseButton={false}>
         <div className="modal-content game-over-modal">
           <div className="game-over-icon" aria-hidden="true"><Icon name="flame" size={38} /></div>
-          <h2>Game Over!</h2>
-          <p>Nyawa habis. Coba lagi ya!</p>
+          <h2>{t('game.gameOver')}</h2>
+          <p>{t('game.gameOverDesc')}</p>
           
           <div className="final-score">
-            <span className="final-score-label">Skor Akhir</span>
+            <span className="final-score-label">{t('game.finalScore')}</span>
             <span className="final-score-value">{score}</span>
           </div>
           
           <div className="modal-actions">
             <Button variant="primary" size="lg" onClick={() => { setShowGameOver(false); resetGame(); }} fullWidth>
-              Coba Lagi
+              {t('game.tryAgain')}
             </Button>
             <Button variant="ghost" size="md" onClick={() => { setShowGameOver(false); resetGame(); }} fullWidth>
-              Kembali ke Menu
+              {t('game.backToMenu')}
             </Button>
           </div>
         </div>

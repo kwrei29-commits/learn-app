@@ -7,6 +7,7 @@ import { PracticeMode } from './PracticeMode';
 import { InteractiveTable } from './InteractiveTable';
 import { GameMode } from './GameMode';
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import { Icon } from '../UI/Icon';
 import './MultiplicationDashboard.css';
 
@@ -15,6 +16,7 @@ import './MultiplicationDashboard.css';
 const Leaderboard = lazy(() => import('./Leaderboard').then((mod) => ({ default: mod.Leaderboard })));
 
 export const MultiplicationDashboard = ({ onBack }) => {
+  const { t } = useLanguage();
   const [activeMode, setActiveMode] = useState('practice');
   const [showLevelSelect, setShowLevelSelect] = useState(false);
   
@@ -63,10 +65,10 @@ export const MultiplicationDashboard = ({ onBack }) => {
   }, [gameLevelComplete, gameOver, gameScore, gameLives, gameElapsedTime, gameLevel, scoreSubmitted, setScoreSubmitted, recordGameComplete]);
 
   const modes = [
-    { id: 'practice', label: 'Latihan Soal', icon: 'pencil', desc: 'Soal acak dengan skor & streak' },
-    { id: 'table', label: 'Tabel Interaktif', icon: 'grid', desc: 'Eksplorasi tabel perkalian 1-50' },
-    { id: 'game', label: 'Mode Game', icon: 'gamepad', desc: 'Level berjenjang dengan nyawa & timer' },
-    { id: 'leaderboard', label: 'Leaderboard', icon: 'trophy', desc: 'Lihat skor pemain lain global' }
+    { id: 'practice', label: t('mul.mode.practice'), icon: 'pencil', desc: t('mul.mode.practiceDesc') },
+    { id: 'table', label: t('mul.mode.table'), icon: 'grid', desc: t('mul.mode.tableDesc') },
+    { id: 'game', label: t('mul.mode.game'), icon: 'gamepad', desc: t('mul.mode.gameDesc') },
+    { id: 'leaderboard', label: t('mul.mode.leaderboard'), icon: 'trophy', desc: t('mul.mode.leaderboardDesc') }
   ];
 
   return (
@@ -75,14 +77,14 @@ export const MultiplicationDashboard = ({ onBack }) => {
       <div className="module-header">
         {onBack && (
           <Button variant="ghost" size="sm" onClick={onBack} className="back-btn">
-            <Icon name="chevronLeft" size={16} /> Kembali
+            <Icon name="chevronLeft" size={16} /> {t('mul.back')}
           </Button>
         )}
         <div className="header-content">
           <div className="header-icon" aria-hidden="true"><Icon name="x" size={30} /></div>
           <div>
-            <h1>Perkalian</h1>
-            <p className="subtitle">Kuasai perkalian 1-50 dengan cara yang menyenangkan</p>
+            <h1>{t('mul.title')}</h1>
+            <p className="subtitle">{t('mul.subtitle')}</p>
           </div>
         </div>
       </div>
@@ -117,10 +119,10 @@ export const MultiplicationDashboard = ({ onBack }) => {
       {/* Stats Bar */}
       {activeMode !== 'leaderboard' && (
         <div className="stats-bar">
-          <StatCard label="Total Soal" value={practice.totalQuestions} icon="clipboard" />
-          <StatCard label="Benar" value={practice.score} icon="checkCircle" variant="default" color="success" />
-          <StatCard label="Akurasi" value={`${practice.accuracy}%`} icon="target" color="warning" />
-          <StatCard label="Streak Terbaik" value={practice.bestStreak} icon="flame" color="danger" />
+          <StatCard label={t('mul.totalQuestions')} value={practice.totalQuestions} icon="clipboard" />
+          <StatCard label={t('mul.correct')} value={practice.score} icon="checkCircle" variant="default" color="success" />
+          <StatCard label={t('mul.accuracy')} value={`${practice.accuracy}%`} icon="target" color="warning" />
+          <StatCard label={t('mul.bestStreak')} value={practice.bestStreak} icon="flame" color="danger" />
         </div>
       )}
 
@@ -130,7 +132,7 @@ export const MultiplicationDashboard = ({ onBack }) => {
         {activeMode === 'table' && <InteractiveTable {...table} />}
         {activeMode === 'game' && <GameMode {...game} />}
         {activeMode === 'leaderboard' && (
-          <Suspense fallback={<div className="loading">Memuat leaderboard...</div>}>
+          <Suspense fallback={<div className="loading">{t('mul.loadingLeaderboard')}</div>}>
             <Leaderboard />
           </Suspense>
         )}
@@ -140,7 +142,7 @@ export const MultiplicationDashboard = ({ onBack }) => {
       <Modal 
         isOpen={showLevelSelect} 
         onClose={() => setShowLevelSelect(false)}
-        title="Pilih Level Game"
+        title={t('mul.levelSelectTitle')}
         size="md"
       >
         <GameLevelSelector 
@@ -158,6 +160,7 @@ export const MultiplicationDashboard = ({ onBack }) => {
 };
 
 const GameLevelSelector = ({ currentLevel, onSelect, onCancel }) => {
+  const { t } = useLanguage();
   const levels = [
     { level: 1, name: 'Pemula', range: '1-10', questions: 5, time: '15s', lives: 3, color: '#22c55e' },
     { level: 2, name: 'Mudah', range: '1-12', questions: 7, time: '12s', lives: 3, color: '#84cc16' },
@@ -178,24 +181,24 @@ const GameLevelSelector = ({ currentLevel, onSelect, onCancel }) => {
             disabled={lvl.level - 1 > currentLevel + 1}
             style={{ '--level-color': lvl.color }}
           >
-            <div className="level-badge">Level {lvl.level}</div>
+            <div className="level-badge">{t('mul.level', { n: lvl.level })}</div>
             <div className="level-name">{lvl.name}</div>
             <div className="level-stats">
               <span><Icon name="grid" size={13} /> {lvl.range}</span>
-              <span><Icon name="help" size={13} /> {lvl.questions} soal</span>
-              <span><Icon name="timer" size={13} /> {lvl.time}/soal</span>
-              <span><Icon name="heart" size={13} /> {lvl.lives} nyawa</span>
+              <span><Icon name="help" size={13} /> {t('mul.questions', { count: lvl.questions })}</span>
+              <span><Icon name="timer" size={13} /> {t('mul.timePerQuestion', { time: lvl.time })}</span>
+              <span><Icon name="heart" size={13} /> {t('mul.lives', { count: lvl.lives })}</span>
             </div>
             {lvl.level - 1 > currentLevel + 1 && (
-              <div className="level-locked"><Icon name="lock" size={13} /> Terkunci</div>
+              <div className="level-locked"><Icon name="lock" size={13} /> {t('mul.locked')}</div>
             )}
             {currentLevel === lvl.level - 1 && (
-              <div className="level-current"><Icon name="play" size={12} /> Sedang Dimainkan</div>
+              <div className="level-current"><Icon name="play" size={12} /> {t('mul.playing')}</div>
             )}
           </button>
         ))}
       </div>
-      <Button variant="ghost" onClick={onCancel} fullWidth>Batal</Button>
+      <Button variant="ghost" onClick={onCancel} fullWidth>{t('mul.cancel')}</Button>
     </div>
   );
 };

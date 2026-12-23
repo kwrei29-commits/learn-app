@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { Card } from '../../components/UI/Card';
 import { Button } from '../../components/UI/Button';
 import { Icon } from '../../components/UI/Icon';
+import { useLanguage } from '../../context/LanguageContext';
 import './InteractiveTable.css';
 
 export const InteractiveTable = ({ 
@@ -14,6 +15,7 @@ export const InteractiveTable = ({
   clearHighlight, 
   getCellClass 
 }) => {
+  const { t } = useLanguage();
   const [viewSize, setViewSize] = useState(12);
   const [showFull, setShowFull] = useState(false);
   const [quizQuestion, setQuizQuestion] = useState(null);
@@ -94,9 +96,9 @@ export const InteractiveTable = ({
       <div className="table-controls">
         <div className="mode-tabs">
           {[
-            { id: 'free', label: 'Eksplorasi', icon: 'compass' },
-            { id: 'practice', label: 'Latihan', icon: 'pencil' },
-            { id: 'quiz', label: 'Kuis', icon: 'target' }
+            { id: 'free', label: t('table.mode.free'), icon: 'compass' },
+            { id: 'practice', label: t('table.mode.practice'), icon: 'pencil' },
+            { id: 'quiz', label: t('table.mode.quiz'), icon: 'target' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -111,7 +113,7 @@ export const InteractiveTable = ({
 
         <div className="size-controls">
           <label>
-            Ukuran: 
+            {t('table.size')} 
             <select value={viewSize} onChange={(e) => setViewSize(Number(e.target.value))}>
               <option value={10}>10×10</option>
               <option value={12}>12×12</option>
@@ -129,16 +131,16 @@ export const InteractiveTable = ({
             <span className="toggle-track" aria-hidden="true">
               <span className="toggle-thumb" />
             </span>
-            Tampilkan 50×50
+            {t('table.showFull')}
           </button>
         </div>
       </div>
 
       {mode === 'quiz' && !quizQuestion && (
         <Card variant="default" padding="md" className="quiz-start">
-          <p>Siap untuk kuis? Klik tombol di bawah untuk memulai.</p>
+          <p>{t('table.quizReady')}</p>
           <Button variant="primary" onClick={generateQuizQuestion} size="lg">
-            Mulai Kuis Acak
+            {t('table.startQuiz')}
           </Button>
         </Card>
       )}
@@ -153,21 +155,21 @@ export const InteractiveTable = ({
               type="number"
               value={quizAnswer}
               onChange={(e) => setQuizAnswer(e.target.value)}
-              placeholder="Jawaban"
+              placeholder={t('table.answerPlaceholder')}
               className="quiz-input"
               autoFocus
               onKeyDown={(e) => e.key === 'Enter' && handleQuizSubmit()}
             />
             <Button variant="primary" onClick={handleQuizSubmit} disabled={!quizAnswer}>
-              Jawab
+              {t('table.answer')}
             </Button>
           </div>
           {quizFeedback && (
             <div className={`quiz-feedback ${quizFeedback.isCorrect ? 'correct' : 'wrong'}`}>
               {quizFeedback.isCorrect ? (
-                <><Icon name="checkCircle" size={16} /> Benar!</>
+                <><Icon name="checkCircle" size={16} /> {t('table.correct')}</>
               ) : (
-                <><Icon name="close" size={16} /> Salah! Jawaban: {quizFeedback.correctAnswer}</>
+                <><Icon name="close" size={16} /> {t('table.wrong', { answer: quizFeedback.correctAnswer })}</>
               )}
             </div>
           )}
@@ -221,11 +223,11 @@ export const InteractiveTable = ({
               {highlightedCell.row} × {highlightedCell.col} = <strong>{highlightedCell.value}</strong>
             </div>
             <div className="cell-factors">
-              Faktor: {getFactors(highlightedCell.value).join(', ')}
+              {t('table.factors', { factors: getFactors(highlightedCell.value).join(', ') })}
             </div>
             {highlightedCell.value <= 144 && (
               <div className="cell-multiples">
-                Kelipatan: {getMultiples(highlightedCell.value).slice(0, 10).join(', ')}...
+                {t('table.multiples', { multiples: getMultiples(highlightedCell.value).slice(0, 10).join(', ') })}
               </div>
             )}
           </div>
