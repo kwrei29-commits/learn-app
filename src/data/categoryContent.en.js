@@ -799,4 +799,98 @@ CSS can be written inside <style> or a separate file.`,
       { q: 'CSS files are linked with the tag...', options: ['<link>', '<a>', '<img>', '<p>'], answer: 0, explain: '<link rel="stylesheet"> connects CSS.' },
     ],
   },
+  'informatika:algorithms': {
+    materials: [
+      {
+        title: 'What Is an Algorithm?',
+        content: `An algorithm is a logical sequence of steps to solve a problem.
+
+Example: making tea:
+1. Prepare a glass and tea
+2. Boil water
+3. Put tea in the glass
+4. Pour hot water
+5. Wait 3 minutes
+6. Tea is ready
+
+Algorithm traits: clear, ordered, finite, and produces a solution.`,
+        tip: 'A good algorithm can be followed by others without confusion.',
+      },
+      {
+        title: 'Boolean Logic',
+        content: `Boolean logic uses true and false values.
+
+• AND → true if ALL are true. (true AND true = true)
+• OR → true if ANY is true. (true OR false = true)
+• NOT → flips the value. (NOT true = false)
+
+Example: "I pass if score ≥ 75 AND attendance ≥ 90%."`,
+        tip: 'AND = strict (all must be true), OR = loose (one is enough).',
+      },
+    ],
+    quiz: [
+      { q: 'An algorithm is...', options: ['A sequence of steps to solve a problem', 'A computer type', 'A programming language', 'An input device'], answer: 0, explain: 'An algorithm is a logical solution sequence.' },
+      { q: 'true AND false = ...', options: ['true', 'false', 'sometimes', 'error'], answer: 1, explain: 'AND needs all true.' },
+      { q: 'true OR false = ...', options: ['true', 'false', 'sometimes', 'error'], answer: 0, explain: 'OR needs one true.' },
+      { q: 'NOT true = ...', options: ['true', 'false', 'true and false', 'nothing'], answer: 1, explain: 'NOT flips the value.' },
+      { q: 'A good algorithm trait is...', options: ['Messy', 'Clear and ordered', 'Infinite', 'Without steps'], answer: 1, explain: 'It must be clear and ordered.' },
+      { q: 'false AND true = ...', options: ['true', 'false', 'sometimes', 'error'], answer: 1, explain: 'AND needs all true.' },
+      { q: 'false OR true = ...', options: ['true', 'false', 'sometimes', 'error'], answer: 0, explain: 'OR needs one true.' },
+      { q: 'NOT false = ...', options: ['true', 'false', 'error', 'sometimes'], answer: 0, explain: 'NOT flips the value.' },
+      { q: 'true AND true = ...', options: ['true', 'false', 'error', 'sometimes'], answer: 0, explain: 'Both true → true.' },
+      { q: 'false OR false = ...', options: ['true', 'false', 'error', 'sometimes'], answer: 1, explain: 'None true → false.' },
+      { q: 'An algorithm must be finite, meaning...', options: ['It has an end', 'It never finishes', 'It is very long', 'It is messy'], answer: 0, explain: 'Finite = limited steps and an end.' },
+      { q: 'Algorithm steps should be...', options: ['Random', 'Ordered', 'Removed', 'Secret'], answer: 1, explain: 'Steps must be in logical order.' },
+      { q: 'A flowchart is...', options: ['A diagram of an algorithm flow', 'A computer type', 'A programming language', 'A database'], answer: 0, explain: 'Flowcharts show logic flow.' },
+      { q: '"I pass if score ≥ 75 AND attendance ≥ 90%". With score 80 and attendance 80%, I...', options: ['Pass', 'Do not pass', 'Might pass', 'Error'], answer: 1, explain: 'Attendance 80% < 90% → AND fails.' },
+      { q: '"I pass if score ≥ 75 AND attendance ≥ 90%". With score 80 and attendance 95%, I...', options: ['Pass', 'Do not pass', 'Might pass', 'Error'], answer: 0, explain: 'Both conditions met → pass.' },
+      { q: 'An everyday algorithm example is...', options: ['A cooking recipe', 'Paint color', 'A street name', 'A song title'], answer: 0, explain: 'A recipe is an ordered sequence.' },
+      { q: 'Sorting numbers is called...', options: ['Sorting', 'Searching', 'Looping', 'Coding'], answer: 0, explain: 'Sorting = ordering.' },
+      { q: 'Finding data in a list is called...', options: ['Searching', 'Sorting', 'Printing', 'Saving'], answer: 0, explain: 'Searching = lookup.' },
+      { q: 'The sequence 3, 1, 2 sorted ascending becomes...', options: ['1, 2, 3', '3, 2, 1', '2, 1, 3', '1, 3, 2'], answer: 0, explain: 'Ascending from smallest.' },
+      { q: 'The diamond symbol in a flowchart means...', options: ['Decision', 'Process', 'Input', 'End'], answer: 0, explain: 'Diamond = branch/decision.' },
+    ],
+  },
+  'informatika:database': {
+    materials: [
+      {
+        title: 'Introduction to Databases',
+        content: `A database is an organized collection of data that can be accessed quickly.
+
+Key terms:
+• Table → data in rows & columns
+• Row → one data item/record
+• Column → one kind of information
+• Primary Key → unique identifier column
+
+Student table example:
+| id | name | class |
+| 1  | Budi | 7A    |
+| 2  | Sari | 7B    |`,
+        tip: 'Imagine a table like a spreadsheet: rows = data, columns = attributes.',
+      },
+    ],
+    quiz: [
+      { q: 'A database is...', options: ['An organized collection of data', 'A monitor type', 'A programming language', 'An operating system'], answer: 0, explain: 'A database stores structured data.' },
+      { q: 'One data item in a table is called...', options: ['Column', 'Row/record', 'File', 'Folder'], answer: 1, explain: 'One item = one row/record.' },
+      { q: 'A Primary Key works as...', options: ['Table color', 'A unique identifier for each data item', 'Database name', 'Table size'], answer: 1, explain: 'Primary keys are unique per row.' },
+      { q: 'A column in a table represents...', options: ['One kind of information', 'One user', 'One file', 'One computer'], answer: 0, explain: 'Columns are attributes.' },
+      { q: 'An example of a database is...', options: ['MySQL', 'Photoshop', 'Windows', 'Chrome'], answer: 0, explain: 'MySQL is a database system.' },
+      { q: 'Rows and columns together in a database are called...', options: ['Table', 'File', 'Folder', 'Application'], answer: 0, explain: 'Data lives in tables.' },
+      { q: 'The SQL command to retrieve data is...', options: ['SELECT', 'DELETE', 'UPDATE', 'DROP'], answer: 0, explain: 'SELECT retrieves data.' },
+      { q: 'The SQL command to add data is...', options: ['INSERT', 'SELECT', 'DELETE', 'ALTER'], answer: 0, explain: 'INSERT adds rows.' },
+      { q: 'The SQL command to modify data is...', options: ['UPDATE', 'SELECT', 'INSERT', 'CREATE'], answer: 0, explain: 'UPDATE changes data.' },
+      { q: 'The SQL command to delete data is...', options: ['DELETE', 'SELECT', 'INSERT', 'UPDATE'], answer: 0, explain: 'DELETE removes data.' },
+      { q: 'A primary key must be...', options: ['Unique', 'Repeatable', 'Empty', 'Colored'], answer: 0, explain: 'Primary keys are unique per row.' },
+      { q: 'A spreadsheet is similar to...', options: ['A database table', 'A monitor', 'A keyboard', 'A router'], answer: 0, explain: 'Rows and columns resemble a DB table.' },
+      { q: 'An example of data in a student table is...', options: ['Budi, 7A', 'Column', 'Primary key', 'Database'], answer: 0, explain: 'One row holds one student\'s data.' },
+      { q: 'Relations between tables usually use...', options: ['Foreign key', 'Color', 'Font size', 'Image'], answer: 0, explain: 'Foreign keys link tables.' },
+      { q: 'The SQL command to create a table is...', options: ['CREATE', 'SELECT', 'DELETE', 'INSERT'], answer: 0, explain: 'CREATE TABLE makes a table.' },
+      { q: 'SQL is used to...', options: ['Manage databases', 'Draw', 'Print', 'Play video'], answer: 0, explain: 'SQL is a database query language.' },
+      { q: 'A relational database stores data in...', options: ['Tables', 'Images', 'Videos', 'Songs'], answer: 0, explain: 'Relational data lives in tables.' },
+      { q: 'A primary key cannot be...', options: ['Duplicated', 'Numeric', 'Text', 'Short'], answer: 0, explain: 'Primary keys must be unique.' },
+      { q: 'SELECT * retrieves...', options: ['All columns', 'One column', 'Nothing', 'Only the first row'], answer: 0, explain: '* means all columns.' },
+      { q: 'The SQL command to drop a table is...', options: ['DROP TABLE', 'SELECT', 'INSERT', 'UPDATE'], answer: 0, explain: 'DROP TABLE removes a table.' },
+    ],
+  },
 };
