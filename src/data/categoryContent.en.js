@@ -158,4 +158,45 @@ An element is a pure substance that cannot be broken down further. Examples: oxy
       { q: 'The number of protons determines...', options: ['The element type', 'The color', 'The table weight', 'The room temperature'], answer: 0, explain: 'Proton count defines the element.' },
     ],
   },
+  'ipa:solar-system': {
+    materials: [
+      {
+        title: 'Planets of the Solar System',
+        content: `The solar system has the Sun at its center and 8 planets:
+1. Mercury → closest to the Sun
+2. Venus → hottest
+3. Earth → the only inhabited one
+4. Mars → the red planet
+5. Jupiter → largest
+6. Saturn → beautiful rings
+7. Uranus → blue-green
+8. Neptune → farthest
+
+The Sun is a star, the main source of energy.`,
+        tip: 'Order from the Sun: Me-Ve-Ea-Ma-Ju-Sa-Ur-Ne.',
+      },
+    ],
+    quiz: [
+      { q: 'The planet closest to the Sun is...', options: ['Venus', 'Earth', 'Mercury', 'Mars'], answer: 2, explain: 'Mercury is the closest.' },
+      { q: 'The largest planet in the solar system is...', options: ['Saturn', 'Jupiter', 'Earth', 'Neptune'], answer: 1, explain: 'Jupiter is the largest planet.' },
+      { q: 'The planet known as the red planet is...', options: ['Venus', 'Mars', 'Mercury', 'Uranus'], answer: 1, explain: 'Mars looks red.' },
+      { q: 'The center of the solar system is...', options: ['Earth', 'Moon', 'Sun', 'Jupiter'], answer: 2, explain: 'The Sun is the center.' },
+      { q: 'The planet with beautiful rings is...', options: ['Saturn', 'Mars', 'Venus', 'Earth'], answer: 0, explain: 'Saturn is famous for its rings.' },
+      { q: 'The hottest planet is...', options: ['Mercury', 'Venus', 'Mars', 'Earth'], answer: 1, explain: 'Venus is hottest due to the greenhouse effect.' },
+      { q: 'The farthest planet from the Sun is...', options: ['Neptune', 'Uranus', 'Saturn', 'Jupiter'], answer: 0, explain: 'Neptune is the outermost planet.' },
+      { q: 'The Sun is a...', options: ['Planet', 'Star', 'Satellite', 'Comet'], answer: 1, explain: 'The Sun is a star.' },
+      { q: 'The only planet inhabited by living things is...', options: ['Mars', 'Venus', 'Earth', 'Jupiter'], answer: 2, explain: 'Earth is the only inhabited one.' },
+      { q: "Earth's natural satellite is...", options: ['The Moon', 'The Sun', 'Mars', 'Venus'], answer: 0, explain: 'The Moon orbits Earth.' },
+      { q: 'The correct planet order from the Sun is...', options: ['Mercury, Venus, Earth', 'Venus, Mercury, Earth', 'Earth, Venus, Mercury', 'Mercury, Earth, Venus'], answer: 0, explain: 'Me-Ve-Ea...' },
+      { q: 'The blue-green planet is...', options: ['Uranus', 'Mars', 'Venus', 'Jupiter'], answer: 0, explain: 'Uranus looks blue-green.' },
+      { q: 'The number of planets in the solar system is...', options: ['7', '8', '9', '10'], answer: 1, explain: 'There are 8 planets.' },
+      { q: 'A celestial body orbiting a planet is called...', options: ['Satellite', 'Star', 'Galaxy', 'Nebula'], answer: 0, explain: 'Satellites orbit planets.' },
+      { q: 'The planet known as the "blue planet" is...', options: ['Earth', 'Mars', 'Venus', 'Mercury'], answer: 0, explain: 'Earth looks blue because of its oceans.' },
+      { q: 'The Sun is the main energy source because...', options: ['It emits light & heat', 'It is yellow', 'It is the biggest', 'It is close to Earth'], answer: 0, explain: 'The Sun emits light and heat.' },
+      { q: 'Earth moves around...', options: ['The Sun', 'The Moon', 'Mars', 'Jupiter'], answer: 0, explain: 'Earth orbits the Sun.' },
+      { q: 'Comets are made of...', options: ['Ice and dust', 'Iron and water', 'Gold', 'Only oxygen gas'], answer: 0, explain: 'Comets are balls of ice and dust.' },
+      { q: 'Asteroids are mostly between the orbits of...', options: ['Mars and Jupiter', 'Earth and Mars', 'Venus and Earth', 'Saturn and Uranus'], answer: 0, explain: 'The asteroid belt lies between Mars and Jupiter.' },
+      { q: 'Venus is the hottest planet because...', options: ['The greenhouse effect', 'It is closer to the Sun than Mercury', 'It has fire', 'It has many mountains'], answer: 0, explain: 'A thick atmosphere traps heat.' },
+    ],
+  },
 };
