@@ -141,6 +141,35 @@ test('dashboard shows search, streak banner, and progress summary', async () => 
   await ctx.close();
 });
 
+test('dashboard module search supports keyboard, overlay and clear', async () => {
+  const { ctx, page } = await openPage();
+  await page.keyboard.press('Control+k');
+  assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('search-input')), true);
+  await page.fill('.search-input', 'perkalian');
+  await page.waitForSelector('.search-results');
+  assert.equal(await page.locator('.search-results').evaluate((el) => getComputedStyle(el).position), 'absolute');
+  await page.keyboard.press('ArrowDown');
+  assert.ok(await page.locator('.search-result-item.active').count());
+  await page.keyboard.press('Escape');
+  assert.equal(await page.inputValue('.search-input'), '');
+  assert.equal(await page.locator('.search-results').count(), 0);
+  await ctx.close();
+});
+
+test('settings switches theme and language from the mobile menu', async () => {
+  const { ctx, page } = await openPage({ width: 390, height: 844 });
+  await page.click('[data-testid="mobile-menu-btn"]');
+  await page.click('[data-testid="mobile-menu"] button:has-text("Pengaturan")');
+  await page.waitForSelector('.settings-page');
+  await page.click('.settings-theme-card:has-text("Gelap")');
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark')), true);
+  await page.click('.settings-theme-card:has-text("English")');
+  assert.match(await page.locator('.settings-title h1').innerText(), /Settings/);
+  await page.click('.settings-theme-card:has-text("Bahasa Indonesia")');
+  assert.match(await page.locator('.settings-title h1').innerText(), /Pengaturan/);
+  await ctx.close();
+});
+
 test('quiz offers retry wrong questions after finishing', async () => {
   const { ctx, page } = await openPage();
   await page.click('[data-testid=\"header-nav\"] button[data-category=\"bahasa-inggris\"]');
