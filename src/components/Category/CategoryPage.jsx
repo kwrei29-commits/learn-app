@@ -1,4 +1,5 @@
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { Icon, categoryIcon, moduleIcon } from '../UI/Icon';
@@ -6,6 +7,7 @@ import './Category.css';
 
 export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
   const { progress } = useUserProgress();
+  const { t } = useLanguage();
   const categoryMeta = LEARNING_CATEGORIES.find(c => c.id === categoryId);
   const isMath = categoryId === 'matematika';
   const content = CATEGORY_CONTENT[categoryId];
@@ -26,8 +28,8 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
   return (
     <div className="category-page" data-category={categoryId} style={{ '--cat-color': meta.color || 'var(--color-primary)' }}>
       <div className="category-hero">
-        <button className="category-back" onClick={onBack} aria-label="Kembali ke dashboard">
-          <Icon name="chevronLeft" size={16} /> Dashboard
+        <button className="category-back" onClick={onBack} aria-label={t('category.backAria')}>
+          <Icon name="chevronLeft" size={16} /> {t('category.dashboard')}
         </button>
         <div className="category-hero-content">
           <span className="category-hero-icon" aria-hidden="true">
@@ -41,15 +43,15 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
         <div className="category-hero-stats">
           <div className="hero-stat">
             <span className="hero-stat-value">{modules.length}</span>
-            <span className="hero-stat-label">Modul</span>
+            <span className="hero-stat-label">{t('category.modules')}</span>
           </div>
           <div className="hero-stat">
             <span className="hero-stat-value">{completedCount}</span>
-            <span className="hero-stat-label">Selesai</span>
+            <span className="hero-stat-label">{t('category.completed')}</span>
           </div>
           <div className="hero-stat">
             <span className="hero-stat-value">{catProgress.totalXP || 0}</span>
-            <span className="hero-stat-label">XP Kategori</span>
+            <span className="hero-stat-label">{t('category.xp')}</span>
           </div>
         </div>
         <div className="category-hero-progress">
@@ -58,7 +60,7 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
       </div>
 
       <div className="category-modules">
-        <h2>Materi & Latihan</h2>
+        <h2>{t('category.section')}</h2>
         <div className="category-module-grid">
           {modules.map((mod) => {
             const modProgress = progress?.modules?.[mod.id];
@@ -76,7 +78,7 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
                   </span>
                   {done && (
                     <span className="cmc-done">
-                      <Icon name="check" size={12} strokeWidth={2.6} /> Selesai
+                      <Icon name="check" size={12} strokeWidth={2.6} /> {t('category.done')}
                     </span>
                   )}
                 </div>
@@ -85,8 +87,8 @@ export const CategoryPage = ({ categoryId, onBack, onNavigate }) => {
                 <div className="cmc-footer">
                   <span className="cmc-score">
                     {modProgress?.quiz?.attempts
-                      ? `Skor terbaik: ${bestScore}% · ${modProgress.quiz.attempts}x coba`
-                      : 'Belum dicoba'}
+                      ? t('category.bestScore', { score: bestScore, attempts: modProgress.quiz.attempts })
+                      : t('category.notTried')}
                   </span>
                   <Icon name="arrowRight" size={16} className="cmc-arrow" />
                 </div>

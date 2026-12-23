@@ -16,6 +16,7 @@ const saveWrongBank = (moduleId, questions) => {
   } catch { /* ignore */ }
 };
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import { CATEGORY_CONTENT, MATH_MODULES } from '../../data/categoryContent';
 import { MultiplicationDashboard } from '../Multiplication/MultiplicationDashboard';
 import { MathPractice } from './MathPractice';
@@ -23,6 +24,7 @@ import { Icon, moduleIcon } from '../UI/Icon';
 import './LessonView.css';
 
 export const LessonView = ({ categoryId, moduleId, onBack }) => {
+  const { t } = useLanguage();
   const content = CATEGORY_CONTENT[categoryId];
   const isMath = categoryId === 'matematika';
   const moduleMeta = isMath ? MATH_MODULES[moduleId] : content?.modules?.[moduleId];
@@ -32,8 +34,8 @@ export const LessonView = ({ categoryId, moduleId, onBack }) => {
       <div className="lesson-view">
         <div className="lesson-empty">
           <span className="lesson-empty-icon" aria-hidden="true"><Icon name="inbox" size={40} /></span>
-          <h2>Modul tidak ditemukan</h2>
-          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+          <h2>{t('lesson.notFound')}</h2>
+          <button className="lesson-back" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
         </div>
       </div>
     );
@@ -52,6 +54,7 @@ export const LessonView = ({ categoryId, moduleId, onBack }) => {
 
 const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
   const { progress, recordLessonComplete } = useUserProgress();
+  const { t } = useLanguage();
   const [tab, setTab] = useState('materi');
   const [qIndex, setQIndex] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -108,14 +111,14 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
           <div className="lesson-title-row">
             <span className="lesson-icon" aria-hidden="true"><Icon name={moduleIcon(moduleId)} size={24} /></span>
             <div>
-              <h1>Kuis {meta.name}</h1>
-              <p>Skor terbaik: {savedBest}%</p>
+              <h1>{t('lesson.quizTitle', { name: meta.name })}</h1>
+              <p>{t('lesson.bestScore', { score: savedBest })}</p>
             </div>
           </div>
           <div className="lesson-tabs">
-            <button className="lesson-tab" onClick={() => setTab('materi')}><Icon name="book" size={16} /> Materi</button>
-            <button className="lesson-tab active"><Icon name="pencil" size={16} /> Kuis</button>
-            <button className={`lesson-tab ${focusMode ? 'active' : ''}`} onClick={() => setFocusMode((v) => !v)}><Icon name="target" size={16} /> Fokus</button>
+            <button className="lesson-tab" onClick={() => setTab('materi')}><Icon name="book" size={16} /> {t('lesson.tab.material')}</button>
+            <button className="lesson-tab active"><Icon name="pencil" size={16} /> {t('lesson.tab.quiz')}</button>
+            <button className={`lesson-tab ${focusMode ? 'active' : ''}`} onClick={() => setFocusMode((v) => !v)}><Icon name="target" size={16} /> {t('lesson.tab.focus')}</button>
           </div>
         </div>
 
@@ -124,9 +127,9 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
             <span className={`result-emoji ${result.passed ? 'pass' : 'fail'}`} aria-hidden="true">
               <Icon name={result.passed ? 'trophy' : 'flame'} size={44} />
             </span>
-            <h2>{result.passed ? 'Hebat, Lulus!' : 'Belum Lulus'}</h2>
+            <h2>{result.passed ? t('lesson.passed') : t('lesson.failed')}</h2>
             <p className="result-sub">
-              Skor kamu: <strong>{answers.filter(a => a.correct).length}/{quiz.length}</strong> ({result.percentage}%)
+              {t('lesson.yourScore')} <strong>{answers.filter(a => a.correct).length}/{quiz.length}</strong> ({result.percentage}%)
             </p>
             <div className="result-bar">
               <div className="result-bar-fill" style={{ width: `${result.percentage}%` }} />
@@ -138,9 +141,9 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
                   <div className="review-q">{i + 1}. {q.q}</div>
                   <div className="review-a">
                     {answers[i]?.correct ? (
-                      <><Icon name="checkCircle" size={14} /> Benar</>
+                      <><Icon name="checkCircle" size={14} /> {t('lesson.review.correct')}</>
                     ) : (
-                      <><Icon name="close" size={14} /> Jawaban benar: {q.options[q.answer]}</>
+                      <><Icon name="close" size={14} /> {t('lesson.review.correctAnswer', { answer: q.options[q.answer] })}</>
                     )}
                   </div>
                   <div className="review-explain">{q.explain}</div>
@@ -149,24 +152,24 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
             </div>
             <div className="result-actions">
               {wrongQuestions.length > 0 && (
-                <button className="btn-primary" onClick={() => resetQuiz(wrongQuestions)}><Icon name="refresh" size={16} /> Ulangi Soal Salah ({wrongQuestions.length})</button>
+                <button className="btn-primary" onClick={() => resetQuiz(wrongQuestions)}><Icon name="refresh" size={16} /> {t('lesson.retryWrong', { count: wrongQuestions.length })}</button>
               )}
               {wrongQuestions.length === 0 && savedWrong.length > 0 && (
-                <button className="btn-primary" onClick={() => resetQuiz(savedWrong)}><Icon name="refresh" size={16} /> Latihan Soal Salah Tersimpan ({savedWrong.length})</button>
+                <button className="btn-primary" onClick={() => resetQuiz(savedWrong)}><Icon name="refresh" size={16} /> {t('lesson.practiceSaved', { count: savedWrong.length })}</button>
               )}
-              <button className={(wrongQuestions.length > 0 || (wrongQuestions.length === 0 && savedWrong.length > 0)) ? 'btn-outline' : 'btn-primary'} onClick={() => resetQuiz(allQuiz)}><Icon name="refresh" size={16} /> Ulangi Kuis</button>
-              <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> Kembali</button>
+              <button className={(wrongQuestions.length > 0 || (wrongQuestions.length === 0 && savedWrong.length > 0)) ? 'btn-outline' : 'btn-primary'} onClick={() => resetQuiz(allQuiz)}><Icon name="refresh" size={16} /> {t('lesson.retryQuiz')}</button>
+              <button className="btn-outline" onClick={onBack}><Icon name="chevronLeft" size={16} /> {t('common.back')}</button>
             </div>
           </div>
         ) : quiz.length === 0 ? (
           <div className="lesson-empty">
-            <p>Belum ada kuis untuk modul ini.</p>
-            <button className="lesson-back" onClick={() => setTab('materi')}><Icon name="book" size={16} /> Baca Materi</button>
+            <p>{t('lesson.emptyQuiz')}</p>
+            <button className="lesson-back" onClick={() => setTab('materi')}><Icon name="book" size={16} /> {t('lesson.readMaterial')}</button>
           </div>
         ) : (
           <div className="quiz-box">
             <div className="quiz-progress-row">
-              <span>Soal {qIndex + 1} dari {quiz.length}</span>
+              <span>{t('lesson.questionOf', { n: qIndex + 1, total: quiz.length })}</span>
               <div className="quiz-progress-bar">
                 <div className="quiz-progress-fill" style={{ width: `${((qIndex) / quiz.length) * 100}%` }} />
               </div>
@@ -192,15 +195,15 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
               <div className={`quiz-feedback ${selected === quiz[qIndex].answer ? 'correct' : 'wrong'}`}>
                 <strong>
                   {selected === quiz[qIndex].answer
-                    ? <><Icon name="checkCircle" size={16} /> Benar!</>
-                    : <><Icon name="close" size={16} /> Belum tepat</>}
+                    ? <><Icon name="checkCircle" size={16} /> {t('lesson.feedback.correct')}</>
+                    : <><Icon name="close" size={16} /> {t('lesson.feedback.wrong')}</>}
                 </strong>
                 <span>{quiz[qIndex].explain}</span>
               </div>
             )}
             {selected !== null && (
               <button className="btn-primary quiz-next" onClick={handleNext}>
-                {qIndex + 1 < quiz.length ? 'Soal Berikutnya' : 'Lihat Hasil'} <Icon name="arrowRight" size={16} />
+                {qIndex + 1 < quiz.length ? t('lesson.nextQuestion') : t('lesson.seeResult')} <Icon name="arrowRight" size={16} />
               </button>
             )}
           </div>
@@ -221,8 +224,8 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
           </div>
         </div>
         <div className="lesson-tabs">
-          <button className="lesson-tab active"><Icon name="book" size={16} /> Materi</button>
-          <button className="lesson-tab" onClick={() => setTab('kuis')}><Icon name="pencil" size={16} /> Kuis ({quiz.length} soal)</button>
+          <button className="lesson-tab active"><Icon name="book" size={16} /> {t('lesson.tab.material')}</button>
+          <button className="lesson-tab" onClick={() => setTab('kuis')}><Icon name="pencil" size={16} /> {t('lesson.quizCount', { count: quiz.length })}</button>
         </div>
       </div>
 
@@ -240,7 +243,7 @@ const MaterialQuizView = ({ categoryId, moduleId, meta, onBack }) => {
 
       <div className="lesson-cta">
         <button className="btn-primary" onClick={() => setTab('kuis')}>
-          Mulai Kuis ({quiz.length} soal) <Icon name="arrowRight" size={16} />
+          {t('lesson.startQuiz', { count: quiz.length })} <Icon name="arrowRight" size={16} />
         </button>
       </div>
     </div>
