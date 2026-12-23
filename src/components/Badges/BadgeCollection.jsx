@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import { ACHIEVEMENTS, ACHIEVEMENT_RARITIES, evaluateAchievement } from '../../data/gamification';
 import { Icon, achievementIcon } from '../UI/Icon';
 import './BadgeCollection.css';
 
 export const BadgeCollection = ({ onClose }) => {
   const { progress, loading } = useUserProgress();
+  const { t } = useLanguage();
 
   const badges = useMemo(() => {
     if (!progress) return [];
@@ -23,7 +25,7 @@ export const BadgeCollection = ({ onClose }) => {
   if (loading) {
     return (
       <div className="badges-page">
-        <div className="badges-loading"><div className="loading-spinner" /><p>Memuat koleksi badge...</p></div>
+        <div className="badges-loading"><div className="loading-spinner" /><p>{t('badges.loading')}</p></div>
       </div>
     );
   }
@@ -32,15 +34,15 @@ export const BadgeCollection = ({ onClose }) => {
     <div className="badges-page">
       <div className="badges-header">
         <button className="back-btn" onClick={onClose}>
-          <Icon name="arrowLeft" size={18} /> Kembali
+          <Icon name="arrowLeft" size={18} /> {t('common.back')}
         </button>
         <div className="badges-header-main">
           <div>
-            <h1><Icon name="award" size={24} /> Koleksi Badge</h1>
-            <p>Kumpulkan badge dari pencapaian belajarmu.</p>
+            <h1><Icon name="award" size={24} /> {t('badges.title')}</h1>
+            <p>{t('badges.subtitle')}</p>
           </div>
-          <div className="badges-count-pill" aria-label="Badge terkumpul">
-            <strong>{claimedCount}</strong><span>/{badges.length} terkumpul</span>
+          <div className="badges-count-pill" aria-label={t('badges.collectedAria')}>
+            <strong>{claimedCount}</strong><span>{t('badges.collected', { total: badges.length })}</span>
           </div>
         </div>
       </div>
@@ -62,15 +64,15 @@ export const BadgeCollection = ({ onClose }) => {
               <div className="badge-name">{b.name}</div>
               <div className="badge-rarity" style={{ color: rarity.color }}>{rarity.name}</div>
               <div className="badge-status">
-                {b.claimed ? <span className="badge-status-claimed"><Icon name="checkCircle" size={12} /> Dimiliki</span>
-                  : b.eligible ? <span className="badge-status-ready">Siap diklaim</span>
+                {b.claimed ? <span className="badge-status-claimed"><Icon name="checkCircle" size={12} /> {t('badges.owned')}</span>
+                  : b.eligible ? <span className="badge-status-ready">{t('badges.ready')}</span>
                   : <span className="badge-status-progress">{b.progressPercent}%</span>}
               </div>
             </div>
           );
         })}
       </div>
-      <p className="badges-footnote"><Icon name="sparkle" size={14} /> Badge terbuka otomatis dari progres nyata. Klaim reward XP di menu Pencapaian.</p>
+      <p className="badges-footnote"><Icon name="sparkle" size={14} /> {t('badges.footnote')}</p>
     </div>
   );
 };
