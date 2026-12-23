@@ -25,6 +25,8 @@ const Avatar = ({ user, size = 44 }) => (
 
 const isInviteRoute = (duelId) => typeof duelId === 'string' && duelId.startsWith('invite-');
 const inviteTargetFromRoute = (duelId) => (isInviteRoute(duelId) ? duelId.slice('invite-'.length) : '');
+const prettyCategory = (id) => LEARNING_CATEGORIES.find((c) => c.id === id)?.name || id || 'Kuis';
+const prettyDifficulty = (value) => (typeof value === 'string' && value ? value.charAt(0).toUpperCase() + value.slice(1) : '');
 
 export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) => {
   const { recordDuelResult } = useUserProgress();
@@ -252,12 +254,12 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       <div className="duel-panel">
         <h2><Icon name="sparkle" size={18} /> Undangan Masuk</h2>
         <div className="duel-invite-list">
-          {invites.length === 0 ? <div className="social-empty">Belum ada undangan duel.</div> : invites.map((inv) => (
+          {invites.length === 0 ? <div className="social-empty duel-empty"><Icon name="sparkle" size={20} /><span>Belum ada undangan duel masuk.</span></div> : invites.map((inv) => (
             <div key={inv.id} className="duel-invite-card">
               <Avatar user={inv.from} size={42} />
               <div className="duel-invite-meta">
                 <div className="duel-invite-name">{inv.from.fullName || inv.from.username}</div>
-                <div className="duel-invite-sub">{inv.categoryId} • {inv.difficulty} • 10 soal</div>
+                <div className="duel-invite-sub">{prettyCategory(inv.categoryId)} • {prettyDifficulty(inv.difficulty)} • 10 soal</div>
               </div>
               <div className="social-actions">
                 <button className="quiz-nav-btn primary" onClick={() => acceptInvite(inv.id)}>Terima</button>
@@ -277,14 +279,14 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
           <div className="duel-stat"><span className="v">{summary.winRate}%</span><span className="l">Win Rate</span></div>
         </div>
         <div className="duel-history-list">
-          {history.length === 0 ? <div className="social-empty">Belum ada riwayat duel.</div> : history.filter((d) => d.status !== 'rejected').map((d) => {
+          {history.length === 0 ? <div className="social-empty duel-empty"><Icon name="chart" size={20} /><span>Belum ada riwayat duel. Tantang teman untuk mulai.</span></div> : history.filter((d) => d.status !== 'rejected').map((d) => {
             const label = d.status === 'pending' ? 'Pending' : d.status === 'active' ? 'Aktif' : (!d.winnerId ? 'Seri' : (d.myScore > d.oppScore ? 'Menang' : d.myScore < d.oppScore ? 'Kalah' : 'Seri'));
             const cls = d.status !== 'finished' ? 'draw' : (!d.winnerId ? 'draw' : (d.myScore > d.oppScore ? 'win' : d.myScore < d.oppScore ? 'lose' : 'draw'));
             return (
               <div key={d.id} className="duel-history-item">
                 <div className="duel-history-main">
                   <div className="duel-history-name">vs {d.opponent?.fullName || d.opponent?.username || 'Lawan'}</div>
-                  <div className="duel-history-sub">{d.categoryId} • {d.difficulty} • Skor {d.myScore}-{d.oppScore}</div>
+                  <div className="duel-history-sub">{prettyCategory(d.categoryId)} • {prettyDifficulty(d.difficulty)} • Skor {d.myScore}-{d.oppScore}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   {d.status === 'active' || d.status === 'pending' ? <button className="quiz-nav-btn secondary" onClick={() => openDuel(d.id)}>Buka</button> : null}
@@ -362,7 +364,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
         {!waiting && !rejected && !finished && currentQuestion && (
           <div className="quiz-question-card anim-in" key={currentQuestion.index}>
             <div className="duel-q-meta">
-              <span>Soal {currentIndex + 1} / {duel.questionCount} • {duel.categoryId} • {duel.difficulty}</span>
+              <span>Soal {currentIndex + 1} / {duel.questionCount} • {prettyCategory(duel.categoryId)} • {prettyDifficulty(duel.difficulty)}</span>
               <span className="duel-countdown"><Icon name="timer" size={15} /> {timeLeft}s</span>
             </div>
             <h2 className="quiz-question-text">{currentQuestion.prompt}</h2>
