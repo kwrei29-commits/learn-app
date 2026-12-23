@@ -118,6 +118,44 @@ export const destroyOtherSessions = async (db, req) => {
   return Number(result.changes) || 0;
 };
 
+// List the current user's active sessions. The raw token never leaves the
+// server: only a short, non-reversible prefix of its hash is exposed as id.
+export const listSessions = async (db, req) => {
+  const token = getSessionToken(req);
+  if (!token) return { sessions: [] };
+  const currentHash = hashToken(token);
+  const current = await db.get('SELECT user_id FROM sessions WHERE token_hash = ?', [currentHash]);
+  if (!current) return { sessions: [] };
+  const rows = await db.all(
+    'SELECT token_hash, created_at, expires_at FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC',
+    [current.user_id, Date.now()]
+  );
+  return {
+    sessions: rows.map((row) => ({
+      id: row.token_hash.slice(0, 12),
+      createdAt: Number(row.created_at),
+      expiresAt: Number(row.expires_at),
+      current: row.token_hash === currentHash,
+    })),
+  };
+};
+
+// Revoke one session by its id prefix. The current session can only be ended
+// through the normal logout endpoint.
+export const revokeSession = async (db, req, sessionId) => {
+  const token = getSessionToken(req);
+  const prefix = String(sessionId || '').trim();
+  if (!token || prefix.length < 8) return { ok: false, removed: 0 };
+  const currentHash = hashToken(token);
+  const current = await db.get('SELECT user_id FROM sessions WHERE token_hash = ?', [currentHash]);
+  if (!current) return { ok: false, removed: 0 };
+  const rows = await db.all('SELECT token_hash FROM sessions WHERE user_id = ?', [current.user_id]);
+  const match = rows.find((row) => row.token_hash.startsWith(prefix) && row.token_hash !== currentHash);
+  if (!match) return { ok: false, removed: 0 };
+  const result = await db.run('DELETE FROM sessions WHERE token_hash = ?', [match.token_hash]);
+  return { ok: true, removed: Number(result.changes) || 0 };
+};
+
 export const getAuthUser = async (db, req) => {
   const token = getSessionToken(req);
   if (!token) return null;

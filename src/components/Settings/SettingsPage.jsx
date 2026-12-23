@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useUserProgress } from '../../hooks/useUserProgress';
 import { api } from '../../services/api';
@@ -49,6 +49,9 @@ export const SettingsPage = ({
   const [resetDone, setResetDone] = useState(false);
   const [loggingOutOthers, setLoggingOutOthers] = useState(false);
   const [accountNotice, setAccountNotice] = useState(null);
+  const [sessions, setSessions] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(true);
+  const [revokingId, setRevokingId] = useState('');
 
   const t = (key, vars) => translate(language, key, vars);
   const canReset = confirmText.trim().toUpperCase() === 'RESET';
@@ -74,12 +77,45 @@ export const SettingsPage = ({
     try {
       const result = await api.logoutOtherDevices();
       setAccountNotice({ type: 'success', text: t('account.logoutDone', { count: result?.removed || 0 }) });
+      await loadSessions();
     } catch (err) {
       setAccountNotice({ type: 'error', text: getErrorMessage(err, 'Gagal mengakhiri sesi perangkat lain.') });
     } finally {
       setLoggingOutOthers(false);
     }
   };
+
+  const handleRevokeSession = async (id) => {
+    if (!id || revokingId) return;
+    setRevokingId(id);
+    setAccountNotice(null);
+    try {
+      await api.revokeSession(id);
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      setAccountNotice({ type: 'success', text: t('account.revoked') });
+    } catch (err) {
+      setAccountNotice({ type: 'error', text: getErrorMessage(err, 'Gagal mengakhiri sesi.') });
+    } finally {
+      setRevokingId('');
+    }
+  };
+
+  const loadSessions = async () => {
+    if (!user) { setSessionsLoading(false); return; }
+    setSessionsLoading(true);
+    try {
+      const result = await api.listSessions();
+      setSessions(Array.isArray(result?.sessions) ? result.sessions : []);
+    } catch {
+      setSessions([]);
+    } finally {
+      setSessionsLoading(false);
+    }
+  };
+
+  // Muat sesi aktif sekali saat halaman dibuka / user berganti.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { loadSessions(); }, [user?.id]);
 
   return (
     <div className="settings-page">
@@ -192,6 +228,40 @@ export const SettingsPage = ({
                 {loggingOutOthers ? '...' : t('account.logoutOthers')}
               </button>
             </div>
+            <div className="settings-row settings-sessions-head">
+              <div className="settings-row-text">
+                <strong>{t('account.sessions')}</strong>
+                <span className="settings-row-sub">{t('account.sessionsDesc')}</span>
+              </div>
+            </div>
+            {sessionsLoading ? (
+              <p className="settings-row-sub" role="status">...</p>
+            ) : sessions.filter((s) => !s.current).length === 0 ? (
+              <p className="settings-row-sub">{t('account.noSessions')}</p>
+            ) : (
+              <ul className="settings-sessions">
+                {sessions.map((session, index) => (
+                  <li key={session.id} className="settings-session">
+                    <div>
+                      <strong>{session.current ? t('account.current') : `${t('account.sessions')} ${index + 1}`}</strong>
+                      <span className="settings-row-sub">
+                        {new Date(session.createdAt).toLocaleString()} · {t('account.sessionExpires')} {new Date(session.expiresAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    {!session.current && (
+                      <button
+                        type="button"
+                        className="settings-link-btn danger"
+                        disabled={revokingId === session.id}
+                        onClick={() => handleRevokeSession(session.id)}
+                      >
+                        {revokingId === session.id ? '...' : t('account.revoke')}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           {accountNotice && (
             <p className={`settings-done ${accountNotice.type === 'error' ? 'settings-failed' : ''}`} role="status">

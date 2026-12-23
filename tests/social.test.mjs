@@ -211,3 +211,29 @@ test('user reports are validated, deduplicated and admin-only for listing', asyn
   const forbidden = await hana.client.req('GET', '/api/users/reports');
   assert.equal(forbidden.status, 403);
 });
+
+test('active sessions can be listed and revoked one by one', async () => {
+  const jo = await register('Jo');
+  const second = new Client();
+  const login = await second.req('POST', '/api/auth/login', { email: jo.email, password: 'Password123!' });
+  assert.equal(login.status, 200);
+
+  const listed = await jo.client.req('GET', '/api/auth/sessions');
+  assert.equal(listed.status, 200);
+  const sessions = listed.data.sessions;
+  assert.equal(sessions.length, 2);
+  assert.equal(sessions.filter((s) => s.current).length, 1);
+  const other = sessions.find((s) => !s.current);
+  assert.ok(other?.id);
+
+  const revoked = await jo.client.req('DELETE', `/api/auth/sessions/${other.id}`);
+  assert.equal(revoked.status, 200);
+  assert.equal(revoked.data.removed, 1);
+
+  assert.equal((await second.req('GET', '/api/auth/me')).data.authenticated, false);
+  assert.equal((await jo.client.req('GET', '/api/auth/me')).data.authenticated, true);
+
+  const current = (await jo.client.req('GET', '/api/auth/sessions')).data.sessions.find((s) => s.current);
+  const selfRevoke = await jo.client.req('DELETE', `/api/auth/sessions/${current.id}`);
+  assert.equal(selfRevoke.status, 404);
+});

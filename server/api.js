@@ -42,6 +42,8 @@ import {
   createSession,
   destroySession,
   destroyOtherSessions,
+  listSessions,
+  revokeSession,
   getAuthUser,
   setSessionCookie,
   clearSessionCookie,
@@ -234,6 +236,21 @@ export const handleApi = async (req, res, url) => {
       if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
       const removed = await destroyOtherSessions(db, req);
       return json(res, 200, { ok: true, removed });
+    }
+
+    if (pathname === '/api/auth/sessions' && method === 'GET') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      return json(res, 200, await listSessions(db, req));
+    }
+
+    const revokeSessionMatch = pathname.match(/^\/api\/auth\/sessions\/([^/]+)$/);
+    if (revokeSessionMatch && method === 'DELETE') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      const result = await revokeSession(db, req, decodeURIComponent(revokeSessionMatch[1]));
+      if (!result.ok) return json(res, 404, { error: 'session_not_found', message: 'Sesi tidak ditemukan atau sudah berakhir.' });
+      return json(res, 200, result);
     }
 
     if (pathname === '/api/auth/me' && method === 'GET') {

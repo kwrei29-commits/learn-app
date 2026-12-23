@@ -97,6 +97,8 @@ export const api = {
   claimQuizReward: (payload) => request('/api/quiz/claim', { method: 'POST', body: payload }),
   changePassword: (payload) => request('/api/auth/password', { method: 'POST', body: payload }),
   logoutOtherDevices: () => request('/api/auth/logout-all', { method: 'POST', body: {} }),
+  listSessions: () => request('/api/auth/sessions'),
+  revokeSession: (id) => request(`/api/auth/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   uploadAvatar: (file) => uploadRequest('/api/profile/avatar', file),
 
   // social / duel
