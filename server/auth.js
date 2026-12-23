@@ -107,6 +107,17 @@ export const destroySession = async (db, req) => {
   await db.run('DELETE FROM sessions WHERE token_hash = ?', [hashToken(token)]);
 };
 
+// Logout from every other device but keep the current session active.
+export const destroyOtherSessions = async (db, req) => {
+  const token = getSessionToken(req);
+  if (!token) return 0;
+  const tokenHash = hashToken(token);
+  const row = await db.get('SELECT user_id FROM sessions WHERE token_hash = ?', [tokenHash]);
+  if (!row) return 0;
+  const result = await db.run('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?', [row.user_id, tokenHash]);
+  return Number(result.changes) || 0;
+};
+
 export const getAuthUser = async (db, req) => {
   const token = getSessionToken(req);
   if (!token) return null;

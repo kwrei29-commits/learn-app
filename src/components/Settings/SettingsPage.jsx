@@ -1,28 +1,63 @@
 import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { api } from '../../services/api';
+import { getErrorMessage } from '../../utils/errorMessage';
+import { LANGUAGES, translate } from '../../i18n';
 import { Icon } from '../UI/Icon';
 import './SettingsPage.css';
 
 const THEMES = [
-  { id: 'light', label: 'Terang', icon: 'sun' },
-  { id: 'dark', label: 'Gelap', icon: 'moon' },
-  { id: 'system', label: 'Ikut Sistem', icon: 'monitor' },
+  { id: 'light', labelKey: 'appearance.light', icon: 'sun' },
+  { id: 'dark', labelKey: 'appearance.dark', icon: 'moon' },
+  { id: 'system', labelKey: 'appearance.system', icon: 'monitor' },
 ];
+
+const NotifRow = ({ label, hint, checked, disabled, onChange }) => (
+  <label className="settings-row">
+    <div className="settings-row-text">
+      <strong>{label}</strong>
+      <span className="settings-row-sub">{hint}</span>
+    </div>
+    <input
+      type="checkbox"
+      role="switch"
+      className="settings-switch"
+      checked={Boolean(checked)}
+      disabled={disabled}
+      onChange={(e) => onChange?.(e.target.checked)}
+      aria-label={label}
+    />
+  </label>
+);
 
 export const SettingsPage = ({
   onClose,
+  onNavigate,
   theme = 'system',
   onThemeChange,
-  dailyNotif = false,
-  onToggleDailyNotif,
+  language = 'id',
+  onLanguageChange,
+  notifPrefs = { daily: false, duel: false, friend: false },
+  onToggleNotif,
   notifSupported = false,
   notifPermission = 'default',
 }) => {
+  const { user } = useAuth();
   const { resetProgress } = useUserProgress();
   const [confirmText, setConfirmText] = useState('');
   const [resetDone, setResetDone] = useState(false);
+  const [loggingOutOthers, setLoggingOutOthers] = useState(false);
+  const [accountNotice, setAccountNotice] = useState(null);
 
+  const t = (key, vars) => translate(language, key, vars);
   const canReset = confirmText.trim().toUpperCase() === 'RESET';
+  const notifDisabled = !notifSupported || notifPermission === 'denied';
+  const notifHint = !notifSupported
+    ? t('notifications.unsupported')
+    : notifPermission === 'denied'
+      ? t('notifications.blocked')
+      : null;
 
   const handleReset = () => {
     if (!canReset) return;
@@ -31,30 +66,39 @@ export const SettingsPage = ({
     setResetDone(true);
   };
 
-  const notifHint = !notifSupported
-    ? 'Browser ini tidak mendukung notifikasi.'
-    : notifPermission === 'denied'
-      ? 'Izin notifikasi diblokir. Aktifkan dari pengaturan browser.'
-      : dailyNotif ? 'Aktif — pengingat sekitar jam 19.00.' : 'Nonaktif.';
+  const handleLogoutOthers = async () => {
+    if (!user || loggingOutOthers) return;
+    if (!window.confirm(t('account.logoutConfirm'))) return;
+    setLoggingOutOthers(true);
+    setAccountNotice(null);
+    try {
+      const result = await api.logoutOtherDevices();
+      setAccountNotice({ type: 'success', text: t('account.logoutDone', { count: result?.removed || 0 }) });
+    } catch (err) {
+      setAccountNotice({ type: 'error', text: getErrorMessage(err, 'Gagal mengakhiri sesi perangkat lain.') });
+    } finally {
+      setLoggingOutOthers(false);
+    }
+  };
 
   return (
     <div className="settings-page">
       <div className="settings-header">
         <button className="back-btn" onClick={onClose}>
-          <Icon name="arrowLeft" size={18} /> Kembali
+          <Icon name="arrowLeft" size={18} /> {language === 'en' ? 'Back' : 'Kembali'}
         </button>
         <div className="settings-title">
-          <h1><Icon name="settings" size={24} /> Pengaturan</h1>
-          <p>Atur tampilan, notifikasi, dan data aplikasi.</p>
+          <h1><Icon name="settings" size={24} /> {t('settings.title')}</h1>
+          <p>{t('settings.subtitle')}</p>
         </div>
       </div>
 
       <section className="settings-section" aria-labelledby="settings-appearance">
         <div className="settings-section-head">
-          <h2 id="settings-appearance"><Icon name="sun" size={18} /> Tampilan</h2>
-          <p>Pilih tema terang, gelap, atau ikuti sistem perangkat.</p>
+          <h2 id="settings-appearance"><Icon name="sun" size={18} /> {t('appearance.title')}</h2>
+          <p>{t('appearance.desc')}</p>
         </div>
-        <div className="settings-theme-grid" role="radiogroup" aria-label="Tema aplikasi">
+        <div className="settings-theme-grid" role="radiogroup" aria-label={t('appearance.title')}>
           {THEMES.map((option) => (
             <button
               key={option.id}
@@ -65,6 +109,28 @@ export const SettingsPage = ({
               onClick={() => onThemeChange?.(option.id)}
             >
               <Icon name={option.icon} size={20} />
+              <span>{t(option.labelKey)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-section" aria-labelledby="settings-language">
+        <div className="settings-section-head">
+          <h2 id="settings-language"><Icon name="book" size={18} /> {t('language.title')}</h2>
+          <p>{t('language.desc')}</p>
+        </div>
+        <div className="settings-theme-grid" role="radiogroup" aria-label={t('language.title')}>
+          {LANGUAGES.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={language === option.id}
+              className={`settings-theme-card ${language === option.id ? 'active' : ''}`}
+              onClick={() => onLanguageChange?.(option.id)}
+            >
+              <span className="settings-lang-code" aria-hidden="true">{option.short}</span>
               <span>{option.label}</span>
             </button>
           ))}
@@ -73,33 +139,75 @@ export const SettingsPage = ({
 
       <section className="settings-section" aria-labelledby="settings-notifications">
         <div className="settings-section-head">
-          <h2 id="settings-notifications"><Icon name="calendar" size={18} /> Notifikasi</h2>
-          <p>Pengingat tantangan harian di perangkat ini.</p>
+          <h2 id="settings-notifications"><Icon name="calendar" size={18} /> {t('notifications.title')}</h2>
+          <p>{notifHint || t('notifications.desc')}</p>
         </div>
-        <label className="settings-row">
-          <div className="settings-row-text">
-            <strong>Pengingat harian</strong>
-            <span className="settings-row-sub">{notifHint}</span>
-          </div>
-          <input
-            type="checkbox"
-            role="switch"
-            className="settings-switch"
-            checked={Boolean(dailyNotif)}
-            disabled={!notifSupported || notifPermission === 'denied'}
-            onChange={(e) => onToggleDailyNotif?.(e.target.checked)}
-            aria-label="Aktifkan pengingat harian"
+        <div className="settings-list">
+          <NotifRow
+            label={t('notifications.daily')}
+            hint={`${t('notifications.dailyHint')} ${notifPrefs.daily ? `(${t('notifications.active')})` : `(${t('notifications.inactive')})`}`}
+            checked={notifPrefs.daily}
+            disabled={notifDisabled}
+            onChange={(next) => onToggleNotif?.('daily', next)}
           />
-        </label>
+          <NotifRow
+            label={t('notifications.duel')}
+            hint={t('notifications.duelHint')}
+            checked={notifPrefs.duel}
+            disabled={notifDisabled}
+            onChange={(next) => onToggleNotif?.('duel', next)}
+          />
+          <NotifRow
+            label={t('notifications.friend')}
+            hint={t('notifications.friendHint')}
+            checked={notifPrefs.friend}
+            disabled={notifDisabled}
+            onChange={(next) => onToggleNotif?.('friend', next)}
+          />
+        </div>
       </section>
+
+      {user && (
+        <section className="settings-section" aria-labelledby="settings-account">
+          <div className="settings-section-head">
+            <h2 id="settings-account"><Icon name="shield" size={18} /> {t('account.title')}</h2>
+            <p>{t('account.desc')}</p>
+          </div>
+          <div className="settings-list">
+            <div className="settings-row">
+              <div className="settings-row-text">
+                <strong>{t('account.password')}</strong>
+                <span className="settings-row-sub">{t('account.passwordDesc')}</span>
+              </div>
+              <button type="button" className="settings-link-btn" onClick={() => onNavigate?.('profile')}>
+                {t('account.openProfile')}
+              </button>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-text">
+                <strong>{t('account.logoutOthers')}</strong>
+                <span className="settings-row-sub">{t('account.logoutOthersDesc')}</span>
+              </div>
+              <button type="button" className="settings-link-btn danger" disabled={loggingOutOthers} onClick={handleLogoutOthers}>
+                {loggingOutOthers ? '...' : t('account.logoutOthers')}
+              </button>
+            </div>
+          </div>
+          {accountNotice && (
+            <p className={`settings-done ${accountNotice.type === 'error' ? 'settings-failed' : ''}`} role="status">
+              {accountNotice.text}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="settings-section settings-danger" aria-labelledby="settings-data">
         <div className="settings-section-head">
-          <h2 id="settings-data"><Icon name="database" size={18} /> Data</h2>
-          <p>Reset progress lokal di perangkat ini. XP dan reward yang sudah tersimpan di server tidak dihapus.</p>
+          <h2 id="settings-data"><Icon name="database" size={18} /> {t('data.title')}</h2>
+          <p>{t('data.desc')}</p>
         </div>
         <label className="settings-reset-label" htmlFor="reset-confirm">
-          Ketik <strong>RESET</strong> untuk konfirmasi
+          {t('data.confirm')} <strong>RESET</strong> {t('data.confirmAfter')}
         </label>
         <div className="settings-reset-row">
           <input
@@ -111,10 +219,10 @@ export const SettingsPage = ({
             autoComplete="off"
           />
           <button type="button" className="settings-danger-btn" disabled={!canReset} onClick={handleReset}>
-            <Icon name="refresh" size={16} /> Reset Progress
+            <Icon name="refresh" size={16} /> {t('data.reset')}
           </button>
         </div>
-        {resetDone && <p className="settings-done" role="status">Progress lokal sudah direset.</p>}
+        {resetDone && <p className="settings-done" role="status">{t('data.done')}</p>}
       </section>
     </div>
   );

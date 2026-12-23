@@ -36,6 +36,7 @@ import {
   verifyPassword,
   createSession,
   destroySession,
+  destroyOtherSessions,
   getAuthUser,
   setSessionCookie,
   clearSessionCookie,
@@ -221,6 +222,13 @@ export const handleApi = async (req, res, url) => {
       await destroySession(db, req);
       clearSessionCookie(res);
       return json(res, 200, { ok: true });
+    }
+
+    if (pathname === '/api/auth/logout-all' && method === 'POST') {
+      const user = await getAuthUser(db, req);
+      if (!user) return json(res, 401, { error: 'unauthorized', message: 'Silakan masuk terlebih dahulu.' });
+      const removed = await destroyOtherSessions(db, req);
+      return json(res, 200, { ok: true, removed });
     }
 
     if (pathname === '/api/auth/me' && method === 'GET') {

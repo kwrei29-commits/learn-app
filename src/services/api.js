@@ -96,6 +96,7 @@ export const api = {
   claimAchievement: (achievementId) => request(`/api/achievements/${encodeURIComponent(achievementId)}/claim`, { method: 'POST', body: {} }),
   claimQuizReward: (payload) => request('/api/quiz/claim', { method: 'POST', body: payload }),
   changePassword: (payload) => request('/api/auth/password', { method: 'POST', body: payload }),
+  logoutOtherDevices: () => request('/api/auth/logout-all', { method: 'POST', body: {} }),
   uploadAvatar: (file) => uploadRequest('/api/profile/avatar', file),
 
   // social / duel

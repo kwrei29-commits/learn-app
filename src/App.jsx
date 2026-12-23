@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { Header } from './components/Layout/Header';
 import { Dashboard } from './components/Dashboard/Dashboard';
 import { useAuth } from './context/AuthContext';
 import { LEARNING_CATEGORIES } from './data/learningCategories';
 import { usePushNotifications } from './hooks/usePushNotifications';
+import { readLanguage, LANGUAGE_KEY } from './i18n';
 import { api } from './services/api';
 import './styles/index.css';
 
@@ -46,7 +47,7 @@ const readPendingView = () => {
 };
 
 const THEME_KEY = 'learnhub-theme';
-const DAILY_NOTIF_KEY = 'learnhub-daily-notif';
+const NOTIF_KEY = 'learnhub-notif-prefs';
 const getSystemDark = () => (typeof window !== 'undefined' && window.matchMedia
   ? window.matchMedia('(prefers-color-scheme: dark)').matches
   : false);
@@ -57,8 +58,13 @@ const readTheme = () => {
   } catch { /* storage blocked */ }
   return 'system';
 };
-const readDailyNotif = () => {
-  try { return localStorage.getItem(DAILY_NOTIF_KEY) === '1'; } catch { return false; }
+const readNotifPrefs = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(NOTIF_KEY) || 'null');
+    return { daily: Boolean(parsed?.daily), duel: Boolean(parsed?.duel), friend: Boolean(parsed?.friend) };
+  } catch {
+    return { daily: false, duel: false, friend: false };
+  }
 };
 
 function App() {
@@ -67,9 +73,11 @@ function App() {
   const [pendingView, setPendingView] = useState(readPendingView);
   const [theme, setTheme] = useState(readTheme);
   const [systemDark, setSystemDark] = useState(getSystemDark);
-  const [dailyNotif, setDailyNotif] = useState(readDailyNotif);
+  const [language, setLanguage] = useState(readLanguage);
+  const [notifPrefs, setNotifPrefs] = useState(readNotifPrefs);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstall, setShowInstall] = useState(false);
+  const seenNotifRef = useRef(null);
   const isDark = theme === 'dark' || (theme === 'system' && systemDark);
 
   // Push notifications untuk daily challenge.
@@ -94,19 +102,69 @@ function App() {
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked */ }
   }, [theme, isDark]);
 
-  const toggleDailyNotif = useCallback(async (next) => {
-    if (next) {
-      const granted = notifPermission === 'granted' || await requestPermission();
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try { localStorage.setItem(LANGUAGE_KEY, language); } catch { /* storage blocked */ }
+  }, [language]);
+
+  const toggleNotif = useCallback(async (key, next) => {
+    if (next && notifPermission !== 'granted') {
+      const granted = await requestPermission();
       if (!granted) return;
     }
-    setDailyNotif(next);
-    try { localStorage.setItem(DAILY_NOTIF_KEY, next ? '1' : '0'); } catch { /* storage blocked */ }
+    setNotifPrefs((prev) => {
+      const updated = { ...prev, [key]: next };
+      try { localStorage.setItem(NOTIF_KEY, JSON.stringify(updated)); } catch { /* storage blocked */ }
+      return updated;
+    });
   }, [notifPermission, requestPermission]);
 
   // Toggle daily notification schedule when auth state changes
   useEffect(() => {
-    setDailyNotificationEnabled(Boolean(user) && dailyNotif);
-  }, [user, dailyNotif, setDailyNotificationEnabled]);
+    setDailyNotificationEnabled(Boolean(user) && notifPrefs.daily);
+  }, [user, notifPrefs.daily, setDailyNotificationEnabled]);
+
+  // Notify about new duel invites / friend requests while the app is open.
+  useEffect(() => {
+    if (!user || (!notifPrefs.duel && !notifPrefs.friend)) return undefined;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return undefined;
+
+    let stopped = false;
+    const show = async (title, body) => {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        await registration.showNotification(title, { body, icon: '/favicon.svg', tag: `learnhub-${title}` });
+      } catch {
+        try { new Notification(title, { body, icon: '/favicon.svg' }); } catch { /* not supported */ }
+      }
+    };
+
+    const check = async () => {
+      try {
+        const [notes, requests] = await Promise.all([
+          notifPrefs.duel ? api.listNotifications() : Promise.resolve(null),
+          notifPrefs.friend ? api.listFriendRequests() : Promise.resolve(null),
+        ]);
+        if (stopped) return;
+        const duelIds = new Set((notes?.duelInvites || []).map((item) => item.id));
+        const friendIds = new Set((requests?.incoming || []).map((item) => item.id));
+        const previous = seenNotifRef.current;
+        if (previous) {
+          if ([...duelIds].some((id) => !previous.duel.has(id))) {
+            show('Tantangan duel baru', 'Ada teman yang menantangmu duel. Buka Quiz Duel untuk merespons.');
+          }
+          if ([...friendIds].some((id) => !previous.friend.has(id))) {
+            show('Permintaan teman baru', 'Seseorang ingin berteman denganmu. Buka halaman Teman.');
+          }
+        }
+        seenNotifRef.current = { duel: duelIds, friend: friendIds };
+      } catch { /* offline / unauthorized */ }
+    };
+
+    check();
+    const id = setInterval(check, 20000);
+    return () => { stopped = true; clearInterval(id); };
+  }, [user, notifPrefs.duel, notifPrefs.friend]);
 
   // Presence heartbeat for real online/offline status (only when logged in)
   useEffect(() => {
@@ -253,10 +311,13 @@ function App() {
       return (
         <SettingsPage
           onClose={() => setActiveView('dashboard')}
+          onNavigate={setActiveView}
           theme={theme}
           onThemeChange={setTheme}
-          dailyNotif={dailyNotif}
-          onToggleDailyNotif={toggleDailyNotif}
+          language={language}
+          onLanguageChange={setLanguage}
+          notifPrefs={notifPrefs}
+          onToggleNotif={toggleNotif}
           notifSupported={notifSupported}
           notifPermission={notifPermission}
         />
