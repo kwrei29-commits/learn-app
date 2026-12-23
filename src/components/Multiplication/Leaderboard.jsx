@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../../components/UI/Button';
 import { Icon } from '../../components/UI/Icon';
+import { useLanguage } from '../../context/LanguageContext';
 import { subscribeToLeaderboard } from '../../services/leaderboard';
 import './Leaderboard.css';
 
 export const Leaderboard = () => {
+  const { t, language } = useLanguage();
   const [scores, setScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error] = useState(null);
@@ -24,8 +26,8 @@ export const Leaderboard = () => {
 
   const filteredScores = scores.filter(s => {
     if (period === 'weekly') {
-      const t = Number(s.timestamp) || 0;
-      if (t < Date.now() - 7 * 24 * 60 * 60 * 1000) return false;
+      const ts = Number(s.timestamp) || 0;
+      if (ts < Date.now() - 7 * 24 * 60 * 60 * 1000) return false;
     }
     if (filterMode === 'all') return true;
     if (filterMode === 'practice') return s.mode === 'practice';
@@ -62,10 +64,10 @@ export const Leaderboard = () => {
 
   const getModeLabel = (mode, level) => {
     if (mode === 'practice') {
-      return <><Icon name="pencil" size={14} /> Latihan</>;
+      return <><Icon name="pencil" size={14} /> {t('leaderboard.practiceMode')}</>;
     }
     if (mode === 'game') {
-      return <><Icon name="gamepad" size={14} /> Level {level}</>;
+      return <><Icon name="gamepad" size={14} /> {t('leaderboard.levelMode', { level })}</>;
     }
     return mode;
   };
@@ -73,7 +75,7 @@ export const Leaderboard = () => {
   const formatDate = (timestamp) => {
     if (!timestamp) return '-';
     const date = new Date(timestamp);
-    return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString(language === 'en' ? 'en-US' : 'id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   };
 
   return (
@@ -81,32 +83,34 @@ export const Leaderboard = () => {
       <div className="leaderboard-header">
         <h2><Icon name="trophy" size={22} /> Leaderboard</h2>
         <div className="header-actions">
-          <div className="leaderboard-tabs" role="tablist" aria-label="Periode leaderboard">
-            <button role="tab" aria-selected={period === 'weekly'} className={`lb-tab ${period === 'weekly' ? 'active' : ''}`} onClick={() => setPeriod('weekly')}>Mingguan</button>
-            <button role="tab" aria-selected={period === 'all'} className={`lb-tab ${period === 'all' ? 'active' : ''}`} onClick={() => setPeriod('all')}>Sepanjang Waktu</button>
+          <div className="leaderboard-tabs" role="tablist" aria-label={t('leaderboard.ariaPeriod')}>
+            <button role="tab" aria-selected={period === 'weekly'} className={`lb-tab ${period === 'weekly' ? 'active' : ''}`} onClick={() => setPeriod('weekly')}>{t('leaderboard.weekly')}</button>
+            <button role="tab" aria-selected={period === 'all'} className={`lb-tab ${period === 'all' ? 'active' : ''}`} onClick={() => setPeriod('all')}>{t('leaderboard.allTime')}</button>
           </div>
-          <select value={filterMode} onChange={(e) => setFilterMode(e.target.value)} className="filter-select" aria-label="Filter mode leaderboard">
-            <option value="all">Semua Mode</option>
-            <option value="practice">Latihan Soal</option>
-            <option value="game-1">Level 1: Pemula</option>
-            <option value="game-2">Level 2: Mudah</option>
-            <option value="game-3">Level 3: Sedang</option>
-            <option value="game-4">Level 4: Sulit</option>
-            <option value="game-5">Level 5: Ahli</option>
-            <option value="game-6">Level 6: Master</option>
+          <select value={filterMode} onChange={(e) => setFilterMode(e.target.value)} className="filter-select" aria-label={t('leaderboard.ariaFilter')}>
+            <option value="all">{t('leaderboard.allModes')}</option>
+            <option value="practice">{t('leaderboard.practice')}</option>
+            <option value="game-1">{t('leaderboard.level1')}</option>
+            <option value="game-2">{t('leaderboard.level2')}</option>
+            <option value="game-3">{t('leaderboard.level3')}</option>
+            <option value="game-4">{t('leaderboard.level4')}</option>
+            <option value="game-5">{t('leaderboard.level5')}</option>
+            <option value="game-6">{t('leaderboard.level6')}</option>
           </select>
           <Button variant="ghost" size="sm" onClick={() => setShowNameModal(true)}>
-            <Icon name="pencil" size={15} /> Ganti Nama
+            <Icon name="pencil" size={15} /> {t('leaderboard.changeName')}
           </Button>
         </div>
       </div>
       {myName && (
         <div className="my-rank-banner" aria-live="polite">
-          {myRank > 0 ? <>Peringkat kamu: <strong>#{myRank}</strong> ({period === 'weekly' ? 'mingguan' : 'all-time'})</> : <>Kamu belum masuk ranking periode ini.</>}
+          {myRank > 0
+            ? t('leaderboard.myRank', { rank: myRank, period: period === 'weekly' ? t('leaderboard.periodWeekly') : t('leaderboard.periodAll') })
+            : t('leaderboard.notRanked')}
         </div>
       )}
 
-      {loading && <div className="loading">Memuat leaderboard...</div>}
+      {loading && <div className="loading">{t('leaderboard.loading')}</div>}
 
       {error && <div className="error">Error: {error}</div>}
 
@@ -116,16 +120,16 @@ export const Leaderboard = () => {
             <thead>
               <tr>
                 <th>#</th>
-                <th>Nama</th>
-                <th>Mode</th>
-                <th>Skor</th>
-                <th>Detail</th>
-                <th>Waktu</th>
+                <th>{t('leaderboard.name')}</th>
+                <th>{t('leaderboard.mode')}</th>
+                <th>{t('leaderboard.score')}</th>
+                <th>{t('leaderboard.detail')}</th>
+                <th>{t('leaderboard.time')}</th>
               </tr>
             </thead>
             <tbody>
               {rankedScores.length === 0 ? (
-                <tr><td colSpan="6" className="empty">{period === 'weekly' ? 'Belum ada skor minggu ini. Coba lihat "Sepanjang Waktu".' : 'Belum ada skor. Main dulu!'}</td></tr>
+                <tr><td colSpan="6" className="empty">{period === 'weekly' ? t('leaderboard.emptyWeekly') : t('leaderboard.emptyAll')}</td></tr>
               ) : (
                 rankedScores.map((score, index) => (
                   <tr key={score.id} className={`${index < 3 ? 'top-3' : ''} ${myName && (score.username || '').trim().toLowerCase() === myName ? 'is-me' : ''}`}>
@@ -135,7 +139,7 @@ export const Leaderboard = () => {
                       {index === 2 && <Icon name="medal" size={18} />}
                       {index >= 3 && `#${index + 1}`}
                     </td>
-                    <td className="username">{score.username || 'Anonim'}</td>
+                    <td className="username">{score.username || t('leaderboard.anonymous')}</td>
                     <td className="mode">{getModeLabel(score.mode, score.level)}</td>
                     <td className="score">{score.score?.toLocaleString() || 0}</td>
                     <td className="details">
@@ -162,28 +166,28 @@ export const Leaderboard = () => {
         </div>
       )}
 
-      <Modal isOpen={showNameModal} onClose={() => setShowNameModal(false)} title="Nama Pemain" size="sm">
-        <p style={{marginBottom: '16px'}}>Masukkan nama untuk leaderboard:</p>
+      <Modal isOpen={showNameModal} onClose={() => setShowNameModal(false)} title={t('leaderboard.nameTitle')} size="sm" closeLabel={t('leaderboard.close')}>
+        <p style={{marginBottom: '16px'}}>{t('leaderboard.nameDesc')}</p>
         <input
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          placeholder="Nama kamu..."
+          placeholder={t('leaderboard.namePlaceholder')}
           className="name-input"
           autoFocus
           maxLength={20}
           onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
         />
         <div className="modal-actions">
-          <Button variant="primary" onClick={handleSaveName} fullWidth>Simpan</Button>
-          <Button variant="ghost" onClick={() => setShowNameModal(false)} fullWidth>Nanti</Button>
+          <Button variant="primary" onClick={handleSaveName} fullWidth>{t('leaderboard.save')}</Button>
+          <Button variant="ghost" onClick={() => setShowNameModal(false)} fullWidth>{t('leaderboard.later')}</Button>
         </div>
       </Modal>
     </div>
   );
 };
 
-const Modal = ({ isOpen, onClose, title, size = 'md', closeOnOverlay = true, showCloseButton = true, children }) => {
+const Modal = ({ isOpen, onClose, title, size = 'md', closeOnOverlay = true, showCloseButton = true, closeLabel = 'Close', children }) => {
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = (e) => { if (e.key === 'Escape') onClose(); };
@@ -199,7 +203,7 @@ const Modal = ({ isOpen, onClose, title, size = 'md', closeOnOverlay = true, sho
         <div className="modal-header">
           <h3>{title}</h3>
           {showCloseButton && (
-            <button className="modal-close" onClick={onClose} aria-label="Tutup">
+            <button className="modal-close" onClick={onClose} aria-label={closeLabel}>
               <Icon name="close" size={18} />
             </button>
           )}
