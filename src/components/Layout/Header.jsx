@@ -314,25 +314,25 @@ export const Header = ({ isDark, onToggleTheme, activeView, onNavigate }) => {
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'leaderboard' ? 'active' : ''}`} role="menuitem" onClick={() => go('leaderboard')}>
                   <Icon name="trophy" size={18} className="dropdown-item-icon" />
-                  <span className="dropdown-item-label">Leaderboard</span>
+                  <span className="dropdown-item-label">{t('nav.leaderboard')}</span>
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'badges' ? 'active' : ''}`} role="menuitem" onClick={() => go('badges')}>
                   <Icon name="award" size={18} className="dropdown-item-icon" />
-                  <span className="dropdown-item-label">Koleksi Badge</span>
+                  <span className="dropdown-item-label">{t('nav.badges')}</span>
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'friends' ? 'active' : ''}`} role="menuitem" onClick={() => go('friends')}>
                   <Icon name="users" size={18} className="dropdown-item-icon" />
-                  <span className="dropdown-item-label">Teman</span>
+                  <span className="dropdown-item-label">{t('nav.friends')}</span>
                   {!user && <span className="dropdown-item-hint">{t('nav.needLogin')}</span>}
                 </button>
                 <button type="button" className={`dropdown-item ${(activeView === 'duel' || activeView?.startsWith?.('duel-')) ? 'active' : ''}`} role="menuitem" onClick={() => go('duel')}>
                   <Icon name="swords" size={18} className="dropdown-item-icon" />
-                  <span className="dropdown-item-label">Quiz Duel</span>
+                  <span className="dropdown-item-label">{t('nav.duel')}</span>
                   {!user && <span className="dropdown-item-hint">{t('nav.needLogin')}</span>}
                 </button>
                 <button type="button" className={`dropdown-item ${activeView === 'settings' ? 'active' : ''}`} role="menuitem" onClick={() => go('settings')}>
                   <Icon name="settings" size={18} className="dropdown-item-icon" />
-                  <span className="dropdown-item-label">Pengaturan</span>
+                  <span className="dropdown-item-label">{t('nav.settings')}</span>
                 </button>
 
                 <div className="dropdown-divider" />
