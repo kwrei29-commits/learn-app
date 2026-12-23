@@ -98,7 +98,12 @@ export const CATEGORY_CONTENT = {
           { q: '"I am hungry" artinya...', options: ['Saya haus', 'Saya lapar', 'Saya lelah', 'Saya marah'], answer: 1, explain: 'Hungry = lapar (thirsty = haus).' },
           { q: 'Kata "teacher" berarti...', options: ['Murid', 'Dokter', 'Guru', 'Petani'], answer: 2, explain: 'Teacher = guru.' },
           { q: 'Pilih arti "borrow".', options: ['Meminjam', 'Meminjamkan', 'Membeli', 'Membuang'], answer: 0, explain: 'Borrow = meminjam (lend = meminjamkan).' },
-          { q: 'Lawan kata "before" adalah...', options: ['After', 'Again', 'Already', 'Around'], answer: 0, explain: 'Before (sebelum) lawannya after (sesudah).' }
+          { q: 'Lawan kata "before" adalah...', options: ['After', 'Again', 'Already', 'Around'], answer: 0, explain: 'Before (sebelum) lawannya after (sesudah).' },
+          { q: 'Arti kata "cheap" adalah...', options: ['Mahal', 'Murah', 'Cepat', 'Berat'], answer: 1, explain: 'Cheap = murah, lawannya expensive.' },
+          { q: 'Kata "fast" berarti...', options: ['Lambat', 'Cepat', 'Kuat', 'Panjang'], answer: 1, explain: 'Fast = cepat, lawannya slow.' },
+          { q: 'Pilih kata ganti (pronoun).', options: ['They', 'Run', 'Happy', 'Table'], answer: 0, explain: 'They adalah kata ganti orang.' },
+          { q: 'Lawan kata "big" adalah...', options: ['Small', 'Tall', 'Cold', 'Old'], answer: 0, explain: 'Big (besar) lawannya small (kecil).' },
+          { q: 'Arti kata "listen" adalah...', options: ['Melihat', 'Mendengar', 'Berbicara', 'Menulis'], answer: 1, explain: 'Listen = mendengar.' }
         ]
       },
       grammar: {
@@ -144,7 +149,12 @@ Contoh:
           { q: 'We ___ English now.', options: ['study', 'studies', 'are studying', 'studied'], answer: 2, explain: '"Now" → present continuous: are studying.' },
           { q: 'Pada kalimat "I eat rice", object-nya adalah...', options: ['I', 'eat', 'rice', 'tidak ada'], answer: 2, explain: 'Object adalah yang dikenai aksi: rice.' },
           { q: 'He ___ not like coffee.', options: ['do', 'does', 'is', 'are'], answer: 1, explain: 'Subjek He memakai "does" pada kalimat negatif.' },
-          { q: 'Artikel "an" dipakai sebelum kata yang diawali...', options: ['Bunyi konsonan', 'Bunyi vokal', 'Huruf kapital', 'Angka'], answer: 1, explain: '"an" untuk bunyi vokal: an apple, an hour.' }
+          { q: 'Artikel "an" dipakai sebelum kata yang diawali...', options: ['Bunyi konsonan', 'Bunyi vokal', 'Huruf kapital', 'Angka'], answer: 1, explain: '"an" untuk bunyi vokal: an apple, an hour.' },
+          { q: 'Pilih artikel yang tepat: ___ umbrella', options: ['a', 'an', 'the', 'some'], answer: 1, explain: '"Umbrella" diawali bunyi vokal → an.' },
+          { q: 'My sister ___ to music every night.', options: ['listen', 'listens', 'listening', 'listened'], answer: 1, explain: 'Subjek My sister (she) → listens.' },
+          { q: 'We ___ happy today.', options: ['is', 'am', 'are', 'be'], answer: 2, explain: 'Subjek We memakai "are".' },
+          { q: '___ students in the class are smart.', options: ['A', 'An', 'The', 'Some'], answer: 2, explain: 'Kelompok yang spesifik memakai "the".' },
+          { q: 'I ___ a student.', options: ['is', 'am', 'are', 'be'], answer: 1, explain: 'Subjek I memakai "am".' }
         ]
       },
       tenses: {
@@ -196,7 +206,12 @@ Rumus: S + will + V1`,
           { q: 'My father ___ coffee every morning.', options: ['drink', 'drinks', 'drinking', 'drank'], answer: 1, explain: 'Kebiasaan → simple present; My father → drinks.' },
           { q: 'They were playing when it ___ to rain.', options: ['start', 'starts', 'started', 'starting'], answer: 2, explain: 'Kejadian tiba-tiba di masa lalu → simple past (started).' },
           { q: 'I have ___ this movie twice.', options: ['see', 'saw', 'seen', 'seeing'], answer: 2, explain: 'Present perfect: have + V3 (seen).' },
-          { q: 'She ___ dinner right now.', options: ['cooks', 'cooked', 'is cooking', 'will cook'], answer: 2, explain: '"Right now" → present continuous: is cooking.' }
+          { q: 'She ___ dinner right now.', options: ['cooks', 'cooked', 'is cooking', 'will cook'], answer: 2, explain: '"Right now" → present continuous: is cooking.' },
+          { q: 'She ___ TV when I arrived.', options: ['watches', 'was watching', 'is watching', 'will watch'], answer: 1, explain: 'Kejadian sedang berlangsung di masa lalu → was watching.' },
+          { q: 'I have ___ my homework.', options: ['do', 'did', 'done', 'doing'], answer: 2, explain: 'Present perfect: have + V3 (done).' },
+          { q: 'We ___ to the museum last week.', options: ['go', 'goes', 'went', 'will go'], answer: 2, explain: '"Last week" → simple past (went).' },
+          { q: 'Listen! The baby ___ .', options: ['cries', 'cried', 'is crying', 'will cry'], answer: 2, explain: '"Listen!" menandakan kejadian sekarang → is crying.' },
+          { q: 'Next year, I ___ 15 years old.', options: ['am', 'was', 'will be', 'have been'], answer: 2, explain: '"Next year" → future: will be.' }
         ]
       },
       reading: {
@@ -213,6 +228,11 @@ Pertanyaan kunci:
 • How does he go to school? → By bicycle.
 • What does he do before sleeping? → He reads a book.`,
             tip: 'Baca pertanyaan dulu, lalu cari kata kuncinya di teks.'
+          },
+          {
+            title: 'The Lost Kite',
+            content: `Last Sunday, Sari went to the park with her brother. They flew a red kite. Suddenly the wind blew it into a tree. Sari's brother climbed the tree and got it back. They laughed and flew the kite again until sunset.`,
+            tip: 'Perhatikan kata waktu (last Sunday, suddenly, until sunset) untuk menjawab pertanyaan.'
           }
         ],
         quiz: [
@@ -230,7 +250,12 @@ Pertanyaan kunci:
           { q: 'Which activity is NOT mentioned in the text?', options: ['Taking a shower', 'Having breakfast', 'Doing homework', 'Watching TV'], answer: 3, explain: 'Menonton TV tidak disebutkan.' },
           { q: 'The word "homework" means...', options: ['Pekerjaan rumah', 'Rumah sekolah', 'Pekerjaan kantor', 'Tugas kelompok'], answer: 0, explain: 'Homework = tugas/pekerjaan rumah.' },
           { q: '"He studies until 1 p.m." artinya Andi belajar...', options: ['Mulai jam 1', 'Sampai jam 1 siang', 'Selama 1 jam', 'Jam 1 malam'], answer: 1, explain: 'Until 1 p.m. = sampai pukul 13.00.' },
-          { q: 'Andi wakes up at 5 a.m. and sleeps at...', options: ['8 p.m.', '9 p.m.', '10 p.m.', '11 p.m.'], answer: 1, explain: 'Teks: "sleeping at 9 p.m."' }
+          { q: 'Andi wakes up at 5 a.m. and sleeps at...', options: ['8 p.m.', '9 p.m.', '10 p.m.', '11 p.m.'], answer: 1, explain: 'Teks: "sleeping at 9 p.m."' },
+          { q: 'When did Sari go to the park?', options: ['Last Sunday', 'Yesterday', 'Last Monday', 'This morning'], answer: 0, explain: 'Teks: "Last Sunday, Sari went to the park".' },
+          { q: 'What color was the kite?', options: ['Blue', 'Red', 'Green', 'Yellow'], answer: 1, explain: 'Teks: "They flew a red kite."' },
+          { q: 'What happened to the kite?', options: ['It flew away', 'It got stuck in a tree', 'It broke', 'It fell in water'], answer: 1, explain: 'Teks: "the wind blew it into a tree".' },
+          { q: 'Who climbed the tree?', options: ['Sari', 'Her brother', 'Her father', 'A stranger'], answer: 1, explain: 'Teks: "Sari\'s brother climbed the tree".' },
+          { q: 'How long did they fly the kite?', options: ['Until sunset', 'One hour', 'Until noon', 'All night'], answer: 0, explain: 'Teks: "until sunset".' }
         ]
       },
       listening: {
@@ -266,7 +291,12 @@ Cara berlatih: baca frasa dengan suara keras, rekam, lalu dengarkan ulang.`,
           { q: '"Excuse me" biasanya diucapkan saat...', options: ['Permisi', 'Berterima kasih', 'Marah', 'Tidur'], answer: 0, explain: 'Excuse me = permisi/maaf.' },
           { q: '"Speak louder, please" artinya...', options: ['Bicara lebih pelan', 'Bicara lebih keras', 'Berhenti bicara', 'Tulis saja'], answer: 1, explain: 'Louder = lebih keras.' },
           { q: '"I don\'t understand" berarti...', options: ['Saya mengerti', 'Saya tidak mengerti', 'Saya setuju', 'Saya lapar'], answer: 1, explain: 'Don\'t understand = tidak mengerti.' },
-          { q: '"Could you repeat that?" artinya...', options: ['Bisa diulangi?', 'Bisa dibayar?', 'Bisa dihapus?', 'Bisa dilihat?'], answer: 0, explain: 'Repeat = ulangi.' }
+          { q: '"Could you repeat that?" artinya...', options: ['Bisa diulangi?', 'Bisa dibayar?', 'Bisa dihapus?', 'Bisa dilihat?'], answer: 0, explain: 'Repeat = ulangi.' },
+          { q: '"Open the window, please" artinya...', options: ['Tolong buka jendela', 'Tolong tutup jendela', 'Tolong nyalakan lampu', 'Tolong bersihkan meja'], answer: 0, explain: 'Open = buka, window = jendela.' },
+          { q: '"Close the door" berarti...', options: ['Buka pintu', 'Tutup pintu', 'Kunci pintu', 'Ketuk pintu'], answer: 1, explain: 'Close = tutup, door = pintu.' },
+          { q: '"May I come in?" artinya...', options: ['Boleh saya masuk?', 'Boleh saya keluar?', 'Saya mau pulang', 'Saya sudah datang'], answer: 0, explain: 'Come in = masuk.' },
+          { q: '"Good luck!" diucapkan saat...', options: ['Mendoakan keberhasilan', 'Berpisah selamanya', 'Marah', 'Tidur'], answer: 0, explain: 'Good luck = semoga berhasil.' },
+          { q: '"I am fine, thank you" artinya...', options: ['Saya baik, terima kasih', 'Saya sakit', 'Saya lapar', 'Saya sibuk'], answer: 0, explain: 'Fine = baik.' }
         ]
       }
     }
