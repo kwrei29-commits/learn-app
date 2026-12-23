@@ -346,4 +346,99 @@ Saving energy = protecting the environment.`,
       { q: 'Solar panels are placed on roofs to...', options: ['Capture sunlight', 'Hold rain', 'Store water', 'Reflect wind'], answer: 0, explain: 'Solar panels capture sunlight.' },
     ],
   },
+  'sains:experiments': {
+    materials: [
+      {
+        title: 'Volcano Experiment',
+        content: `Tools & materials:
+• Baking soda
+• Vinegar
+• Food coloring
+• Small container
+
+Steps:
+1. Put baking soda in the container
+2. Add coloring
+3. Slowly pour vinegar
+4. Foam erupts like a volcano!
+
+Explanation: vinegar (acid) + baking soda (base) produces CO₂ gas that forms the foam.`,
+        tip: 'Do it somewhere easy to clean.',
+      },
+      {
+        title: 'Floating Egg Experiment',
+        content: `Tools & materials:
+• Egg
+• Water
+• Salt
+• Clear glass
+
+Steps:
+1. Fill the glass with water, add the egg → it sinks
+2. Add salt while stirring
+3. The egg floats!
+
+Explanation: salt makes water denser (higher density), pushing the egg up.`,
+        tip: 'The more salt, the easier the egg floats.',
+      },
+    ],
+    quiz: [
+      { q: 'The gas produced by vinegar + baking soda is...', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'], answer: 1, explain: 'Acid-base reactions produce CO₂.' },
+      { q: 'The egg floats in salt water because...', options: ['The egg is lighter', 'Salt water is denser', 'Salt absorbs the egg', 'The water gets hot'], answer: 1, explain: 'Salt water has higher density.' },
+      { q: 'Vinegar is...', options: ['A base', 'An acid', 'Neutral', 'A salt'], answer: 1, explain: 'Vinegar contains acetic acid.' },
+      { q: 'Baking soda is...', options: ['Acidic', 'Basic', 'Neutral', 'Metal'], answer: 1, explain: 'Baking soda is a base.' },
+      { q: 'Experiments should be done...', options: ['Without supervision', 'In a safe place', 'In bed', 'With dangerous materials'], answer: 1, explain: 'Safety first.' },
+      { q: 'Vinegar + baking soda produces...', options: ['Foam/gas', 'Fire', 'Ice', 'Metal'], answer: 0, explain: 'CO₂ gas forms the foam.' },
+      { q: 'The food coloring in the volcano experiment...', options: ['Makes it look nicer', 'Adds gas', 'Makes heat', 'Reduces foam'], answer: 0, explain: 'It is only for visual effect.' },
+      { q: 'Salt water is... than plain water', options: ['Denser', 'Less dense', 'The same', 'Zero'], answer: 0, explain: 'Salt increases density.' },
+      { q: 'The egg sinks in plain water because...', options: ['It is denser than water', 'Water is denser', 'The egg is hollow', 'The water is too warm'], answer: 0, explain: 'The egg is denser than plain water.' },
+      { q: 'Water becomes denser if...', options: ['Salt is added', 'An egg is added', 'It is heated', 'Air is added'], answer: 0, explain: 'Salt raises density.' },
+      { q: 'Experiments should be done in a place that is...', options: ['Easy to clean', 'Messy', 'Dark', "The neighbor's house"], answer: 0, explain: 'Safe and easy to clean.' },
+      { q: 'Acid + base produces...', options: ['Salt & water (neutralization)', 'Fire', 'Ice', 'Iron'], answer: 0, explain: 'Neutralization yields salt and water.' },
+      { q: 'The acid + base reaction is called...', options: ['Neutralization', 'Oxidation', 'Freezing', 'Evaporation'], answer: 0, explain: 'Acid and base neutralize each other.' },
+      { q: 'A natural food-coloring alternative is...', options: ['Turmeric', 'Stone', 'Sand', 'Glass'], answer: 0, explain: 'Turmeric gives a natural yellow.' },
+      { q: 'After the experiment, tools and materials should be...', options: ['Cleaned & stored', 'Left messy', 'Thrown anywhere', 'Hidden'], answer: 0, explain: 'Tidy up after the experiment.' },
+      { q: 'Experiments should be repeated to...', options: ['Ensure consistent results', 'Waste time', 'Add dirt', 'Change the goal'], answer: 0, explain: 'Repetition increases confidence.' },
+      { q: 'The variable intentionally changed is called...', options: ['The independent variable', 'The dependent variable', 'The control variable', 'A constant'], answer: 0, explain: 'Independent variable = what the researcher changes.' },
+      { q: 'Observations should be...', options: ['Recorded', 'Forgotten', 'Guessed', 'Discarded'], answer: 0, explain: 'Recording makes data analyzable.' },
+      { q: 'The more salt, the egg...', options: ['Easier to float', 'Faster to sink', 'Heavier', 'Disappears'], answer: 0, explain: 'Denser water pushes the egg up.' },
+    ],
+  },
+  'sains:discoveries': {
+    materials: [
+      {
+        title: 'Inventions That Changed the World',
+        content: `• The wheel → transportation
+• Electricity (Michael Faraday) → lighting & technology
+• Telephone (Alexander Graham Bell) → long-distance communication
+• Light bulb (Thomas Edison) → light at night
+• Penicillin (Alexander Fleming) → the first antibiotic
+• Internet → global connection
+
+Every invention is born from curiosity and repeated experiments.`,
+        tip: 'Big discoveries need many failures.',
+      },
+    ],
+    quiz: [
+      { q: 'The inventor of the light bulb is...', options: ['Faraday', 'Edison', 'Bell', 'Fleming'], answer: 1, explain: 'Thomas Edison perfected the light bulb.' },
+      { q: 'Penicillin was discovered by...', options: ['Alexander Fleming', 'Isaac Newton', 'Albert Einstein', 'Nikola Tesla'], answer: 0, explain: 'Fleming discovered penicillin (an antibiotic).' },
+      { q: 'The telephone was invented by...', options: ['Edison', 'Bell', 'Faraday', 'Newton'], answer: 1, explain: 'Alexander Graham Bell.' },
+      { q: 'The invention of the wheel helps with...', options: ['Communication', 'Transportation', 'Lighting', 'Medicine'], answer: 1, explain: 'The wheel revolutionized transport.' },
+      { q: 'Big inventions usually come from...', options: ['Luck alone', 'Curiosity & experiments', 'Sleep', 'Memorizing'], answer: 1, explain: 'They need curiosity and experiments.' },
+      { q: 'Modern electricity is linked to...', options: ['Michael Faraday', 'Thomas Edison', 'Bell', 'Fleming'], answer: 0, explain: 'Faraday contributed greatly to electricity.' },
+      { q: 'Penicillin is a kind of...', options: ['Antibiotic', 'Vitamin', 'Vaccine', 'Drink'], answer: 0, explain: 'Penicillin was the first antibiotic.' },
+      { q: 'The internet is useful for...', options: ['Global connection', 'Cooking', 'Lighting', 'Planting'], answer: 0, explain: 'The internet connects the world.' },
+      { q: 'The wheel first helped the field of...', options: ['Transportation', 'Medicine', 'Computers', 'Communication'], answer: 0, explain: 'The wheel made movement easier.' },
+      { q: 'The impact of the light bulb on life...', options: ['Night activities', 'Flight', 'Voice communication', 'Medicine'], answer: 0, explain: 'Lamps allow activity at night.' },
+      { q: 'The telephone changed...', options: ['Long-distance communication', 'Transportation', 'Lighting', 'Agriculture'], answer: 0, explain: 'The telephone revolutionized communication.' },
+      { q: 'An important attitude for an inventor is...', options: ['Persistence', 'Boredom', 'Fear of failure', 'Laziness'], answer: 0, explain: 'Invention needs persistence.' },
+      { q: 'The discoverer of gravity theory was...', options: ['Isaac Newton', 'Edison', 'Bell', 'Fleming'], answer: 0, explain: 'Newton formulated the law of gravity.' },
+      { q: 'Albert Einstein is known for...', options: ['The theory of relativity', 'The light bulb', 'The telephone', 'Penicillin'], answer: 0, explain: 'Relativity is Einstein\'s main contribution.' },
+      { q: 'Nikola Tesla contributed a lot to...', options: ['Electricity', 'The telephone', 'Antibiotics', 'The wheel'], answer: 0, explain: 'Tesla developed alternating current.' },
+      { q: 'Isaac Newton formulated...', options: ['The law of gravity', 'The light bulb', 'The telephone', 'Penicillin'], answer: 0, explain: 'Newton is known for the law of gravity.' },
+      { q: 'Albert Einstein is known for...', options: ['The theory of relativity', 'The light bulb', 'The telephone', 'Penicillin'], answer: 0, explain: 'Relativity is Einstein\'s main contribution.' },
+      { q: 'Penicillin is useful for...', options: ['Treating bacterial infections', 'Lighting a house', 'Connecting to the internet', 'Turning a wheel'], answer: 0, explain: 'Penicillin is the first antibiotic.' },
+      { q: 'The internet connects...', options: ['The whole world', 'One computer', 'Only one school', 'Only phones'], answer: 0, explain: 'The internet is a global network.' },
+    ],
+  },
 };
