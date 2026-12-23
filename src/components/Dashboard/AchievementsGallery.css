@@ -151,12 +151,30 @@
   border: 1px solid var(--border-light);
   border-radius: var(--radius-full);
   background: var(--bg-card);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .rarity-pill:hover {
   border-color: var(--border-medium);
   background: var(--bg-secondary);
+}
+
+.rarity-pill.active {
+  border-color: var(--rarity-color, var(--color-primary));
+  background: var(--rarity-soft, var(--color-primary-light));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rarity-color, var(--color-primary)) 22%, transparent);
+}
+
+.rarity-pill.active .rarity-name {
+  color: var(--rarity-color, var(--color-primary));
+}
+
+.rarity-pill:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 .rarity-dot {
@@ -1260,10 +1278,21 @@
   }
 
   .rarity-summary {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
     gap: 6px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rarity-summary::-webkit-scrollbar {
+    display: none;
   }
 
   .rarity-pill {
+    flex: 0 0 auto;
     padding: 5px 10px;
     gap: 5px;
   }
@@ -1351,4 +1380,18 @@
   .achievements-gallery .achievement-card:hover {
     transform: none;
   }
+}
+
+/* ---------- Card enter transition (grid/list & filter changes) ---------- */
+.achievements-container .achievement-card {
+  animation: achievementFade 180ms ease-out;
+}
+
+@keyframes achievementFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievements-container .achievement-card { animation: none; }
 }

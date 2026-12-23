@@ -15,7 +15,16 @@ const STATUS_META = {
 };
 
 const STATUS_ORDER = { ready: 0, in_progress: 1, claimed: 2 };
-const CATEGORIES = ['all', 'milestone', 'accuracy', 'streak', 'level', 'game', 'table', 'daily', 'special'];
+const CATEGORY_LABELS = {
+  milestone: 'Milestone',
+  accuracy: 'Akurasi',
+  streak: 'Streak',
+  level: 'Level',
+  game: 'Game',
+  table: 'Tabel',
+  daily: 'Harian',
+  special: 'Spesial',
+};
 const RARITIES = ['all', 'common', 'rare', 'epic', 'legendary', 'mythic'];
 
 const buildAchievements = (progress) => {
@@ -54,6 +63,12 @@ export const AchievementsGallery = ({ onClose }) => {
 
   const achievements = useMemo(() => buildAchievements(progress), [progress]);
 
+  // Category options come from the real achievement data, so an empty category
+  // can never appear in the filter.
+  const categoryOptions = useMemo(() => (
+    [...new Set(ACHIEVEMENTS.map((achievement) => achievement.category).filter(Boolean))].sort()
+  ), []);
+
   const stats = useMemo(() => {
     const byRarity = {};
     RARITIES.filter((rarity) => rarity !== 'all').forEach((rarity) => {
@@ -71,7 +86,7 @@ export const AchievementsGallery = ({ onClose }) => {
       if (achievement.status === 'ready') ready += 1;
     });
 
-    return { total: ACHIEVEMENTS.length, claimed, ready, byRarity };
+    return { total: achievements.length, claimed, ready, byRarity };
   }, [achievements]);
 
   const filteredAchievements = useMemo(() => {
@@ -80,7 +95,8 @@ export const AchievementsGallery = ({ onClose }) => {
       .filter((achievement) => {
         if (filterCategory !== 'all' && achievement.category !== filterCategory) return false;
         if (filterRarity !== 'all' && achievement.rarity !== filterRarity) return false;
-        if (filterStatus !== 'all' && achievement.status !== filterStatus) return false;
+        if (filterStatus === 'unclaimed' && achievement.claimed) return false;
+        if (filterStatus !== 'all' && filterStatus !== 'unclaimed' && achievement.status !== filterStatus) return false;
         if (query) {
           const haystack = `${achievement.name} ${achievement.description}`.toLowerCase();
           if (!haystack.includes(query)) return false;
@@ -237,11 +253,11 @@ export const AchievementsGallery = ({ onClose }) => {
           <div className="summary-bar">
             <div
               className="summary-fill"
-              style={{ width: `${(stats.claimed / stats.total) * 100}%` }}
+              style={{ width: `${stats.total ? (stats.claimed / stats.total) * 100 : 0}%` }}
             ></div>
           </div>
           <div className="summary-percent">
-            {Math.round((stats.claimed / stats.total) * 100)}%
+            {stats.total ? Math.round((stats.claimed / stats.total) * 100) : 0}%
           </div>
         </div>
       </div>
@@ -269,17 +285,21 @@ export const AchievementsGallery = ({ onClose }) => {
           const data = stats.byRarity[rarity];
           const rarityInfo = ACHIEVEMENT_RARITIES[rarity];
           return (
-            <div
+            <button
               key={rarity}
-              className="rarity-pill"
+              type="button"
+              className={`rarity-pill ${filterRarity === rarity ? 'active' : ''}`}
               data-rarity={rarity}
+              aria-pressed={filterRarity === rarity}
+              title={`Filter ${rarityInfo.label}`}
+              onClick={() => setFilterRarity((current) => (current === rarity ? 'all' : rarity))}
             >
               <span className="rarity-dot"></span>
               <span className="rarity-name">{rarityInfo.label}</span>
               <span className="rarity-count">
                 {data.claimed}/{data.total}
               </span>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -294,9 +314,10 @@ export const AchievementsGallery = ({ onClose }) => {
             onChange={(e) => setFilterCategory(e.target.value)}
             className="filter-select"
           >
-            {CATEGORIES.map((cat) => (
+            <option value="all">Semua Kategori</option>
+            {categoryOptions.map((cat) => (
               <option key={cat} value={cat}>
-                {cat === 'all' ? 'Semua Kategori' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                {CATEGORY_LABELS[cat] || cat.charAt(0).toUpperCase() + cat.slice(1)}
               </option>
             ))}
           </select>
@@ -327,9 +348,9 @@ export const AchievementsGallery = ({ onClose }) => {
             className="filter-select"
           >
             <option value="all">Semua Status</option>
+            <option value="claimed">Sudah Didapat ({stats.claimed})</option>
+            <option value="unclaimed">Belum Didapat ({stats.total - stats.claimed})</option>
             <option value="ready">Siap Diklaim ({stats.ready})</option>
-            <option value="in_progress">Sedang Berjalan</option>
-            <option value="claimed">Sudah Diklaim ({stats.claimed})</option>
           </select>
         </div>
 
@@ -347,6 +368,7 @@ export const AchievementsGallery = ({ onClose }) => {
             />
             {searchQuery && (
               <button
+                type="button"
                 className="search-clear"
                 onClick={() => setSearchQuery('')}
                 aria-label="Hapus pencarian"
@@ -392,7 +414,7 @@ export const AchievementsGallery = ({ onClose }) => {
         ) : (
           filteredAchievements.map((achievement, idx) => (
             <AchievementCard
-              key={achievement.id}
+              key={`${viewMode}-${achievement.id}`}
               achievement={achievement}
               index={idx}
               viewMode={viewMode}
