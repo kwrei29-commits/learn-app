@@ -347,7 +347,10 @@
 }
 
 /* quiz-nav-btn primary / secondary — konsisten dengan tombol LearnHub */
-.social-actions .quiz-nav-btn {
+.social-actions .quiz-nav-btn,
+.duel-page .quiz-nav-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 40px;
   padding: 8px 16px;
   border-radius: var(--radius-full);
@@ -364,28 +367,33 @@
   transition: all var(--transition-fast);
 }
 
-.social-actions .quiz-nav-btn.primary {
+.social-actions .quiz-nav-btn.primary,
+.duel-page .quiz-nav-btn.primary {
   background: var(--color-primary);
   color: #fff;
   border-color: var(--color-primary);
 }
 
-.social-actions .quiz-nav-btn.primary:hover:not(:disabled) {
+.social-actions .quiz-nav-btn.primary:hover:not(:disabled),
+.duel-page .quiz-nav-btn.primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
 }
 
-.social-actions .quiz-nav-btn.secondary {
+.social-actions .quiz-nav-btn.secondary,
+.duel-page .quiz-nav-btn.secondary {
   background: var(--bg-secondary);
   border-color: var(--border-light);
 }
 
-.social-actions .quiz-nav-btn.secondary:hover:not(:disabled) {
+.social-actions .quiz-nav-btn.secondary:hover:not(:disabled),
+.duel-page .quiz-nav-btn.secondary:hover:not(:disabled) {
   background: var(--bg-card-hover);
   border-color: var(--border-medium);
 }
 
-.social-actions .quiz-nav-btn:disabled {
+.social-actions .quiz-nav-btn:disabled,
+.duel-page .quiz-nav-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -601,10 +609,15 @@
   background: var(--bg-secondary);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+}
+
+.duel-invite-card .social-actions {
+  flex-shrink: 0;
 }
 
 .duel-invite-meta {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
 }
 
@@ -625,6 +638,51 @@
   gap: 14px;
 }
 
+/* CTA Kirim Tantangan: tombol utama, bukan bar abu-abu selebar panel. */
+.duel-setup .quiz-start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 2px;
+  padding: 12px 20px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--text-inverse);
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.duel-setup .quiz-start-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--color-primary) 32%, transparent);
+}
+
+.duel-setup .quiz-start-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.duel-setup .quiz-start-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.duel-setup .quiz-start-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
 .duel-select {
   width: 100%;
   min-height: 46px;
@@ -640,6 +698,7 @@
 .duel-select:focus {
   outline: none;
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .duel-vs {
