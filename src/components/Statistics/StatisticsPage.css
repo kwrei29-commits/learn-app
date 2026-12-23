@@ -38,34 +38,6 @@
   padding: 8px 0 4px;
 }
 
-.statistics-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-card);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.statistics-back-btn:hover {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-  background: var(--color-primary-light);
-}
-
-.statistics-back-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
 .statistics-title-block {
   flex: 1;
   min-width: 200px;
@@ -383,11 +355,6 @@
   .statistics-header {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .statistics-back-btn {
-    width: 100%;
-    justify-content: center;
   }
 
   .statistics-title-block {

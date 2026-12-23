@@ -351,10 +351,10 @@ export const Profile = ({ onNavigate }) => {
       <div className="profile-topbar">
         <button
           type="button"
-          className="profile-back-btn"
+          className="back-btn"
           onClick={() => onNavigate('dashboard')}
         >
-          <Icon name="chevronLeft" size={16} /> {t('stats.back')}
+          <Icon name="arrowLeft" size={16} /> {t('stats.back')}
         </button>
       </div>
 

@@ -55,10 +55,10 @@ export const StatisticsPage = ({ onNavigate }) => {
       <header className="statistics-header">
         <button
           type="button"
-          className="statistics-back-btn"
+          className="back-btn"
           onClick={() => onNavigate('dashboard')}
         >
-          <Icon name="chevronLeft" size={16} /> {t('stats.back')}
+          <Icon name="arrowLeft" size={16} /> {t('stats.back')}
         </button>
         <div className="statistics-title-block">
           <h1>{t('stats.title')}</h1>
