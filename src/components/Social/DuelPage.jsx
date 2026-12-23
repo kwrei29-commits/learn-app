@@ -17,10 +17,10 @@ const DIFFS = [
   { value: 'hard', label: 'Hard' },
 ];
 
-const Avatar = ({ user, size = 44 }) => (
+const Avatar = ({ user, size = 44, onlineLabel = 'Online', offlineLabel = 'Offline' }) => (
   <div className="social-avatar" style={{ width: size, height: size }}>
     {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <span>{(user?.fullName || user?.username || '?').charAt(0).toUpperCase()}</span>}
-    <span className={`presence-dot ${user?.isOnline ? 'online' : 'offline'}`} aria-label={user?.isOnline ? 'Online' : 'Offline'} />
+    <span className={`presence-dot ${user?.isOnline ? 'online' : 'offline'}`} aria-label={user?.isOnline ? onlineLabel : offlineLabel} />
   </div>
 );
 
@@ -67,11 +67,11 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       setHistory(Array.isArray(d?.duels) ? d.duels : []);
       setSummary(d?.summary || { total: 0, wins: 0, losses: 0, draws: 0, winRate: 0 });
     } catch (e) {
-      if (seq === lobbySeqRef.current) setErrorNotice(setNotice, e, 'Gagal memuat data duel.');
+      if (seq === lobbySeqRef.current) setErrorNotice(setNotice, e, t('duel.errorLoadLobby'));
     } finally {
       if (seq === lobbySeqRef.current) setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const applyDuelState = useCallback((state) => {
     if (!state?.duel) return;
@@ -118,13 +118,13 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
         if (stopped) return;
         applyDuelState(state);
       } catch (e) {
-        if (!stopped) setErrorNotice(setNotice, e, 'Gagal memuat duel.');
+        if (!stopped) setErrorNotice(setNotice, e, t('duel.errorLoad'));
       }
     };
     load();
     pollRef.current = setInterval(load, 2000);
     return () => { stopped = true; clearInterval(pollRef.current); };
-  }, [activeDuelId, applyDuelState]);
+  }, [activeDuelId, applyDuelState, t]);
 
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now() + serverOffsetRef.current), 250);
@@ -153,17 +153,17 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       openDuel(res.duelId);
       await loadLobby();
     } catch (e) {
-      setErrorNotice(setNotice, e, 'Gagal membuat undangan duel.');
+      setErrorNotice(setNotice, e, t('duel.errorCreate'));
     } finally { setCreating(false); }
   };
 
   const acceptInvite = async (id) => {
-    try { await api.acceptDuel(id); setNotice({ type: 'success', text: 'Duel dimulai!' }); openDuel(id); }
-    catch (e) { setErrorNotice(setNotice, e, 'Gagal menerima duel.'); }
+    try { await api.acceptDuel(id); setNotice({ type: 'success', text: t('duel.startedNotice') }); openDuel(id); }
+    catch (e) { setErrorNotice(setNotice, e, t('duel.errorAccept')); }
   };
   const rejectInvite = async (id) => {
-    try { await api.rejectDuel(id); setNotice({ type: 'info', text: 'Undangan ditolak.' }); await loadLobby(); }
-    catch (e) { setErrorNotice(setNotice, e, 'Gagal menolak duel.'); }
+    try { await api.rejectDuel(id); setNotice({ type: 'info', text: t('duel.rejectedNotice') }); await loadLobby(); }
+    catch (e) { setErrorNotice(setNotice, e, t('duel.errorReject')); }
   };
 
   const duel = duelState?.duel;
@@ -200,7 +200,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       const res = await api.answerDuel(duel.id, { questionIndex: currentIndex, selectedIndex });
       if (res.state) applyDuelState(res.state);
     } catch (e) {
-      setErrorNotice(setNotice, e, 'Gagal mengirim jawaban.');
+      setErrorNotice(setNotice, e, t('duel.errorAnswer'));
     } finally {
       answeringRef.current = false;
       setAnswering(false);
@@ -234,7 +234,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       setNotice({ type: 'success', text: t('duel.rematchSent') });
       openDuel(res.duelId);
     } catch (e) {
-      setErrorNotice(setNotice, e, 'Gagal mengirim tantangan ulang.');
+      setErrorNotice(setNotice, e, t('duel.errorRematch'));
     } finally {
       setRematching(false);
     }
@@ -261,7 +261,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
           <label>
             <div className="social-card-meta" style={{ marginBottom: 6 }}>{t('duel.difficulty')}</div>
             <select className="duel-select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-              {DIFFS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+              {DIFFS.map((d) => <option key={d.value} value={d.value}>{t(`duel.difficulty.${d.value}`)}</option>)}
             </select>
           </label>
           <button className="quiz-start-btn" onClick={createInvite} disabled={creating || !opponentId}>
@@ -276,10 +276,10 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
         <div className="duel-invite-list">
           {invites.length === 0 ? <div className="social-empty duel-empty"><Icon name="sparkle" size={20} /><span>{t('duel.noInvites')}</span></div> : invites.map((inv) => (
             <div key={inv.id} className="duel-invite-card">
-              <Avatar user={inv.from} size={42} />
+              <Avatar user={inv.from} size={42} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
               <div className="duel-invite-meta">
                 <div className="duel-invite-name">{inv.from.fullName || inv.from.username}</div>
-                <div className="duel-invite-sub">{prettyCategory(inv.categoryId)} • {prettyDifficulty(inv.difficulty)} • 10 soal</div>
+                <div className="duel-invite-sub">{prettyCategory(inv.categoryId)} • {prettyDifficulty(inv.difficulty)} • {t('duel.questionsShort', { count: 10 })}</div>
               </div>
               <div className="social-actions">
                 <button className="quiz-nav-btn primary" onClick={() => acceptInvite(inv.id)}>{t('duel.accept')}</button>
@@ -305,8 +305,8 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
             return (
               <div key={d.id} className="duel-history-item">
                 <div className="duel-history-main">
-                  <div className="duel-history-name">vs {d.opponent?.fullName || d.opponent?.username || 'Lawan'}</div>
-                  <div className="duel-history-sub">{prettyCategory(d.categoryId)} • {prettyDifficulty(d.difficulty)} • Skor {d.myScore}-{d.oppScore}</div>
+                  <div className="duel-history-name">{t('duel.vsName', { name: d.opponent?.fullName || d.opponent?.username || t('duel.opponent') })}</div>
+                  <div className="duel-history-sub">{prettyCategory(d.categoryId)} • {prettyDifficulty(d.difficulty)} • {t('duel.scoreLine', { mine: d.myScore, theirs: d.oppScore })}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   {d.status === 'active' || d.status === 'pending' ? <button className="quiz-nav-btn secondary" onClick={() => openDuel(d.id)}>{t('duel.open')}</button> : null}
@@ -321,7 +321,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   );
 
   const renderMatch = () => {
-    if (!duel) return <div className="badges-loading"><div className="loading-spinner" /><p>Memuat duel...</p></div>;
+    if (!duel) return <div className="badges-loading"><div className="loading-spinner" /><p>{t('duel.loadingMatch')}</p></div>;
     const waiting = duel.status === 'pending';
     const rejected = duel.status === 'rejected';
     const finished = duel.status === 'finished';
@@ -336,7 +336,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
           <div className="quiz-confirm-overlay" style={{ zIndex: 1300 }}>
             <div className="quiz-confirm-modal" style={{ textAlign: 'center' }}>
               <div className="duel-vs-badge" style={{ margin: '0 auto 14px', width: 72, height: 72, fontSize: '1.2rem' }}>VS</div>
-              <h3 style={{ margin: 0, color: 'var(--text-primary)' }}>{me?.fullName || 'Kamu'} vs {opp?.fullName || 'Lawan'}</h3>
+              <h3 style={{ margin: 0, color: 'var(--text-primary)' }}>{me?.fullName || t('duel.me')} vs {opp?.fullName || t('duel.opponent')}</h3>
               <p style={{ marginTop: 8, color: 'var(--text-secondary)' }}>{t('duel.duelStarted')}</p>
             </div>
           </div>
@@ -344,25 +344,25 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
 
         <div className="duel-vs">
           <div className="duel-vs-player">
-            <Avatar user={me} size={48} />
+            <Avatar user={me} size={48} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
             <div>
-              <div className="duel-vs-name">{me?.fullName || 'Kamu'}</div>
-              <div className="duel-vs-meta">Lv {me?.level || 1} • {me?.isOnline ? 'Online' : 'Offline'}</div>
+              <div className="duel-vs-name">{me?.fullName || t('duel.me')}</div>
+              <div className="duel-vs-meta">Lv {me?.level || 1} • {me?.isOnline ? t('friends.status.online') : t('friends.status.offline')}</div>
             </div>
           </div>
           <div className="duel-vs-badge">VS</div>
           <div className="duel-vs-player right">
-            <Avatar user={opp} size={48} />
+            <Avatar user={opp} size={48} onlineLabel={t('friends.status.online')} offlineLabel={t('friends.status.offline')} />
             <div>
-              <div className="duel-vs-name">{opp?.fullName || 'Lawan'}</div>
-              <div className="duel-vs-meta">Lv {opp?.level || 1} • {opp?.isOnline ? 'Online' : 'Offline'}</div>
+              <div className="duel-vs-name">{opp?.fullName || t('duel.opponent')}</div>
+              <div className="duel-vs-meta">Lv {opp?.level || 1} • {opp?.isOnline ? t('friends.status.online') : t('friends.status.offline')}</div>
             </div>
           </div>
         </div>
 
         <div className="duel-live-score">
-          <div className="duel-score-card me"><span className="duel-score-name">{me?.fullName || 'Kamu'} • {me?.correctCount || 0}/{duel.questionCount} benar</span><span className="duel-score-val">{me?.score || 0}</span></div>
-          <div className="duel-score-card"><span className="duel-score-name">{opp?.fullName || 'Lawan'} • {opp?.correctCount || 0}/{duel.questionCount} benar</span><span className="duel-score-val">{opp?.score || 0}</span></div>
+          <div className="duel-score-card me"><span className="duel-score-name">{me?.fullName || t('duel.me')} • {t('duel.correctShort', { correct: me?.correctCount || 0, total: duel.questionCount })}</span><span className="duel-score-val">{me?.score || 0}</span></div>
+          <div className="duel-score-card"><span className="duel-score-name">{opp?.fullName || t('duel.opponent')} • {t('duel.correctShort', { correct: opp?.correctCount || 0, total: duel.questionCount })}</span><span className="duel-score-val">{opp?.score || 0}</span></div>
         </div>
 
         {waiting && (
@@ -479,7 +479,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
 
       {notice && <div className={`social-notice ${notice.type}`}>{notice.text}</div>}
 
-      {loading ? <div className="badges-loading"><div className="loading-spinner" /><p>Memuat...</p></div>
+      {loading ? <div className="badges-loading"><div className="loading-spinner" /><p>{t('duel.loading')}</p></div>
         : (inMatch ? renderMatch() : renderLobby())}
     </div>
   );
