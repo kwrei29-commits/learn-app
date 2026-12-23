@@ -683,4 +683,120 @@ An IP address is a device's "house number" on a network. Example: 192.168.1.1`,
       { q: 'A modem works to...', options: ['Connect to the internet', 'Show images', 'Store files', 'Print'], answer: 0, explain: 'A modem connects devices to the internet.' },
     ],
   },
+  'informatika:programming': {
+    materials: [
+      {
+        title: 'Variables and Data Types',
+        content: `A variable is a container for storing values.
+
+JavaScript example:
+let name = "Budi";      // string (text)
+let age = 15;           // number
+let passed = true;      // boolean (true/false)
+
+Rule: variable names cannot start with a digit or contain spaces.`,
+        tip: 'Use clear variable names: "studentAge" is better than "x".',
+      },
+      {
+        title: 'Branches and Loops',
+        content: `Branching (if/else) → choose a path based on a condition.
+if (score >= 75) {
+  console.log("Passed");
+} else {
+  console.log("Not passed");
+}
+
+Loop (for) → repeat commands.
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+Output: 1 2 3 4 5`,
+        tip: 'if = choice, for = repetition.',
+      },
+    ],
+    quiz: [
+      { q: 'A variable is...', options: ['A container for values', 'A print command', 'A network type', 'An input device'], answer: 0, explain: 'Variables store values/data.' },
+      { q: 'The data type "true" or "false" is called...', options: ['String', 'Number', 'Boolean', 'Array'], answer: 2, explain: 'Boolean is only true/false.' },
+      { q: 'The if command is used to...', options: ['Repeat', 'Choose based on a condition', 'Store data', 'Delete files'], answer: 1, explain: 'if creates conditional branches.' },
+      { q: 'The result of for (let i = 1; i <= 3; i++) console.log(i) is...', options: ['1 2 3', '0 1 2', '1 2', '3 2 1'], answer: 0, explain: 'The loop runs from 1 to 3.' },
+      { q: 'The correct variable name is...', options: ['1name', 'name student', 'studentName', 'name-student'], answer: 2, explain: 'No spaces/hyphens and it does not start with a digit.' },
+      { q: 'The data type for text is...', options: ['Number', 'String', 'Boolean', 'Array'], answer: 1, explain: 'String stores text.' },
+      { q: 'The value 42 is of type...', options: ['String', 'Number', 'Boolean', 'Object'], answer: 1, explain: '42 is a number.' },
+      { q: 'The result of if (5 > 3) { "A" } else { "B" } is...', options: ['A', 'B', 'AB', 'error'], answer: 0, explain: '5 > 3 is true, so "A".' },
+      { q: 'A for loop is used to...', options: ['Repeat commands', 'Choose a condition', 'Store data', 'Delete a variable'], answer: 0, explain: 'for repeats a block of code.' },
+      { q: 'The operator to compare equality is...', options: ['=', '==', '+', '!'], answer: 1, explain: '== compares values.' },
+      { q: 'let age = 15; age is...', options: ['A variable name', 'A string value', 'A boolean value', 'A function'], answer: 0, explain: 'age is the variable name.' },
+      { q: 'console.log("Hello") will...', options: ['Show Hello', 'Delete Hello', 'Store Hello', 'Error'], answer: 0, explain: 'console.log prints to the console.' },
+      { q: 'Boolean only has the values...', options: ['0 and 1', 'true and false', 'text', 'random numbers'], answer: 1, explain: 'Boolean = true/false.' },
+      { q: 'Functions in programming are useful to...', options: ['Group reusable code', 'Add color', 'Enlarge the screen', 'Delete the internet'], answer: 0, explain: 'Functions = reusable code.' },
+      { q: 'The value sent to a function is called...', options: ['Parameter/argument', 'Global variable', 'Loop', 'Condition'], answer: 0, explain: 'Arguments are passed when calling a function.' },
+      { q: 'Strings are usually wrapped in...', options: ['Quotes', 'Curly braces', 'Colons', 'Hyphens'], answer: 0, explain: 'Strings are written between quotes.' },
+      { q: 'The + operator on numbers means...', options: ['Addition', 'Text join', 'Subtraction', 'Division'], answer: 0, explain: 'On numbers, + adds.' },
+      { q: 'A loop runs while the condition is...', options: ['True', 'False', 'Empty', 'Stopped'], answer: 0, explain: 'The loop continues while true.' },
+      { q: 'if/else chooses based on...', options: ['A condition', 'Color', 'File size', 'Variable name'], answer: 0, explain: 'Branching depends on a condition.' },
+      { q: 'Arrays are used to store...', options: ['Many values', 'A single number', 'Images', 'Internet connections'], answer: 0, explain: 'Arrays hold a collection of values.' },
+    ],
+  },
+  'informatika:web-basics': {
+    materials: [
+      {
+        title: 'HTML Structure',
+        content: `HTML is the skeleton of a web page.
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My First Web</title>
+  </head>
+  <body>
+    <h1>Hello World</h1>
+    <p>This is my first paragraph.</p>
+  </body>
+</html>
+
+Important tags: <h1> heading, <p> paragraph, <img> image, <a> link.`,
+        tip: 'Every opening tag needs a closing tag: <p> ... </p>.',
+      },
+      {
+        title: 'CSS Basics',
+        content: `CSS controls how a page looks.
+
+p {
+  color: blue;
+  font-size: 18px;
+}
+
+• color → text color
+• font-size → font size
+• background → background
+• margin → outer spacing
+• padding → inner spacing
+
+CSS can be written inside <style> or a separate file.`,
+        tip: 'CSS selects elements then applies rules: selector { property: value; }.',
+      },
+    ],
+    quiz: [
+      { q: 'HTML is...', options: ['A programming language', 'The skeleton of a web page', 'An operating system', 'A database'], answer: 1, explain: 'HTML forms the page structure.' },
+      { q: 'The tag for the main heading is...', options: ['<p>', '<h1>', '<a>', '<img>'], answer: 1, explain: '<h1> is the main heading.' },
+      { q: 'CSS is used to...', options: ['Control appearance', 'Store data', 'Calculate', 'Send email'], answer: 0, explain: 'CSS controls style/appearance.' },
+      { q: 'The CSS property for text color is...', options: ['background', 'color', 'margin', 'padding'], answer: 1, explain: 'color sets text color.' },
+      { q: 'The tag to create a link is...', options: ['<link>', '<a>', '<p>', '<h1>'], answer: 1, explain: '<a href="..."> creates a link.' },
+      { q: 'The tag to show an image is...', options: ['<img>', '<image>', '<pic>', '<photo>'], answer: 0, explain: '<img src="..."> shows an image.' },
+      { q: 'The tag for a paragraph is...', options: ['<p>', '<h1>', '<a>', '<div>'], answer: 0, explain: '<p> = paragraph.' },
+      { q: 'CSS is written in the format...', options: ['selector { property: value; }', 'property = selector', '<css>value</css>', 'value: selector'], answer: 0, explain: 'Format: selector { property: value; }.' },
+      { q: 'The CSS property for inner spacing is...', options: ['margin', 'padding', 'border', 'display'], answer: 1, explain: 'Padding = inner spacing; margin = outer.' },
+      { q: 'The CSS property for outer spacing is...', options: ['margin', 'padding', 'color', 'font'], answer: 0, explain: 'Margin = outer spacing.' },
+      { q: 'HTML files usually have the extension...', options: ['.html', '.css', '.js', '.txt'], answer: 0, explain: 'HTML pages use .html.' },
+      { q: 'CSS files usually have the extension...', options: ['.html', '.css', '.js', '.png'], answer: 1, explain: 'Styles live in .css files.' },
+      { q: 'The purpose of <head> in HTML is...', options: ['Page display content', 'Page information (title, meta)', 'Storing images', 'Showing paragraphs'], answer: 1, explain: 'head holds page info like <title>.' },
+      { q: 'The element that needs no closing tag is...', options: ['<p>', '<h1>', '<img>', '<div>'], answer: 2, explain: '<img> is a void (self-closing) tag.' },
+      { q: 'The src attribute on <img> contains...', options: ['The image address', 'The text color', 'The font size', 'The page title'], answer: 0, explain: 'src points to the image location.' },
+      { q: 'HTML stands for...', options: ['HyperText Markup Language', 'High Text Machine Language', 'Hyper Tool Multi Language', 'Home Text Markup Layout'], answer: 0, explain: 'HTML = HyperText Markup Language.' },
+      { q: 'CSS stands for...', options: ['Cascading Style Sheets', 'Computer Style System', 'Creative Style Source', 'Color Style Sheet'], answer: 0, explain: 'CSS = Cascading Style Sheets.' },
+      { q: 'The href attribute belongs to the tag...', options: ['<a>', '<p>', '<h1>', '<img>'], answer: 0, explain: 'href is used on links <a>.' },
+      { q: 'The CSS property for background is...', options: ['background', 'color', 'margin', 'padding'], answer: 0, explain: 'background sets the background.' },
+      { q: 'CSS files are linked with the tag...', options: ['<link>', '<a>', '<img>', '<p>'], answer: 0, explain: '<link rel="stylesheet"> connects CSS.' },
+    ],
+  },
 };
