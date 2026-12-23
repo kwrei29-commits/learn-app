@@ -4,6 +4,7 @@ import { getErrorMessage } from '../../utils/errorMessage';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { Icon } from '../UI/Icon';
 import { useUserProgress } from '../../hooks/useUserProgress';
+import { useLanguage } from '../../context/LanguageContext';
 import './Social.css';
 
 const setErrorNotice = (setNotice, err, fallback) => {
@@ -30,6 +31,7 @@ const prettyDifficulty = (value) => (typeof value === 'string' && value ? value.
 
 export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) => {
   const { recordDuelResult } = useUserProgress();
+  const { t } = useLanguage();
   const [friends, setFriends] = useState([]);
   const [invites, setInvites] = useState([]);
   const [history, setHistory] = useState([]);
@@ -143,11 +145,11 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   };
 
   const createInvite = async () => {
-    if (!opponentId) { setNotice({ type: 'error', text: 'Pilih teman dulu.' }); return; }
+    if (!opponentId) { setNotice({ type: 'error', text: t('duel.pickFriendFirst') }); return; }
     setCreating(true);
     try {
       const res = await api.createDuel({ opponentId, categoryId, difficulty });
-      setNotice({ type: 'success', text: 'Undangan duel dikirim.' });
+      setNotice({ type: 'success', text: t('duel.inviteSent') });
       openDuel(res.duelId);
       await loadLobby();
     } catch (e) {
@@ -229,7 +231,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
     setRematching(true);
     try {
       const res = await api.createDuel({ opponentId: opp.userId, categoryId: duel.categoryId, difficulty: duel.difficulty });
-      setNotice({ type: 'success', text: 'Tantangan duel baru dikirim.' });
+      setNotice({ type: 'success', text: t('duel.rematchSent') });
       openDuel(res.duelId);
     } catch (e) {
       setErrorNotice(setNotice, e, 'Gagal mengirim tantangan ulang.');
@@ -241,38 +243,38 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   const renderLobby = () => (
     <div className="duel-grid">
       <div className="duel-panel">
-        <h2><Icon name="swords" size={18} /> Tantang Teman</h2>
+        <h2><Icon name="swords" size={18} /> {t('duel.challengeFriend')}</h2>
         <div className="duel-setup">
           <label>
-            <div className="social-card-meta" style={{ marginBottom: 6 }}>Teman</div>
+            <div className="social-card-meta" style={{ marginBottom: 6 }}>{t('duel.friend')}</div>
             <select className="duel-select" value={opponentId} onChange={(e) => setOpponentId(e.target.value)}>
-              <option value="">Pilih teman...</option>
+              <option value="">{t('duel.pickFriend')}</option>
               {friends.map((f) => <option key={f.id} value={f.id}>{f.fullName || f.username} (@{f.username}) {f.isOnline ? '• online' : ''}</option>)}
             </select>
           </label>
           <label>
-            <div className="social-card-meta" style={{ marginBottom: 6 }}>Kategori</div>
+            <div className="social-card-meta" style={{ marginBottom: 6 }}>{t('duel.category')}</div>
             <select className="duel-select" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               {LEARNING_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label>
-            <div className="social-card-meta" style={{ marginBottom: 6 }}>Kesulitan</div>
+            <div className="social-card-meta" style={{ marginBottom: 6 }}>{t('duel.difficulty')}</div>
             <select className="duel-select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
               {DIFFS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
             </select>
           </label>
           <button className="quiz-start-btn" onClick={createInvite} disabled={creating || !opponentId}>
-            <Icon name="swords" size={18} /> {creating ? 'Mengirim...' : 'Kirim Tantangan'}
+            <Icon name="swords" size={18} /> {creating ? t('duel.sending') : t('duel.sendChallenge')}
           </button>
-          {friends.length === 0 && <p className="quiz-auth-note">Kamu belum punya teman. Tambah teman dulu di menu Teman.</p>}
+          {friends.length === 0 && <p className="quiz-auth-note">{t('duel.noFriends')}</p>}
         </div>
       </div>
 
       <div className="duel-panel">
-        <h2><Icon name="sparkle" size={18} /> Undangan Masuk</h2>
+        <h2><Icon name="sparkle" size={18} /> {t('duel.incomingInvites')}</h2>
         <div className="duel-invite-list">
-          {invites.length === 0 ? <div className="social-empty duel-empty"><Icon name="sparkle" size={20} /><span>Belum ada undangan duel masuk.</span></div> : invites.map((inv) => (
+          {invites.length === 0 ? <div className="social-empty duel-empty"><Icon name="sparkle" size={20} /><span>{t('duel.noInvites')}</span></div> : invites.map((inv) => (
             <div key={inv.id} className="duel-invite-card">
               <Avatar user={inv.from} size={42} />
               <div className="duel-invite-meta">
@@ -280,8 +282,8 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
                 <div className="duel-invite-sub">{prettyCategory(inv.categoryId)} • {prettyDifficulty(inv.difficulty)} • 10 soal</div>
               </div>
               <div className="social-actions">
-                <button className="quiz-nav-btn primary" onClick={() => acceptInvite(inv.id)}>Terima</button>
-                <button className="quiz-nav-btn secondary" onClick={() => rejectInvite(inv.id)}>Tolak</button>
+                <button className="quiz-nav-btn primary" onClick={() => acceptInvite(inv.id)}>{t('duel.accept')}</button>
+                <button className="quiz-nav-btn secondary" onClick={() => rejectInvite(inv.id)}>{t('duel.reject')}</button>
               </div>
             </div>
           ))}
@@ -289,16 +291,16 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
       </div>
 
       <div className="duel-panel" style={{ gridColumn: '1 / -1' }}>
-        <h2><Icon name="chart" size={18} /> Riwayat Duel</h2>
+        <h2><Icon name="chart" size={18} /> {t('duel.history')}</h2>
         <div className="duel-stats">
-          <div className="duel-stat"><span className="v">{summary.total}</span><span className="l">Total</span></div>
-          <div className="duel-stat"><span className="v">{summary.wins}</span><span className="l">Menang</span></div>
-          <div className="duel-stat"><span className="v">{summary.losses}</span><span className="l">Kalah</span></div>
-          <div className="duel-stat"><span className="v">{summary.winRate}%</span><span className="l">Win Rate</span></div>
+          <div className="duel-stat"><span className="v">{summary.total}</span><span className="l">{t('duel.total')}</span></div>
+          <div className="duel-stat"><span className="v">{summary.wins}</span><span className="l">{t('duel.wins')}</span></div>
+          <div className="duel-stat"><span className="v">{summary.losses}</span><span className="l">{t('duel.losses')}</span></div>
+          <div className="duel-stat"><span className="v">{summary.winRate}%</span><span className="l">{t('duel.winRate')}</span></div>
         </div>
         <div className="duel-history-list">
-          {history.length === 0 ? <div className="social-empty duel-empty"><Icon name="chart" size={20} /><span>Belum ada riwayat duel. Tantang teman untuk mulai.</span></div> : history.filter((d) => d.status !== 'rejected').map((d) => {
-            const label = d.status === 'pending' ? 'Pending' : d.status === 'active' ? 'Aktif' : (!d.winnerId ? 'Seri' : (d.myScore > d.oppScore ? 'Menang' : d.myScore < d.oppScore ? 'Kalah' : 'Seri'));
+          {history.length === 0 ? <div className="social-empty duel-empty"><Icon name="chart" size={20} /><span>{t('duel.noHistory')}</span></div> : history.filter((d) => d.status !== 'rejected').map((d) => {
+            const label = d.status === 'pending' ? t('duel.pending') : d.status === 'active' ? t('duel.active') : (!d.winnerId ? t('duel.draw') : (d.myScore > d.oppScore ? t('duel.win') : d.myScore < d.oppScore ? t('duel.lose') : t('duel.draw')));
             const cls = d.status !== 'finished' ? 'draw' : (!d.winnerId ? 'draw' : (d.myScore > d.oppScore ? 'win' : d.myScore < d.oppScore ? 'lose' : 'draw'));
             return (
               <div key={d.id} className="duel-history-item">
@@ -307,7 +309,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
                   <div className="duel-history-sub">{prettyCategory(d.categoryId)} • {prettyDifficulty(d.difficulty)} • Skor {d.myScore}-{d.oppScore}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  {d.status === 'active' || d.status === 'pending' ? <button className="quiz-nav-btn secondary" onClick={() => openDuel(d.id)}>Buka</button> : null}
+                  {d.status === 'active' || d.status === 'pending' ? <button className="quiz-nav-btn secondary" onClick={() => openDuel(d.id)}>{t('duel.open')}</button> : null}
                   <span className={`duel-history-result ${cls}`}>{label}</span>
                 </div>
               </div>
@@ -335,7 +337,7 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
             <div className="quiz-confirm-modal" style={{ textAlign: 'center' }}>
               <div className="duel-vs-badge" style={{ margin: '0 auto 14px', width: 72, height: 72, fontSize: '1.2rem' }}>VS</div>
               <h3 style={{ margin: 0, color: 'var(--text-primary)' }}>{me?.fullName || 'Kamu'} vs {opp?.fullName || 'Lawan'}</h3>
-              <p style={{ marginTop: 8, color: 'var(--text-secondary)' }}>Duel dimulai!</p>
+              <p style={{ marginTop: 8, color: 'var(--text-secondary)' }}>{t('duel.duelStarted')}</p>
             </div>
           </div>
         )}
@@ -365,24 +367,24 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
 
         {waiting && (
           <div className="duel-wait">
-            <h2>Menunggu lawan menerima...</h2>
-            <p>Undangan duel sudah dikirim. Halaman ini akan update otomatis.</p>
-            <button className="quiz-nav-btn secondary" style={{ marginTop: 16 }} onClick={backToLobby}>Kembali ke Lobby</button>
+            <h2>{t('duel.waitingTitle')}</h2>
+            <p>{t('duel.waitingDesc')}</p>
+            <button className="quiz-nav-btn secondary" style={{ marginTop: 16 }} onClick={backToLobby}>{t('duel.backToLobby')}</button>
           </div>
         )}
 
         {rejected && (
           <div className="duel-wait">
-            <h2>Undangan Duel Ditolak</h2>
-            <p>Lawan menolak undangan duel ini. Kamu bisa mengirim tantangan baru kapan saja.</p>
-            <button className="quiz-nav-btn secondary" style={{ marginTop: 16 }} onClick={backToLobby}>Kembali ke Lobby</button>
+            <h2>{t('duel.rejectedTitle')}</h2>
+            <p>{t('duel.rejectedDesc')}</p>
+            <button className="quiz-nav-btn secondary" style={{ marginTop: 16 }} onClick={backToLobby}>{t('duel.backToLobby')}</button>
           </div>
         )}
 
         {!waiting && !rejected && !finished && currentQuestion && (
           <div className="quiz-question-card anim-in" key={currentQuestion.index}>
             <div className="duel-q-meta">
-              <span>Soal {currentIndex + 1} / {duel.questionCount} • {prettyCategory(duel.categoryId)} • {prettyDifficulty(duel.difficulty)}</span>
+              <span>{t('duel.questionOf', { n: currentIndex + 1, total: duel.questionCount })} • {prettyCategory(duel.categoryId)} • {prettyDifficulty(duel.difficulty)}</span>
               <span className="duel-countdown"><Icon name="timer" size={15} /> {timeLeft}s</span>
             </div>
             <h2 className="quiz-question-text">{currentQuestion.prompt}</h2>
@@ -400,31 +402,31 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
             </div>
             {currentAnswered && (
               <p className="quiz-claim-note" style={{ marginTop: 14 }}>
-                Jawaban terkunci. {currentQuestion.correctIndex !== null ? (currentQuestion.isCorrect ? 'Benar! ✅' : `Kurang tepat. Jawaban benar: ${currentQuestion.options[currentQuestion.correctIndex]}`) : 'Menunggu hasil soal...'}
+                {t('duel.answerLocked')} {currentQuestion.correctIndex !== null ? (currentQuestion.isCorrect ? t('duel.correctExclaim') : t('duel.wrongExclaim', { answer: currentQuestion.options[currentQuestion.correctIndex] })) : t('duel.waitingResult')}
               </p>
             )}
-            <p className="quiz-claim-note" style={{ marginTop: 8 }}>Skor update real-time (polling server). Soal berganti otomatis mengikuti timer server.</p>
+            <p className="quiz-claim-note" style={{ marginTop: 8 }}>{t('duel.realtimeNote')}</p>
           </div>
         )}
 
         {finished && (
           <div className={`duel-result-banner ${myWin ? 'duel-result-win' : myLose ? 'duel-result-lose' : ''}`}>
             <div className="duel-vs-badge" style={{ margin: '0 auto 10px' }}>{myWin ? '🏆' : draw ? '🤝' : '⚔️'}</div>
-            <h2>{myWin ? 'Victory!' : draw ? 'Seri!' : 'Defeat'}</h2>
-            <p>{myWin ? 'Kamu menang duel ini.' : draw ? 'Skor kalian sama.' : 'Kamu kalah, tapi tetap dapat XP partisipasi.'}</p>
+            <h2>{myWin ? t('duel.victory') : draw ? t('duel.drawTitle') : t('duel.defeat')}</h2>
+            <p>{myWin ? t('duel.winDesc') : draw ? t('duel.drawDesc') : t('duel.loseDesc')}</p>
             <div className="quiz-result-stats" style={{ marginTop: 20 }}>
-              <div className="quiz-result-stat"><span className="v">{me?.score || 0}</span><span className="l">Skor Kamu</span></div>
-              <div className="quiz-result-stat"><span className="v">{opp?.score || 0}</span><span className="l">Skor Lawan</span></div>
-              <div className="quiz-result-stat reward"><span className="v">+{me?.rewardXP || 0} XP</span><span className="l">+{me?.rewardCoins || 0} koin</span></div>
-              <div className="quiz-result-stat"><span className="v">{me?.correctCount || 0}/{duel.questionCount}</span><span className="l">Benar</span></div>
+              <div className="quiz-result-stat"><span className="v">{me?.score || 0}</span><span className="l">{t('duel.yourScore')}</span></div>
+              <div className="quiz-result-stat"><span className="v">{opp?.score || 0}</span><span className="l">{t('duel.oppScore')}</span></div>
+              <div className="quiz-result-stat reward"><span className="v">+{me?.rewardXP || 0} XP</span><span className="l">+{me?.rewardCoins || 0} {t('duel.coins')}</span></div>
+              <div className="quiz-result-stat"><span className="v">{me?.correctCount || 0}/{duel.questionCount}</span><span className="l">{t('duel.correctCount')}</span></div>
             </div>
             <div className="quiz-result-actions">
-              <button className="quiz-nav-btn secondary" onClick={backToLobby}>Kembali ke Lobby</button>
+              <button className="quiz-nav-btn secondary" onClick={backToLobby}>{t('duel.backToLobby')}</button>
               <button className="quiz-nav-btn primary" onClick={rematch} disabled={rematching || !opp?.userId}>
-                <Icon name="swords" size={16} /> {rematching ? 'Mengirim...' : 'Tantang Lagi'}
+                <Icon name="swords" size={16} /> {rematching ? t('duel.rematching') : t('duel.rematch')}
               </button>
               <button className="quiz-nav-btn secondary" onClick={() => setShowReview((value) => !value)}>
-                <Icon name="clipboard" size={16} /> {showReview ? 'Tutup Review' : 'Review Jawaban'}
+                <Icon name="clipboard" size={16} /> {showReview ? t('duel.closeReview') : t('duel.review')}
               </button>
             </div>
           </div>
@@ -432,24 +434,24 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
 
         {finished && showReview && (
           <div className="duel-review">
-            <h3><Icon name="clipboard" size={18} /> Review Jawaban</h3>
+            <h3><Icon name="clipboard" size={18} /> {t('duel.reviewTitle')}</h3>
             {questions.length === 0 ? (
-              <p className="social-empty">Belum ada soal untuk direview.</p>
+              <p className="social-empty">{t('duel.noQuestionsReview')}</p>
             ) : questions.map((q) => {
               const myIndex = q.selectedIndex;
-              const myText = myIndex === null || myIndex === undefined ? 'Tidak dijawab' : q.options[myIndex];
+              const myText = myIndex === null || myIndex === undefined ? t('duel.notAnswered') : q.options[myIndex];
               const correctText = q.correctIndex === null || q.correctIndex === undefined ? '-' : q.options[q.correctIndex];
               return (
                 <div key={q.index} className={`duel-review-item ${q.isCorrect ? 'correct' : 'wrong'}`}>
                   <div className="duel-review-head">
-                    <span className="duel-review-num">Soal {q.index + 1}</span>
+                    <span className="duel-review-num">{t('duel.questionLabel', { n: q.index + 1 })}</span>
                     <span className={`duel-review-status ${q.isCorrect ? 'correct' : 'wrong'}`}>
-                      {q.isCorrect ? 'Benar' : myIndex === null || myIndex === undefined ? 'Kosong' : 'Salah'}
+                      {q.isCorrect ? t('quiz.correct') : myIndex === null || myIndex === undefined ? t('duel.emptyLabel') : t('quiz.wrong')}
                     </span>
                   </div>
                   <p className="duel-review-prompt">{q.prompt}</p>
-                  <p className="duel-review-line">Jawabanmu: <strong>{myText}</strong></p>
-                  <p className="duel-review-line">Jawaban benar: <strong>{correctText}</strong></p>
+                  <p className="duel-review-line">{t('duel.yourAnswer')} <strong>{myText}</strong></p>
+                  <p className="duel-review-line">{t('duel.correctAnswer')} <strong>{correctText}</strong></p>
                   {q.explanation && <p className="duel-review-note">{q.explanation}</p>}
                 </div>
               );
@@ -465,13 +467,13 @@ export const DuelPage = ({ duelId: initialDuelId = null, onClose, onNavigate }) 
   return (
     <div className="duel-page">
       <div className="duel-header">
-        <button className="back-btn" onClick={() => (inMatch ? backToLobby() : onClose())}><Icon name="arrowLeft" size={18} /> {inMatch ? 'Kembali ke Lobby' : 'Kembali'}</button>
+        <button className="back-btn" onClick={() => (inMatch ? backToLobby() : onClose())}><Icon name="arrowLeft" size={18} /> {inMatch ? t('duel.backToLobby') : t('common.back')}</button>
         <div className="duel-title-row">
           <div>
             <h1><Icon name="swords" size={24} /> Quiz Duel</h1>
-            <p>Tantang teman 1v1. Jawaban & skor divalidasi server secara real-time.</p>
+            <p>{t('duel.subtitle')}</p>
           </div>
-          {inMatch && <button className="quiz-nav-btn secondary" onClick={backToLobby}>Lobby</button>}
+          {inMatch && <button className="quiz-nav-btn secondary" onClick={backToLobby}>{t('duel.lobby')}</button>}
         </div>
       </div>
 

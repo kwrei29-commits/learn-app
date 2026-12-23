@@ -3,6 +3,7 @@ import { CATEGORY_CONTENT } from '../../data/categoryContent';
 import { LEARNING_CATEGORIES } from '../../data/learningCategories';
 import { useUserProgress, formatNumber } from '../../hooks/useUserProgress';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Icon, categoryIcon } from '../UI/Icon';
 import './QuizChallenge.css';
 
@@ -71,6 +72,7 @@ const formatTime = (s) => {
 export const QuizChallenge = ({ onClose }) => {
   const { user, openAuth } = useAuth();
   const { claimQuizChallenge } = useUserProgress();
+  const { t } = useLanguage();
 
   const availableCategories = useMemo(() => {
     return LEARNING_CATEGORIES.map((c) => {
@@ -259,11 +261,11 @@ export const QuizChallenge = ({ onClose }) => {
   return (
     <div className="quiz-challenge-page">
       <div className="quiz-challenge-header">
-        <button className="back-btn" onClick={onClose}><Icon name="arrowLeft" size={18} /> Kembali</button>
+        <button className="back-btn" onClick={onClose}><Icon name="arrowLeft" size={18} /> {t('common.back')}</button>
         <div className="quiz-challenge-title-wrap">
           <div>
             <h1><Icon name="sparkle" size={24} /> Quiz Challenge</h1>
-            <p>Uji kemampuanmu, kumpulkan XP & koin, dan naik level.</p>
+            <p>{t('quiz.subtitle')}</p>
           </div>
           {phase === 'playing' && (
             <div className={`quiz-timer ${timeLeft <= 10 ? 'danger' : ''}`} aria-live="polite">
@@ -276,7 +278,7 @@ export const QuizChallenge = ({ onClose }) => {
       {phase === 'setup' && (
         <div className="quiz-setup">
           <section className="quiz-setup-section">
-            <h2><Icon name="book" size={18} /> Pilih Kategori</h2>
+            <h2><Icon name="book" size={18} /> {t('quiz.pickCategory')}</h2>
             <div className="quiz-category-grid">
               {availableCategories.map((c) => (
                 <button
@@ -287,22 +289,22 @@ export const QuizChallenge = ({ onClose }) => {
                 >
                   <span className="quiz-category-icon"><Icon name={categoryIcon(c.id)} size={22} /></span>
                   <span className="quiz-category-name">{c.name}</span>
-                  <span className="quiz-category-count">{c.poolCount} soal</span>
+                  <span className="quiz-category-count">{t('quiz.questionsCount', { count: c.poolCount })}</span>
                 </button>
               ))}
             </div>
           </section>
 
           <section className="quiz-setup-section">
-            <h2><Icon name="target" size={18} /> Pilih Tingkat Kesulitan</h2>
+            <h2><Icon name="target" size={18} /> {t('quiz.pickDifficulty')}</h2>
             <div className="quiz-difficulty-grid">
               {Object.entries(DIFFICULTIES).map(([key, d]) => {
                 const count = Math.min(d.count, pool.length);
                 return (
                   <button key={key} className={`quiz-difficulty-card ${difficulty === key ? 'active' : ''}`} style={{ '--diff-color': d.color }} onClick={() => setDifficulty(key)}>
                     <span className="quiz-diff-label">{d.label}</span>
-                    <span className="quiz-diff-meta">{count} soal • {d.secondsPerQuestion} dtk/soal</span>
-                    <span className="quiz-diff-reward">XP & koin lebih besar</span>
+                    <span className="quiz-diff-meta">{t('quiz.difficultyMeta', { count, seconds: d.secondsPerQuestion })}</span>
+                    <span className="quiz-diff-reward">{t('quiz.rewardHint')}</span>
                   </button>
                 );
               })}
@@ -313,13 +315,13 @@ export const QuizChallenge = ({ onClose }) => {
             <div className="quiz-setup-summary">
               <span><strong>{selectedCategory?.name}</strong></span>
               <span>{DIFFICULTIES[difficulty].label}</span>
-              <span>{actualCount} soal</span>
-              <span>Total waktu {formatTime(actualCount * DIFFICULTIES[difficulty].secondsPerQuestion)}</span>
+              <span>{t('quiz.questionsCount', { count: actualCount })}</span>
+              <span>{t('quiz.totalTime', { time: formatTime(actualCount * DIFFICULTIES[difficulty].secondsPerQuestion) })}</span>
             </div>
             <button className="quiz-start-btn" onClick={startQuiz} disabled={actualCount === 0}>
-              <Icon name="play" size={18} /> {user ? 'Mulai Quiz' : 'Masuk untuk Mulai'}
+              <Icon name="play" size={18} /> {user ? t('quiz.start') : t('quiz.loginToStart')}
             </button>
-            {!user && <p className="quiz-auth-note">Masuk dulu agar XP, koin, dan riwayat tersimpan ke akunmu.</p>}
+            {!user && <p className="quiz-auth-note">{t('quiz.loginNote')}</p>}
           </div>
         </div>
       )}
@@ -328,8 +330,8 @@ export const QuizChallenge = ({ onClose }) => {
         <div className="quiz-play">
           <div className="quiz-progress-row">
             <div className="quiz-progress-meta">
-              <span>Soal {index + 1} / {questions.length}</span>
-              <span>{answeredCount} terjawab</span>
+              <span>{t('quiz.questionOf', { n: index + 1, total: questions.length })}</span>
+              <span>{t('quiz.answered', { n: answeredCount })}</span>
             </div>
             <div className="quiz-progress-track"><div className="quiz-progress-fill" style={{ width: `${progressPct}%` }} /></div>
           </div>
@@ -354,21 +356,21 @@ export const QuizChallenge = ({ onClose }) => {
           </div>
 
           <div className="quiz-nav">
-            <button className="quiz-nav-btn secondary" onClick={goPrev} disabled={submitting || index === 0}><Icon name="chevronLeft" size={16} /> Sebelumnya</button>
+            <button className="quiz-nav-btn secondary" onClick={goPrev} disabled={submitting || index === 0}><Icon name="chevronLeft" size={16} /> {t('quiz.prev')}</button>
             <div className="quiz-nav-center">
               {index < questions.length - 1 ? (
-                <button className="quiz-nav-btn primary" onClick={goNext} disabled={submitting}>Berikutnya <Icon name="arrowRight" size={16} /></button>
+                <button className="quiz-nav-btn primary" onClick={goNext} disabled={submitting}>{t('quiz.next')} <Icon name="arrowRight" size={16} /></button>
               ) : (
                 <button className="quiz-nav-btn primary submit" onClick={() => handleSubmit(false)} disabled={submitting}>
-                  {submitting ? 'Menyimpan...' : 'Submit Quiz'}
+                  {submitting ? t('quiz.saving') : t('quiz.submit')}
                 </button>
               )}
             </div>
           </div>
 
-          <div className="quiz-dots" aria-label="Navigasi soal">
+          <div className="quiz-dots" aria-label={t('quiz.navDots')}>
             {questions.map((q, i) => (
-              <button key={q.id} className={`quiz-dot ${i === index ? 'current' : ''} ${answers[q.id] !== undefined ? 'answered' : ''}`} disabled={submitting} onClick={() => { if (submitting) return; setIndex(i); setTransitionKey((k) => k + 1); }} aria-label={`Soal ${i + 1}`}>
+              <button key={q.id} className={`quiz-dot ${i === index ? 'current' : ''} ${answers[q.id] !== undefined ? 'answered' : ''}`} disabled={submitting} onClick={() => { if (submitting) return; setIndex(i); setTransitionKey((k) => k + 1); }} aria-label={t('quiz.dotLabel', { n: i + 1 })}>
                 {i + 1}
               </button>
             ))}
@@ -379,11 +381,11 @@ export const QuizChallenge = ({ onClose }) => {
       {showConfirm && (
         <div className="quiz-confirm-overlay" role="dialog" aria-modal="true">
           <div className="quiz-confirm-modal">
-            <h3>Submit Quiz?</h3>
-            <p>Kamu baru menjawab {answeredCount} dari {questions.length} soal. Soal yang belum dijawab akan dianggap salah.</p>
+            <h3>{t('quiz.confirmTitle')}</h3>
+            <p>{t('quiz.confirmBody', { answered: answeredCount, total: questions.length })}</p>
             <div className="quiz-confirm-actions">
-              <button className="quiz-nav-btn secondary" onClick={() => setShowConfirm(false)}>Kembali</button>
-              <button className="quiz-nav-btn primary submit" onClick={() => handleSubmit(true)}>Ya, Submit</button>
+              <button className="quiz-nav-btn secondary" onClick={() => setShowConfirm(false)}>{t('quiz.confirmBack')}</button>
+              <button className="quiz-nav-btn primary submit" onClick={() => handleSubmit(true)}>{t('quiz.confirmYes')}</button>
             </div>
           </div>
         </div>
@@ -392,34 +394,34 @@ export const QuizChallenge = ({ onClose }) => {
       {phase === 'result' && result && (
         <div className="quiz-result">
           <div className="quiz-result-hero">
-            <p className="quiz-result-kicker">QUIZ SELESAI</p>
+            <p className="quiz-result-kicker">{t('quiz.kicker')}</p>
             <div className="quiz-score-ring" style={{ '--pct': `${animatedScore}%` }}>
               <div className="quiz-score-ring-inner">
                 <span className="quiz-score-num">{animatedScore}</span>
-                <span className="quiz-score-label">Skor</span>
+                <span className="quiz-score-label">{t('quiz.score')}</span>
               </div>
             </div>
-            <h2>{result.score >= 80 ? 'Luar biasa!' : result.score >= 60 ? 'Kerja bagus!' : 'Terus berlatih!'}</h2>
+            <h2>{result.score >= 80 ? t('quiz.resultGreat') : result.score >= 60 ? t('quiz.resultGood') : t('quiz.resultKeep')}</h2>
             <p className="quiz-result-sub">{selectedCategory?.name} • {DIFFICULTIES[difficulty].label}</p>
 
             <div className="quiz-result-stats">
-              <div className="quiz-result-stat"><span className="v">{result.correct}</span><span className="l">Benar</span></div>
-              <div className="quiz-result-stat"><span className="v wrong">{result.wrong}</span><span className="l">Salah</span></div>
-              <div className="quiz-result-stat"><span className="v">{formatTime(result.spent)}</span><span className="l">Waktu</span></div>
-              <div className="quiz-result-stat reward"><span className="v">+{formatNumber(claimResult?.rewardXP ?? 0)} XP</span><span className="l">+{formatNumber(claimResult?.rewardCoins ?? 0)} koin</span></div>
+              <div className="quiz-result-stat"><span className="v">{result.correct}</span><span className="l">{t('quiz.correct')}</span></div>
+              <div className="quiz-result-stat"><span className="v wrong">{result.wrong}</span><span className="l">{t('quiz.wrong')}</span></div>
+              <div className="quiz-result-stat"><span className="v">{formatTime(result.spent)}</span><span className="l">{t('quiz.time')}</span></div>
+              <div className="quiz-result-stat reward"><span className="v">+{formatNumber(claimResult?.rewardXP ?? 0)} XP</span><span className="l">+{formatNumber(claimResult?.rewardCoins ?? 0)} {t('quiz.coins')}</span></div>
             </div>
 
-            {claimResult?.alreadyClaimed && <p className="quiz-claim-note">Reward attempt ini sudah pernah diklaim (tidak digandakan).</p>}
-            {claimResult?.error === 'auth_required' && <p className="quiz-claim-note">Masuk untuk menyimpan reward ke akun.</p>}
-            {claimResult && claimResult.ok === false && claimResult.error !== 'auth_required' && <p className="quiz-claim-note">Gagal menyimpan reward: {claimResult.message || 'Terjadi kesalahan.'}</p>}
-            {claimResult?.ok && !claimResult?.alreadyClaimed && <p className="quiz-claim-note success">XP & koin tersimpan ke akunmu.</p>}
+            {claimResult?.alreadyClaimed && <p className="quiz-claim-note">{t('quiz.alreadyClaimed')}</p>}
+            {claimResult?.error === 'auth_required' && <p className="quiz-claim-note">{t('quiz.authRequired')}</p>}
+            {claimResult && claimResult.ok === false && claimResult.error !== 'auth_required' && <p className="quiz-claim-note">{t('quiz.claimFailed', { message: claimResult.message || 'Terjadi kesalahan.' })}</p>}
+            {claimResult?.ok && !claimResult?.alreadyClaimed && <p className="quiz-claim-note success">{t('quiz.claimSaved')}</p>}
           </div>
 
           <div className="quiz-review-header">
-            <h3><Icon name="book" size={18} /> Review Jawaban</h3>
+            <h3><Icon name="book" size={18} /> {t('quiz.review')}</h3>
             <label className="quiz-review-toggle">
               <input type="checkbox" checked={showReviewWrongOnly} onChange={(e) => setShowReviewWrongOnly(e.target.checked)} />
-              <span>Hanya yang salah</span>
+              <span>{t('quiz.onlyWrong')}</span>
             </label>
           </div>
 
@@ -432,18 +434,18 @@ export const QuizChallenge = ({ onClose }) => {
                   <p>{d.q}</p>
                 </div>
                 <div className="quiz-review-a">
-                  <p><span className="label">Jawabanmu:</span> <strong className={d.isCorrect ? 'ok' : 'no'}>{d.chosen !== undefined ? d.options[d.chosen] : '(tidak dijawab)'}</strong></p>
-                  {!d.isCorrect && <p><span className="label">Jawaban benar:</span> <strong className="ok">{d.options[d.answer]}</strong></p>}
+                  <p><span className="label">{t('quiz.yourAnswer')}</span> <strong className={d.isCorrect ? 'ok' : 'no'}>{d.chosen !== undefined ? d.options[d.chosen] : t('quiz.notAnswered')}</strong></p>
+                  {!d.isCorrect && <p><span className="label">{t('quiz.correctAnswer')}</span> <strong className="ok">{d.options[d.answer]}</strong></p>}
                   <p className="quiz-review-explain"><Icon name="bulb" size={14} /> {d.explain}</p>
                 </div>
               </div>
             ))}
-            {reviewList.length === 0 && <p className="quiz-review-empty">Tidak ada jawaban salah. Mantap!</p>}
+            {reviewList.length === 0 && <p className="quiz-review-empty">{t('quiz.noWrong')}</p>}
           </div>
 
           <div className="quiz-result-actions">
-            <button className="quiz-nav-btn secondary" onClick={resetToSetup}>Pilih Kategori Lain</button>
-            <button className="quiz-nav-btn primary" onClick={startQuiz}>Main Lagi</button>
+            <button className="quiz-nav-btn secondary" onClick={resetToSetup}>{t('quiz.pickOther')}</button>
+            <button className="quiz-nav-btn primary" onClick={startQuiz}>{t('quiz.playAgain')}</button>
           </div>
         </div>
       )}
